@@ -61,6 +61,19 @@ body.operateur { display: flex; flex-direction: column; height: 100vh; overflow:
 /* ---------- Conduite ---------- */
 .barre-outils { display: flex; flex-wrap: wrap; gap: 6px; padding: 0 14px 10px; border-bottom: 1px solid var(--bord); }
 .barre-outils button { padding: 5px 9px; font-size: 14px; }
+/* Candidat et points de la chanson sélectionnée */
+.attribution { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; padding: 8px 14px; border-bottom: 1px solid var(--bord); font-size: 13px; color: var(--texte-2); }
+.attribution label { display: flex; align-items: center; gap: 6px; }
+.attribution select { padding: 4px 6px; font-size: 13px; max-width: 150px; }
+.attribution button { padding: 4px 8px; font-size: 13px; margin-left: auto; }
+.liste-candidats { display: grid; gap: 8px; }
+.liste-candidats p { margin: 0 0 4px; }
+.liste-candidats label { display: grid; grid-template-columns: 90px 1fr; align-items: center; gap: 8px; color: var(--texte); }
+/* Fond de l'incrustation */
+.choix-fond { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; padding: 8px 18px 0; border-top: 1px solid var(--bord); background: var(--panneau); font-size: 13px; color: var(--texte-2); }
+.choix-fond label { display: flex; align-items: center; gap: 6px; }
+.choix-fond select { padding: 4px 6px; font-size: 13px; }
+.case-mot.non-valide { border-color: var(--avertissement); box-shadow: 0 0 0 1px var(--avertissement); }
 .liste-conduite { list-style: none; margin: 0; padding: 8px; overflow-y: auto; flex: 1 1 auto; counter-reset: conduite; }
 .liste-conduite li {
   counter-increment: conduite;
@@ -164,7 +177,7 @@ body.operateur { display: flex; flex-direction: column; height: 100vh; overflow:
 .cadre-a-venir p { margin: 4px 0 0; font-size: 13px; }
 /* Aperçus des écrans de sortie, côte à côte sous la chanson en cours
    (même rendu que les fenêtres de sortie) */
-.apercus { flex: 0 0 auto; display: grid; grid-template-columns: 1fr 1fr; gap: 12px; padding: 10px 18px 12px; border-top: 1px solid var(--bord); background: var(--panneau); }
+.apercus { flex: 0 0 auto; display: grid; grid-template-columns: 1fr 1fr; gap: 12px; padding: 8px 18px 12px; background: var(--panneau); }
 .apercu-sortie { margin: 0; min-width: 0; }
 .apercu-nom { font-size: 13px; color: var(--texte-2); margin-bottom: 4px; }
 .apercu-cadre { position: relative; width: 100%; max-height: 26vh; aspect-ratio: 16 / 9; overflow: hidden; border: 1px solid var(--bord); border-radius: 6px; background: #000; }

@@ -49,25 +49,20 @@
 }
 .scene .mot.masque { letter-spacing: .16em; margin: 0 .2em; }
 
-/* Couleurs du jeu (section 11, réglables au lot 6) : proposé, bloqué, juste, faux, correction. */
+/* Couleurs du jeu (section 11, réglables au lot 6) : proposé, bloqué, juste, faux.
+   La correction (bon mot à la place d'un mot faux) est verte, comme un mot juste
+   (retour d'essai 0.4.0). */
 .scene {
   --propose: #ffd60a;
   --bloque: #3a8dff;
   --juste: #2fbf5b;
   --faux: #ef3b36;
-  --correction-texte: #ffffff;
-  --correction-fond: #ef3b36;
 }
 .scene .mot.etat-propose { color: var(--propose); }
 .scene .mot.etat-bloque { color: var(--bloque); }
-.scene .mot.etat-juste { color: var(--juste); }
+.scene .mot.etat-juste,
+.scene .mot.etat-corrige { color: var(--juste); }
 .scene .mot.etat-faux { color: var(--faux); }
-.scene .mot.etat-correction {
-  color: var(--correction-texte);
-  background: var(--correction-fond);
-  border-radius: .12em;
-  padding: 0 .12em;
-}
 
 /* Statut « Bonne réponse » / « Mauvaise réponse » (section 9.3). */
 .scene .statut-sortie {

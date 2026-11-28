@@ -26,16 +26,16 @@
 
     /** Vrai si la chanson chargée a commencé et n'est pas terminée. */
     chansonEnCours() {
-      return !!app.jeu && app.jeu.phase !== 'chargee' && app.jeu.phase !== 'revele';
+      return !!app.jeu && app.jeu.phase !== 'chargee' && !P.jeu.estRevele(app.jeu);
     },
 
     /** Action de jeu (bouton ou raccourci), mémorisée pour pouvoir l'annuler. */
     action(nom) {
       const chanson = app.chansonCourante();
       if (!chanson) return false;
-      // Précisions ajoutées automatiquement : heure de révélation, réglage des accents.
+      // Précisions ajoutées automatiquement : mots des cases, réglage des accents.
       const action = typeof nom === 'string' ? { type: nom } : Object.assign({}, nom);
-      if (action.type === 'revelerSuivant' || action.type === 'toutReveler') action.maintenant = Date.now();
+      if ((action.type === 'bloquer' || action.type === 'validerProposition') && !action.mots) action.mots = P.proposition.lireCases();
       if (action.type === 'basculer') action.accents = app.preferences.accents;
       const nouvelEtat = P.jeu.appliquer(app.jeu, chanson, action);
       if (nouvelEtat === app.jeu) return false; // action impossible à cette étape
@@ -48,30 +48,9 @@
       if (action.type === 'bloquer' && document.activeElement && document.activeElement.classList.contains('case-mot')) {
         document.activeElement.blur();
       }
+      // Les cases reprennent ce qui est retenu (utile après « Débloquer »).
+      if (action.type === 'debloquer') P.proposition.remplirCases(app.jeu);
       return true;
-    },
-
-    /*
-     * Saisie d'un mot, lettre par lettre : chaque lettre part en direct vers
-     * les écrans de sortie, mais l'annulation revient case par case.
-     */
-    debutSaisieMot() {
-      app.avantSaisieMot = app.jeu;
-    },
-    modifierMot(index, texte) {
-      const chanson = app.chansonCourante();
-      if (!chanson) return;
-      const nouvelEtat = P.jeu.appliquer(app.jeu, chanson, { type: 'modifierMot', index, texte });
-      if (nouvelEtat === app.jeu) return;
-      app.jeu = nouvelEtat;
-      app.rafraichir();
-    },
-    finSaisieMot() {
-      if (app.avantSaisieMot && app.avantSaisieMot !== app.jeu && app.avantSaisieMot.phase === app.jeu.phase) {
-        app.historique.memoriser(app.avantSaisieMot);
-        app.rafraichir(); // le bouton « Annuler la dernière action » devient actif
-      }
-      app.avantSaisieMot = null;
     },
 
     /** « Débloquer » : réservé aux erreurs de manipulation, avec confirmation (section 8). */
@@ -95,7 +74,7 @@
     synchroniserConduite() {
       const chanson = app.chansonCourante();
       if (!chanson || !app.jeu) return;
-      if (app.jeu.phase === 'revele') {
+      if (P.jeu.estRevele(app.jeu)) {
         P.emission.definirEtat(app.emission, chanson.id, 'jouee');
         P.emission.definirResultat(app.emission, chanson.id, P.jeu.statut(app.jeu, chanson, app.preferences.accents));
       } else {
@@ -108,7 +87,13 @@
     annuler() {
       const precedent = app.historique.annuler();
       if (!precedent) return;
+      const avant = app.jeu;
       app.jeu = precedent;
+      app.rafraichir();
+      // Retour du blocage à la saisie : les cases gardent ce qui était bloqué
+      // (y compris ce qui n'avait pas été validé), repéré comme non validé.
+      if (app.jeu.phase === 'saisie' && avant.phase === 'bloque') P.proposition.remplirCases(avant);
+      else if (app.jeu.proposition) P.proposition.remplirCases(app.jeu);
       app.rafraichir();
     },
 
@@ -191,17 +176,17 @@
           break;
         case 'etapeSuivante':
           if (etape === 'chargee' || etape === 'intro') app.action('commencer');
-          else if (etape === 'trou') app.action('saisir');
+          else if (chanson && P.jeu.possible(app.jeu, chanson, 'saisir')) app.action('saisir');
           break;
         case 'bloquer':
-        case 'revelerSuivant':
-        case 'toutReveler':
+        case 'reveler':
+        case 'corriger':
           app.action(action);
           break;
         case 'chansonPrecedente':
         case 'chansonSuivante': {
           // Seulement quand aucune chanson n'est en cours (décision 8).
-          if (etape !== 'aucune' && etape !== 'chargee' && etape !== 'revele') {
+          if (etape !== 'aucune' && etape !== 'chargee' && etape !== 'revele' && etape !== 'corrige') {
             P.dialogues.notifier('Flèches haut et bas inactives pendant une chanson : utilisez la conduite.');
             break;
           }

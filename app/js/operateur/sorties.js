@@ -52,9 +52,7 @@
         ligneSuivante: prefs.ligneSuivante,
         noir: app.noir,
         accents: prefs.accents,
-        delaiCorrection: prefs.delaiCorrection,
-        textesStatut: prefs.textesStatut,
-        maintenant: Date.now()
+        textesStatut: prefs.textesStatut
       }),
       preferences: {
         ecrans: prefs.ecrans,
@@ -193,6 +191,15 @@
       else ouvrir(numero);
     });
     document.getElementById('btn-noir').addEventListener('click', () => app.basculerNoir());
+
+    // Fond de l'incrustation : noir, vert, bleu, ou magenta pour une capture par OBS ou vMix.
+    const choixFond = document.getElementById('choix-fond');
+    Paroles.preferences.FONDS_INCRUSTATION.forEach((f) => choixFond.add(new Option(f.libelle, f.code)));
+    choixFond.value = app.preferences.codeFond;
+    choixFond.addEventListener('change', () => {
+      Paroles.preferences.choisirFond(app.preferences, choixFond.value);
+      app.rafraichir();
+    });
     // Les écrans déjà ouverts (écran opérateur rechargé) se signalent tout de suite.
     etat.liaison.envoyer({ type: 'appel' });
     setInterval(majVoyants, 500);

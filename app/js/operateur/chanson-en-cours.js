@@ -37,8 +37,9 @@
     h2.textContent = chanson.titre;
     const details = document.createElement('div');
     details.className = 'discret';
-    const categorie = P.chanson.categorie(chanson.categorie);
-    [chanson.artiste, P.emission.nomCandidat(app.emission, chanson.candidat), categorie && categorie.libelle, chanson.theme]
+    const attribution = P.emission.attribution(app.emission, chanson.id);
+    const categorie = P.chanson.categorie(attribution.categorie);
+    [chanson.artiste, P.emission.nomCandidat(app.emission, attribution.candidat), categorie && categorie.libelle, chanson.theme]
       .filter(Boolean)
       .forEach((texte) => {
         const s = document.createElement('span');

@@ -3,10 +3,12 @@
  * à droite de l'écran opérateur (sections 6, 8 et 9.1).
  *
  * - Une case par mot à trouver, dans l'ordre.
- * - Espace, Tab ou Entrée : case suivante ; Maj+Tab : case précédente ;
- *   Ctrl+Entrée : bloquer (Entrée ne bloque jamais, décision 6).
- * - Chaque lettre tapée part en direct sur les écrans de sortie (jaune) ;
- *   « Annuler la dernière action » revient case par case, pas lettre par lettre.
+ * - Espace ou Tab : case suivante ; Maj+Tab : case précédente.
+ * - La frappe ne part pas sur les écrans (une faute de frappe ne se voit
+ *   pas) : Entrée valide la proposition, qui s'affiche alors en jaune ; on
+ *   peut corriger et valider à nouveau. Ctrl+Entrée bloque la proposition
+ *   telle qu'elle est dans les cases (retour d'essai 0.4.0).
+ * - Une case modifiée mais pas encore validée est repérée (bordure orange).
  * - Une fois bloquée : la suggestion « Juste » / « Faux » de chaque mot, que
  *   l'opérateur peut basculer d'un clic (faute de frappe, mot bien chanté).
  */
@@ -15,7 +17,7 @@
 
   const Paroles = (racine.Paroles = racine.Paroles || {});
 
-  const PHASES_SAISIE = ['saisie', 'bloque', 'revele'];
+  const PHASES_SAISIE = ['saisie', 'bloque', 'revele', 'corrige'];
 
   /** Construit les lignes de la zone (une par mot à trouver). */
   function construire(zone, nombre) {
@@ -68,10 +70,11 @@
     const enSaisie = jeu.phase === 'saisie';
     zone.querySelectorAll('.case-mot').forEach((champ) => {
       const k = Number(champ.dataset.index);
-      // On ne touche pas à la case en cours de frappe (le curseur resterait en place).
-      if (document.activeElement !== champ && champ.value !== jeu.proposition[k]) champ.value = jeu.proposition[k];
+      // Hors saisie, les cases montrent la proposition retenue.
+      if (!enSaisie && champ.value !== jeu.proposition[k]) champ.value = jeu.proposition[k];
       champ.disabled = !enSaisie;
-      champ.classList.toggle('revele', k < jeu.reveles);
+      champ.classList.toggle('revele', P.jeu.estRevele(jeu));
+      marquerNonValide(champ, jeu);
     });
     zone.querySelectorAll('.bascule-mot').forEach((bouton) => {
       const k = Number(bouton.dataset.index);
@@ -81,6 +84,26 @@
       bouton.className = 'bascule-mot ' + (m.juste ? 'juste' : 'faux') + (m.bascule !== null ? ' modifie' : '');
       bouton.title = (m.bascule !== null ? 'Modifié par l\'opérateur. ' : 'Suggestion calculée. ') +
         'Mot attendu : « ' + m.attendu + ' ». Cliquez pour basculer juste / faux.';
+    });
+  }
+
+  /** Repère une case dont le contenu n'est pas encore validé (Entrée). */
+  function marquerNonValide(champ, jeu) {
+    const k = Number(champ.dataset.index);
+    const nonValide = jeu.phase === 'saisie' && champ.value.trim() !== (jeu.proposition[k] || '');
+    champ.classList.toggle('non-valide', nonValide);
+    champ.title = nonValide ? 'Pas encore validé : Entrée pour afficher la proposition' : '';
+  }
+
+  /** Mots tapés dans les cases, dans l'ordre. */
+  function lireCases() {
+    return Array.from(document.querySelectorAll('.case-mot')).map((champ) => champ.value);
+  }
+
+  /** Remet dans les cases la proposition retenue (après une annulation, par exemple). */
+  function remplirCases(jeu) {
+    document.querySelectorAll('.case-mot').forEach((champ) => {
+      champ.value = jeu.proposition[Number(champ.dataset.index)] || '';
     });
   }
 
@@ -96,17 +119,9 @@
   function installer(app) {
     const zone = document.getElementById('zone-proposition');
 
-    // Début de frappe dans une case : on garde l'état d'avant pour l'annulation.
-    zone.addEventListener('focusin', (e) => {
-      if (e.target.classList.contains('case-mot')) app.debutSaisieMot();
-    });
-    // Chaque lettre part en direct vers les écrans de sortie.
+    // La frappe reste dans les cases : seul le repère « non validé » change.
     zone.addEventListener('input', (e) => {
-      if (e.target.classList.contains('case-mot')) app.modifierMot(Number(e.target.dataset.index), e.target.value);
-    });
-    // Case quittée : une seule étape d'annulation pour toute la case.
-    zone.addEventListener('focusout', (e) => {
-      if (e.target.classList.contains('case-mot')) app.finSaisieMot();
+      if (e.target.classList.contains('case-mot') && app.jeu) marquerNonValide(e.target, app.jeu);
     });
 
     zone.addEventListener('keydown', (e) => {
@@ -115,8 +130,11 @@
       if (e.key === 'Enter' && e.ctrlKey) {
         e.preventDefault();
         e.target.blur();
-        app.action('bloquer');
-      } else if (e.key === ' ' || e.key === 'Enter' || (e.key === 'Tab' && !e.shiftKey)) {
+        app.action({ type: 'bloquer', mots: lireCases() });
+      } else if (e.key === 'Enter') {
+        e.preventDefault(); // Entrée : la proposition s'affiche (en jaune), sans bloquer
+        app.action({ type: 'validerProposition', mots: lireCases() });
+      } else if (e.key === ' ' || (e.key === 'Tab' && !e.shiftKey)) {
         e.preventDefault(); // un mot ne contient pas d'espace : Espace passe à la case suivante
         donnerFocus(k + 1);
       } else if (e.key === 'Tab' && e.shiftKey) {
@@ -133,5 +151,5 @@
     });
   }
 
-  Paroles.proposition = { afficher, installer, donnerFocus };
+  Paroles.proposition = { afficher, installer, donnerFocus, lireCases, remplirCases };
 })(typeof globalThis !== 'undefined' ? globalThis : window);

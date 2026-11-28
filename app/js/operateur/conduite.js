@@ -44,9 +44,10 @@
 
       const details = document.createElement('span');
       details.className = 'conduite-details';
-      const categorie = P.chanson.categorie(chanson.categorie);
+      const attribution = P.emission.attribution(em, chanson.id);
+      const categorie = P.chanson.categorie(attribution.categorie);
       details.textContent = [
-        P.emission.nomCandidat(em, chanson.candidat),
+        P.emission.nomCandidat(em, attribution.candidat),
         categorie ? categorie.libelle : 'catégorie non précisée',
         chanson.mode
       ].join(' · ');
@@ -58,8 +59,65 @@
     mettreAJourBoutons(app);
   }
 
+  /** Menus « Candidat » et « Points » de la chanson sélectionnée. */
+  function afficherAttribution(app) {
+    const P = Paroles;
+    const em = app.emission;
+    const selectCandidat = document.getElementById('attribution-candidat');
+    const selectPoints = document.getElementById('attribution-categorie');
+    const chanson = P.emission.trouver(em, app.selection);
+
+    selectCandidat.textContent = '';
+    em.candidats.forEach((nom, i) => selectCandidat.add(new Option(nom, String(i + 1))));
+    if (!selectPoints.options.length) {
+      selectPoints.add(new Option('Non précisés', ''));
+      P.chanson.CATEGORIES.forEach((c) => selectPoints.add(new Option(c.libelle, c.code)));
+    }
+    selectCandidat.disabled = !chanson;
+    selectPoints.disabled = !chanson;
+    if (chanson) {
+      const a = P.emission.attribution(em, chanson.id);
+      selectCandidat.value = String(a.candidat);
+      selectPoints.value = a.categorie;
+    }
+  }
+
+  /** « Candidats… » : modifier les noms (et le nombre, de 1 à 4) dans une fenêtre de la page. */
+  async function modifierCandidats(app) {
+    const P = Paroles;
+    const contenu = document.createElement('div');
+    contenu.className = 'liste-candidats';
+    const aide = document.createElement('p');
+    aide.textContent = 'De 1 à 4 candidats. Laissez un nom vide pour retirer ce candidat (les derniers seulement).';
+    contenu.appendChild(aide);
+    for (let n = 1; n <= 4; n += 1) {
+      const label = document.createElement('label');
+      label.textContent = 'Candidat ' + n + ' ';
+      const champ = document.createElement('input');
+      champ.dataset.candidat = String(n);
+      champ.maxLength = 40;
+      champ.value = app.emission.candidats[n - 1] || '';
+      label.appendChild(champ);
+      contenu.appendChild(label);
+    }
+    const ok = await P.dialogues.ouvrir({
+      titre: 'Noms des candidats',
+      message: contenu,
+      boutons: [{ libelle: 'Annuler', valeur: false }, { libelle: 'Enregistrer', valeur: true, style: 'principal' }],
+      defaut: true,
+      annuler: false
+    });
+    if (!ok) return;
+    const noms = Array.from(contenu.querySelectorAll('input')).map((c) => c.value.trim());
+    while (noms.length > 1 && !noms[noms.length - 1]) noms.pop(); // les derniers noms vides sont retirés
+    P.emission.definirCandidats(app.emission, noms);
+    app.rafraichir();
+    P.dialogues.notifier('Noms des candidats enregistrés.');
+  }
+
   /** Active seulement les boutons qui ont un sens pour la chanson sélectionnée. */
   function mettreAJourBoutons(app) {
+    afficherAttribution(app);
     const P = Paroles;
     const em = app.emission;
     const i = P.emission.index(em, app.selection);
@@ -107,6 +165,19 @@
       if (P.emission.deplacer(app.emission, app.selection, 1)) app.rafraichir();
     });
     document.getElementById('btn-supprimer').addEventListener('click', () => supprimer(app));
+
+    // Candidat et points : choisis dans la conduite, à part de la chanson.
+    const changerAttribution = () => {
+      if (!P.emission.trouver(app.emission, app.selection)) return;
+      P.emission.definirAttribution(app.emission, app.selection, {
+        candidat: Number(document.getElementById('attribution-candidat').value),
+        categorie: document.getElementById('attribution-categorie').value
+      });
+      app.rafraichir();
+    };
+    document.getElementById('attribution-candidat').addEventListener('change', changerAttribution);
+    document.getElementById('attribution-categorie').addEventListener('change', changerAttribution);
+    document.getElementById('btn-candidats').addEventListener('click', () => modifierCandidats(app));
   }
 
   /** Supprime la chanson sélectionnée, après confirmation dans la page. */

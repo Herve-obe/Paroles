@@ -16,11 +16,13 @@
     trou: 'Passage à trou',
     saisie: 'Saisie de la proposition',
     bloque: 'Proposition bloquée',
-    revele: 'Réponse révélée'
+    revele: 'Résultat révélé',
+    corrige: 'Correction affichée'
   };
 
   /** Boutons de chaque étape : action, libellé, style, raccourci affiché. */
   function boutonsDeLEtape(app, etape) {
+    const P = Paroles;
     const titreAffiche = app.jeu && app.jeu.titre;
     switch (etape) {
       case 'chargee':
@@ -36,27 +38,37 @@
         return [
           { action: 'ligneSuivante', libelle: 'Ligne suivante', style: 'principal' },
           { action: 'lignePrecedente', libelle: 'Ligne précédente', style: 'secondaire' }
-        ];
+        ].concat(app.jeu && P.jeu.possible(app.jeu, app.chansonCourante(), 'saisir')
+          // Après le trou (défilement libre), la saisie reste possible.
+          ? [{ action: 'saisir', libelle: 'Saisir la proposition', raccourci: 'etapeSuivante' }]
+          : []);
       case 'trou':
         return [
-          { action: 'ligneSuivante', libelle: 'Ligne suivante', style: 'principal' },
           { action: 'saisir', libelle: 'Saisir la proposition', style: 'principal', raccourci: 'etapeSuivante' },
-          { action: 'ligneSuivante', libelle: 'Ligne suivante', style: 'secondaire' },
+          { action: 'ligneSuivante', libelle: 'Ligne suivante' },
           { action: 'lignePrecedente', libelle: 'Ligne précédente', style: 'secondaire' }
         ];
       case 'saisie':
         return [
+          { action: 'validerProposition', libelle: 'Valider la proposition', raccourci: 'aucun', touche: 'Entrée' },
           { action: 'bloquer', libelle: 'Bloquer', style: 'principal' },
           { action: 'joker2', libelle: 'Joker 2 mots', style: 'secondaire', indisponible: 'Disponible au lot 5' },
           { action: 'joker3', libelle: 'Joker 3 propositions', style: 'secondaire', indisponible: 'Disponible au lot 5' }
         ];
       case 'bloque':
         return [
-          { action: 'revelerSuivant', libelle: 'Révéler le mot suivant', style: 'principal' },
-          { action: 'toutReveler', libelle: 'Tout révéler' },
+          { action: 'reveler', libelle: 'Révéler le résultat', style: 'principal' },
           { action: 'debloquer', libelle: 'Débloquer', style: 'secondaire', raccourci: 'aucun' }
         ];
       case 'revele':
+        return [
+          { action: 'corriger', libelle: 'Afficher la correction', style: 'principal' },
+          { action: 'chansonSuivante', libelle: 'Chanson suivante', raccourci: 'aucun', toujours: true },
+          { action: 'rejouer', libelle: 'Rejouer la chanson', style: 'secondaire', indisponible: 'Disponible au lot 5' },
+          { action: 'ligneSuivante', libelle: 'Ligne suivante', style: 'secondaire' },
+          { action: 'lignePrecedente', libelle: 'Ligne précédente', style: 'secondaire' }
+        ];
+      case 'corrige':
         return [
           { action: 'chansonSuivante', libelle: 'Chanson suivante', style: 'principal', raccourci: 'aucun', toujours: true },
           { action: 'rejouer', libelle: 'Rejouer la chanson', style: 'secondaire', indisponible: 'Disponible au lot 5' },
@@ -93,7 +105,7 @@
       libelle.textContent = b.libelle;
       bouton.appendChild(libelle);
 
-      const touches = P.raccourcis.touchesDe(b.raccourci || b.action);
+      const touches = b.touche ? [b.touche] : P.raccourcis.touchesDe(b.raccourci || b.action);
       if (touches.length) {
         const kbd = document.createElement('kbd');
         kbd.textContent = touches[0];

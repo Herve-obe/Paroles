@@ -124,7 +124,9 @@
     const P = Paroles;
     const chanson = P.emission.trouver(app.emission, app.selection);
     if (!chanson) return;
-    const r = await enregistrerFichier(nomDeFichier(chanson.titre), P.formatTxt.ecrire(chanson), 'Chanson (texte)', '.txt', 'text/plain');
+    // Le fichier exporté porte le candidat et les points choisis dans la conduite.
+    const aExporter = Object.assign({}, chanson, P.emission.attribution(app.emission, chanson.id));
+    const r = await enregistrerFichier(nomDeFichier(chanson.titre), P.formatTxt.ecrire(aExporter), 'Chanson (texte)', '.txt', 'text/plain');
     if (r.ok) P.dialogues.notifier('Exportée : ' + r.nom + (r.telecharge ? ' (dossier Téléchargements).' : '.'));
   }
 

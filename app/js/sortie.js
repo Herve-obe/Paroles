@@ -77,9 +77,22 @@
   document.addEventListener('fullscreenchange', () => {
     const plein = !!document.fullscreenElement;
     document.body.classList.toggle('plein-ecran', plein);
-    aide.hidden = plein;
+    if (plein) aide.hidden = true;
+    else montrerAide();
     signalerPresence();
   });
+
+  /* Le texte d'aide disparaît seul au bout de 4 secondes sans mouvement de la
+     souris : la fenêtre peut alors être capturée telle quelle (OBS, vMix). */
+  let minuteurAide = null;
+  function montrerAide() {
+    if (document.fullscreenElement) return;
+    aide.hidden = false;
+    clearTimeout(minuteurAide);
+    minuteurAide = setTimeout(() => { aide.hidden = true; }, 4000);
+  }
+  document.addEventListener('mousemove', montrerAide);
+  montrerAide();
 
   /* Touches transmises à l'écran opérateur (sauf celles du navigateur). */
   const TOUCHES_LOCALES = ['F5', 'F11', 'F12', 'Escape'];

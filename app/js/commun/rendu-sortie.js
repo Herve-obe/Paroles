@@ -61,20 +61,9 @@
     return d;
   }
 
-  /**
-   * Signature d'une ligne : sert à ne la redessiner que si elle change.
-   * L'attente avant correction n'en fait pas partie : elle diminue à chaque
-   * message, et redessiner relancerait le délai d'un mot faux.
-   */
+  /** Signature d'une ligne : sert à ne la redessiner que si elle change. */
   function signature(ligneAffichee) {
-    return JSON.stringify(ligneAffichee.mots.map((m) => [m.texte, m.masque, m.etat || '', m.correction || '']));
-  }
-
-  /** Un mot faux est remplacé par le bon mot, marqué comme correction (section 9.2). */
-  function corriger(span, mot) {
-    span.textContent = mot.correction;
-    span.classList.remove('etat-faux', 'masque');
-    span.classList.add('etat-correction');
+    return JSON.stringify(ligneAffichee.mots.map((m) => [m.texte, m.masque, m.etat || '']));
   }
 
   /** Remplit l'élément d'une ligne avec ses mots (masqués ou non, colorés selon leur état). */
@@ -86,11 +75,6 @@
       span.className = 'mot' + (mot.masque ? ' masque' : '') + (mot.etat ? ' etat-' + mot.etat : '');
       span.textContent = mot.texte;
       element.appendChild(span);
-      if (mot.etat === 'faux' && mot.correction) {
-        // Rouge d'abord, puis le bon mot après le délai (déjà écoulé : tout de suite).
-        if (mot.attente > 0) setTimeout(() => { if (span.isConnected) corriger(span, mot); }, mot.attente);
-        else corriger(span, mot);
-      }
     });
     element.dataset.signature = signature(ligneAffichee);
   }
@@ -282,10 +266,7 @@
     dessinerStatut(r, a.statut, mode, (k - 1) / 2 * pas + decalage + RANG_STATUT[mode]);
   }
 
-  /**
-   * Statut « Bonne réponse » / « Mauvaise réponse » (section 9.3), affiché
-   * une fois le dernier mot faux corrigé (attente en millisecondes).
-   */
+  /** Statut « Bonne réponse » / « Mauvaise réponse » (section 9.3), affiché avec le résultat. */
   function dessinerStatut(r, statut, mode, y) {
     if (!statut) {
       clearTimeout(r.minuteurStatut);
@@ -301,9 +282,7 @@
     r.statut.classList.remove('visible', 'bonne', 'mauvaise');
     r.statut.classList.add(statut.type);
     r.statut.textContent = statut.texte;
-    const montrer = () => r.statut.classList.add('visible');
-    if (statut.attente > 0) r.minuteurStatut = setTimeout(montrer, statut.attente);
-    else montrer();
+    r.statut.classList.add('visible');
   }
 
   /**

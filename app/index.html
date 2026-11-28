@@ -43,6 +43,12 @@
         <button type="button" id="btn-exporter">Exporter la chanson</button>
         <input type="file" id="fichier-import" accept=".txt,text/plain" multiple hidden>
       </div>
+      <!-- Candidat et points de la chanson sélectionnée, choisis à part de la chanson -->
+      <div class="attribution" id="attribution">
+        <label>Candidat <select id="attribution-candidat"></select></label>
+        <label>Points <select id="attribution-categorie"></select></label>
+        <button type="button" id="btn-candidats" title="Modifier les noms des candidats">Candidats…</button>
+      </div>
       <ol class="liste-conduite" id="liste-conduite"></ol>
       <p class="aide-depot">Glissez-déposez des fichiers .txt n'importe où dans cette fenêtre pour les importer.</p>
     </section>
@@ -53,6 +59,10 @@
         <h2 id="titre-chanson">Aucune chanson chargée</h2>
       </div>
       <div class="lignes-chanson" id="lignes-chanson"></div>
+      <div class="choix-fond">
+        <label>Fond de l'incrustation <select id="choix-fond"></select></label>
+        <span class="discret">Magenta : couleur de découpe pour une capture par OBS ou vMix.</span>
+      </div>
       <div class="apercus" aria-label="Aperçu des écrans de sortie">
         <figure class="apercu-sortie">
           <figcaption class="apercu-nom">Écran 1</figcaption>
