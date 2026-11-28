@@ -89,3 +89,59 @@ if (typeof require === 'function') require('../charger-noyau.js');
     });
   });
 })();
+
+/*
+ * Retour d'essai de la 0.4.0 : le candidat et les points se choisissent
+ * dans la conduite, à part de la chanson ; les noms des candidats se
+ * modifient.
+ */
+(function () {
+  'use strict';
+  const { groupe, test, egal, vrai } = globalThis.Tests;
+  const P = globalThis.Paroles;
+  const emission = P.emission;
+
+  groupe('Candidat et points dans la conduite', () => {
+    test('à l\'ajout, la chanson reprend le candidat et les points de son fichier', () => {
+      const em = emission.creer();
+      emission.ajouterChanson(em, P.chanson.creer({ id: 'A', titre: 'A', candidat: 2, categorie: '40' }));
+      egal(emission.attribution(em, 'A'), { candidat: 2, categorie: '40' });
+    });
+
+    test('le candidat et les points se changent dans la conduite, sans toucher à la chanson', () => {
+      const em = emission.creer();
+      const chanson = P.chanson.creer({ id: 'A', titre: 'A' });
+      emission.ajouterChanson(em, chanson);
+      emission.definirAttribution(em, 'A', { candidat: 2, categorie: 'finale' });
+      egal(emission.attribution(em, 'A'), { candidat: 2, categorie: 'finale' });
+      egal(chanson.candidat, 1);
+    });
+
+    test('modifier la chanson dans l\'éditeur garde le candidat et les points choisis', () => {
+      const em = emission.creer();
+      emission.ajouterChanson(em, P.chanson.creer({ id: 'A', titre: 'A' }));
+      emission.definirAttribution(em, 'A', { candidat: 2, categorie: '30' });
+      emission.remplacerChanson(em, P.chanson.creer({ id: 'A', titre: 'A modifiée' }));
+      egal(emission.attribution(em, 'A'), { candidat: 2, categorie: '30' });
+    });
+
+    test('les noms des candidats se modifient (1 à 4 candidats, nom vide = nom par défaut)', () => {
+      const em = emission.creer();
+      emission.definirCandidats(em, [' Léa ', '', 'Tom']);
+      egal(em.candidats, ['Léa', 'Candidat 2', 'Tom']);
+      emission.definirCandidats(em, ['a', 'b', 'c', 'd', 'e']);
+      egal(em.candidats.length, 4);
+      emission.definirCandidats(em, []);
+      egal(em.candidats, ['Candidat 1']);
+    });
+
+    test('un candidat retiré : ses chansons passent au candidat 1', () => {
+      const em = emission.creer();
+      emission.ajouterChanson(em, P.chanson.creer({ id: 'A', titre: 'A' }));
+      emission.definirAttribution(em, 'A', { candidat: 2, categorie: '20' });
+      emission.definirCandidats(em, ['Léa']);
+      egal(emission.attribution(em, 'A').candidat, 1);
+      vrai(true);
+    });
+  });
+})();

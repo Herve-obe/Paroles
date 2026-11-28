@@ -152,26 +152,30 @@ describe('Lot 2 : une chanson tapée dans l\'éditeur se déroule à l\'écran',
     assert.equal(await ligneAntenne(page), 1);
   });
 
-  test('le défilement s\'arrête à la dernière ligne du passage à trou', async () => {
-    for (let i = 0; i < 5; i += 1) await page.keyboard.press('Space');
+  test('le défilement continue après le passage à trou, jusqu\'à la dernière ligne (retour d\'essai 0.4.0)', async () => {
+    await page.keyboard.press('Space');
+    await page.keyboard.press('Space');
     assert.equal(await ligneAntenne(page), 3);
-    assert.equal(await page.isDisabled('button[data-action="ligneSuivante"]'), true);
     assert.equal(await page.isDisabled('button[data-action="saisir"]'), false, 'au passage à trou, la saisie est possible (lot 4)');
     assert.equal(await page.locator('.cadre-trou .ligne-op').count(), 2, 'le passage à trou est encadré');
+    for (let i = 0; i < 3; i += 1) await page.keyboard.press('Space');
+    assert.equal(await ligneAntenne(page), 4, 'dernière ligne de la chanson');
+    assert.equal(await page.isDisabled('button[data-action="ligneSuivante"]'), true);
+    assert.equal(await page.isDisabled('button[data-action="saisir"]'), false, 'la saisie reste possible après le trou');
   });
 
   test('« Annuler la dernière action » : Ctrl+Z et bouton', async () => {
     await page.keyboard.press('Control+z');
-    assert.equal(await ligneAntenne(page), 2);
+    assert.equal(await ligneAntenne(page), 3);
     await page.click('#btn-annuler');
-    assert.equal(await ligneAntenne(page), 1);
+    assert.equal(await ligneAntenne(page), 2);
   });
 
   test('après un clic sur un bouton, Espace ne déclenche pas le bouton une seconde fois', async () => {
     await page.click('button[data-action="ligneSuivante"]');
-    assert.equal(await ligneAntenne(page), 2);
+    assert.equal(await ligneAntenne(page), 3);
     await page.keyboard.press('Space');
-    assert.equal(await ligneAntenne(page), 3, 'une seule ligne de plus');
+    assert.equal(await ligneAntenne(page), 4, 'une seule ligne de plus');
   });
 
   test('aucune erreur JavaScript pendant le scénario', () => {

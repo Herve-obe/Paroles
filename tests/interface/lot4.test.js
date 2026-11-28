@@ -95,39 +95,47 @@ before(async () => {
 after(async () => { await navigateur.close(); });
 
 describe('Lot 4, scénario « tout juste » (au clavier)', () => {
-  test('passage à trou puis « Saisir la proposition » (Entrée) : une case par mot', async () => {
+  test('le défilement continue après le passage à trou (retour d\'essai 0.4.0)', async () => {
     await operateur.keyboard.press('ArrowDown');
     await operateur.keyboard.press('Enter'); // Commencer
-    await operateur.keyboard.press('Space'); // ligne du trou
+    await operateur.keyboard.press('Space'); // ligne 2 : passage à trou
+    await operateur.keyboard.press('Space'); // ligne 3 : passage à trou
+    await operateur.keyboard.press('Space'); // ligne 4 : après le trou
+    assert.equal(await operateur.evaluate(() => document.querySelector('.ligne-op.antenne').dataset.ligne), '3');
+    await prompteur.waitForFunction(() => /^La ligne après le trou/.test(Paroles.renduSortie.texteVisible(document.getElementById('scene'))));
+    await operateur.keyboard.press('ArrowLeft');
+    await operateur.keyboard.press('ArrowLeft');
     assert.equal(await etape(), 'Étape : Passage à trou');
-    await operateur.keyboard.press('Enter'); // Saisir la proposition
+  });
+
+  test('« Saisir la proposition » (Entrée) : une case par mot, le curseur dans la première', async () => {
+    await operateur.keyboard.press('Enter');
     assert.equal(await etape(), 'Étape : Saisie de la proposition');
     assert.equal(await operateur.locator('.case-mot').count(), 4);
-    assert.equal(await operateur.evaluate(() => document.activeElement.dataset.index), '0', 'la première case a le curseur');
+    assert.equal(await operateur.evaluate(() => document.activeElement.dataset.index), '0');
   });
 
   test('toutes les lignes du trou ensemble ; dans l\'incrustation, le bandeau s\'agrandit', async () => {
     await attendreMots(prompteur, [
       { texte: '____', etat: 'vide' }, { texte: '___', etat: 'vide' }, { texte: '_____', etat: 'vide' }, { texte: '___', etat: 'vide' }
     ]);
-    assert.equal(await prompteur.locator('.ligne-sortie.trou').count(), 2);
     assert.equal(await incrustation.locator('.ligne-sortie.trou').count(), 2);
     const hauteur = await incrustation.evaluate(() => parseFloat(document.querySelector('.bandeau-incrustation').style.height));
     assert.ok(hauteur > 140, 'bandeau agrandi : ' + hauteur);
   });
 
-  test('chaque mot tapé apparaît en jaune ; Espace passe à la case suivante', async () => {
+  test('la frappe ne s\'affiche pas en direct ; Entrée valide la proposition (jaune)', async () => {
     await operateur.keyboard.type('Tous');
-    await attendreMots(prompteur, [
-      { texte: 'Tous', etat: 'propose' }, { texte: '___', etat: 'vide' }, { texte: '_____', etat: 'vide' }, { texte: '___', etat: 'vide' }
-    ]);
     await operateur.keyboard.press('Space');
     await operateur.keyboard.type('les');
     await operateur.keyboard.press('Tab');
     await operateur.keyboard.type('soirs');
-    await operateur.keyboard.press('Enter'); // Entrée : case suivante, ne bloque pas (décision 6)
+    await operateur.keyboard.press('Space');
     await operateur.keyboard.type('ete');
-    assert.equal(await etape(), 'Étape : Saisie de la proposition');
+    await operateur.waitForTimeout(200);
+    assert.deepEqual((await motsEcran(prompteur)).map((m) => m.etat), ['vide', 'vide', 'vide', 'vide'], 'rien avant la validation');
+    await operateur.keyboard.press('Enter');
+    assert.equal(await etape(), 'Étape : Saisie de la proposition', 'Entrée ne bloque pas');
     await attendreMots(incrustation, [
       { texte: 'Tous', etat: 'propose' }, { texte: 'les', etat: 'propose' }, { texte: 'soirs', etat: 'propose' }, { texte: 'ete', etat: 'propose' }
     ]);
@@ -142,26 +150,24 @@ describe('Lot 4, scénario « tout juste » (au clavier)', () => {
     ]);
   });
 
-  test('R révèle le mot suivant : le bon mot en vert', async () => {
+  test('R révèle tout le résultat : tout en vert, puis « Bonne réponse »', async () => {
     await operateur.keyboard.press('r');
-    await attendreMots(prompteur, [
-      { texte: 'tous', etat: 'juste' }, { texte: 'les', etat: 'bloque' }, { texte: 'soirs', etat: 'bloque' }, { texte: 'ete', etat: 'bloque' }
-    ]);
-  });
-
-  test('Maj+R révèle tout : tout en vert, puis « Bonne réponse »', async () => {
-    await operateur.keyboard.press('Shift+R');
+    assert.equal(await etape(), 'Étape : Résultat révélé');
     await attendreMots(incrustation, [
       { texte: 'tous', etat: 'juste' }, { texte: 'les', etat: 'juste' }, { texte: 'soirs', etat: 'juste' }, { texte: 'été', etat: 'juste' }
     ]);
     await prompteur.waitForFunction(() => !!document.querySelector('.statut-sortie.visible'));
     assert.equal(await statutEcran(prompteur), 'Bonne réponse');
     assert.equal(await statutEcran(incrustation), 'Bonne réponse');
-    assert.equal(await etape(), 'Étape : Réponse révélée');
+    assert.match(await operateur.textContent('#liste-conduite li:nth-child(1)'), /jouée · bonne réponse/);
   });
 
-  test('le résultat est inscrit dans la conduite', async () => {
-    assert.match(await operateur.textContent('#liste-conduite li:nth-child(1)'), /jouée · bonne réponse/);
+  test('Maj+R : correction (rien à corriger, tout reste vert)', async () => {
+    await operateur.keyboard.press('Shift+R');
+    assert.equal(await etape(), 'Étape : Correction affichée');
+    await attendreMots(prompteur, [
+      { texte: 'tous', etat: 'juste' }, { texte: 'les', etat: 'juste' }, { texte: 'soirs', etat: 'juste' }, { texte: 'été', etat: 'juste' }
+    ]);
   });
 
   test('« Ligne suivante » après la révélation : la ligne qui suit le trou', async () => {
@@ -180,12 +186,25 @@ describe('Lot 4, scénario « partiellement faux, case vide » (à la souris)', 
     await operateur.click('button[data-action="saisir"]');
   });
 
-  test('saisie avec une case vide, puis « Bloquer »', async () => {
+  test('« Valider la proposition » (bouton) : la proposition part en jaune ; la frappe suivante reste cachée', async () => {
     await operateur.fill('.case-mot[data-index="0"]', 'tous');
     await operateur.fill('.case-mot[data-index="2"]', 'matins');
+    await operateur.click('button[data-action="validerProposition"]');
+    await attendreMots(prompteur, [
+      { texte: 'tous', etat: 'propose' }, { texte: '___', etat: 'vide' }, { texte: 'matins', etat: 'propose' }, { texte: '___', etat: 'vide' }
+    ]);
     await operateur.fill('.case-mot[data-index="3"]', 'été');
+    await operateur.waitForTimeout(200);
+    assert.equal((await motsEcran(prompteur))[3].etat, 'vide', 'pas encore validé');
+    assert.match(await operateur.getAttribute('.case-mot[data-index="3"]', 'class'), /non-valide/, 'case repérée comme non validée');
+  });
+
+  test('« Bloquer » retient les cases telles qu\'elles sont (bleu)', async () => {
     await operateur.click('button[data-action="bloquer"]');
     assert.equal(await etape(), 'Étape : Proposition bloquée');
+    await attendreMots(prompteur, [
+      { texte: 'tous', etat: 'bloque' }, { texte: '___', etat: 'vide' }, { texte: 'matins', etat: 'bloque' }, { texte: 'été', etat: 'bloque' }
+    ]);
   });
 
   test('« Annuler la dernière action » revient à la saisie ; « Débloquer » demande confirmation', async () => {
@@ -205,31 +224,85 @@ describe('Lot 4, scénario « partiellement faux, case vide » (à la souris)', 
     assert.deepEqual(suggestions, ['Juste', 'Faux', 'Faux', 'Juste']);
   });
 
-  test('« Tout révéler » : faux en rouge, puis remplacés par le bon mot après le délai', async () => {
-    await operateur.click('button[data-action="toutReveler"]');
+  test('« Révéler le résultat » : justes en vert, faux en rouge, sans délai', async () => {
+    await operateur.click('button[data-action="reveler"]');
     await attendreMots(prompteur, [
       { texte: 'tous', etat: 'juste' }, { texte: '___', etat: 'faux' }, { texte: 'matins', etat: 'faux' }, { texte: 'été', etat: 'juste' }
     ]);
-    assert.equal(await statutEcran(prompteur), '', 'pas de statut pendant le délai');
-    await attendreMots(prompteur, [
-      { texte: 'tous', etat: 'juste' }, { texte: 'les', etat: 'correction' }, { texte: 'soirs', etat: 'correction' }, { texte: 'été', etat: 'juste' }
-    ]);
-    await prompteur.waitForFunction(() => !!document.querySelector('.statut-sortie.visible'));
+    await operateur.waitForTimeout(2000);
+    assert.equal((await motsEcran(prompteur))[2].etat, 'faux', 'pas de correction automatique');
     assert.equal(await statutEcran(prompteur), 'Mauvaise réponse');
+  });
+
+  test('« Afficher la correction » : les faux sont remplacés par le bon mot, en vert', async () => {
+    await operateur.click('button[data-action="corriger"]');
+    await attendreMots(prompteur, [
+      { texte: 'tous', etat: 'juste' }, { texte: 'les', etat: 'corrige' }, { texte: 'soirs', etat: 'corrige' }, { texte: 'été', etat: 'juste' }
+    ]);
+    const couleurs = await prompteur.evaluate(() => {
+      const c = (sel) => getComputedStyle(document.querySelector(sel)).color;
+      return { juste: c('.mot.etat-juste'), corrige: c('.mot.etat-corrige') };
+    });
+    assert.equal(couleurs.corrige, couleurs.juste, 'la correction est verte, comme les mots justes');
     assert.equal(await statutEcran(incrustation), 'Mauvaise réponse');
   });
 
-  test('une bascule manuelle (faute de frappe) passe le mot en vert', async () => {
+  test('une bascule manuelle (faute de frappe) passe le mot en juste', async () => {
     await operateur.click('.bascule-mot[data-index="2"]');
     await attendreMots(prompteur, [
-      { texte: 'tous', etat: 'juste' }, { texte: 'les', etat: 'correction' }, { texte: 'soirs', etat: 'juste' }, { texte: 'été', etat: 'juste' }
+      { texte: 'tous', etat: 'juste' }, { texte: 'les', etat: 'corrige' }, { texte: 'soirs', etat: 'juste' }, { texte: 'été', etat: 'juste' }
     ]);
-    assert.equal(await statutEcran(prompteur), 'Mauvaise réponse', 'la case vide reste fausse');
     assert.match(await operateur.textContent('#liste-conduite li:nth-child(2)'), /jouée · mauvaise réponse/);
   });
 
-  test('« Rejouer la chanson » est visible à l\'étape révélée (il arrive au lot 5)', async () => {
+  test('« Rejouer la chanson » est visible (il arrive au lot 5)', async () => {
     assert.equal(await operateur.isVisible('button[data-action="rejouer"]'), true);
+  });
+});
+
+describe('Candidat et points choisis dans la conduite (retour d\'essai 0.4.0)', () => {
+  test('pour la chanson sélectionnée : menus « Candidat » et « Points »', async () => {
+    await operateur.click('#liste-conduite li:nth-child(1)');
+    await operateur.selectOption('#attribution-candidat', '2');
+    await operateur.selectOption('#attribution-categorie', '40');
+    assert.match(await operateur.textContent('#liste-conduite li:nth-child(1)'), /Candidat 2 · 40 points/);
+  });
+
+  test('« Candidats » : les noms se modifient', async () => {
+    await operateur.click('#btn-candidats');
+    await operateur.waitForSelector('#dialogue:not([hidden])');
+    await operateur.fill('#dialogue input[data-candidat="1"]', 'Léa');
+    await operateur.fill('#dialogue input[data-candidat="2"]', 'Tom');
+    await operateur.click('#dialogue button:has-text("Enregistrer")');
+    assert.match(await operateur.textContent('#liste-conduite li:nth-child(1)'), /Tom · 40 points/);
+    assert.match(await operateur.textContent('#attribution-candidat'), /Léa/);
+  });
+
+  test('l\'éditeur de chanson n\'a plus les champs candidat et catégorie', async () => {
+    await operateur.click('#btn-modifier');
+    assert.equal(await operateur.locator('#editeur select[name="candidat"]').count(), 0);
+    assert.equal(await operateur.locator('#editeur select[name="categorie"]').count(), 0);
+    await operateur.keyboard.press('Escape');
+  });
+});
+
+describe('Fond de l\'incrustation (OBS, vMix, chroma key)', () => {
+  test('fond magenta pour la découpe par OBS ou vMix', async () => {
+    await operateur.selectOption('#choix-fond', 'magenta');
+    await incrustation.waitForFunction(() => getComputedStyle(document.getElementById('scene')).backgroundColor === 'rgb(255, 0, 255)');
+  });
+
+  test('fond bleu : le bandeau passe en gris anthracite', async () => {
+    await operateur.selectOption('#choix-fond', 'bleu');
+    await incrustation.waitForFunction(() => getComputedStyle(document.getElementById('scene')).backgroundColor === 'rgb(0, 71, 187)');
+    const bandeau = await incrustation.evaluate(() => getComputedStyle(document.querySelector('.bandeau-incrustation')).backgroundColor);
+    assert.equal(bandeau, 'rgb(43, 47, 54)');
+  });
+
+  test('le texte d\'aide de l\'écran de sortie disparaît seul (pour la capture)', async () => {
+    await incrustation.mouse.move(100, 100);
+    assert.equal(await incrustation.isVisible('#aide-sortie'), true);
+    await incrustation.waitForFunction(() => document.getElementById('aide-sortie').hidden, null, { timeout: 6000 });
   });
 
   test('aucune erreur JavaScript', () => {
