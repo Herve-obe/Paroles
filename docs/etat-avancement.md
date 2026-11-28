@@ -2,7 +2,32 @@
 
 Journal des versions livrées, la plus récente en tête (protocole de livraison, étape 3). Chaque version est construite et testée par la CI ; elle n'est « validée » qu'une fois essayée par Hervé.
 
-## Situation actuelle : 0.4.0
+## Situation actuelle : 0.4.1
+
+Livrée le 28 novembre 2026. Correctif du lot 4 après l'essai de la 0.4.0.
+
+**Ce qui change**
+
+- Candidat et points choisis dans la conduite, à part de la chanson (menus « Candidat » et « Points » de la chanson sélectionnée) ; « Candidats… » modifie les noms et le nombre de candidats ; l'éditeur n'a plus ces champs ; l'export reprend les choix de la conduite.
+- Défilement libre jusqu'à la fin de la chanson, y compris après le passage à trou ; « Saisir la proposition » possible au trou ou après.
+- La frappe de la proposition ne s'affiche plus en direct : Entrée la valide et l'affiche en jaune ; une case non validée est bordée d'orange ; Ctrl+Entrée bloque avec les cases telles qu'elles sont.
+- Révélation en deux temps : R révèle tout le résultat (justes en vert, faux en rouge) avec le statut ; Maj+R affiche la correction (bons mots en vert). Plus de délai de 1,5 s, plus de révélation mot par mot.
+- Fond de l'incrustation au choix sous les aperçus : noir, vert, bleu (bandeau gris anthracite), magenta (découpe pour OBS ou vMix) ; texte d'aide de la fenêtre de sortie masqué après 4 s sans mouvement de la souris.
+- Corrigé : à l'étape « Passage à trou », le bouton « Ligne suivante » apparaissait deux fois ; après l'annulation d'un blocage, les cases perdaient ce qui avait été tapé sans être validé.
+
+**Pourquoi** : retours d'Hervé après l'essai de la 0.4.0 ; réponse à la demande key et fill du formateur en technique vidéo.
+
+**Sortie key et fill** : on reste sur une application HTML. La carte DeckLink est pilotée par un logiciel tiers (OBS ou vMix, réponse du collègue attendue) qui capture la fenêtre d'incrustation de Paroles sur fond magenta, la détoure et sort fill et key vers le mélangeur. À essayer en régie.
+
+**Ce qui reste ouvert**
+
+- Essai de la 0.4.1 par Hervé, puis validation du lot 4.
+- À confirmer par Hervé : le statut « Bonne réponse » / « Mauvaise réponse » s'affiche avec le résultat (R) et reste pendant la correction.
+- Sortie key et fill : logiciel retenu (OBS ou vMix), essai de capture et de détourage en régie.
+- Lots 5 à 7 : jokers et « Rejouer la chanson » ; préférences, raccourcis modifiables, sauvegarde et journal ; « La même chanson ».
+- Non vérifiable hors du PC d'exploitation : plein écran sur un second moniteur, rendu au mélangeur.
+
+## Version 0.4.0
 
 Livrée le 28 novembre 2026. Lot 4 : saisie de la proposition, blocage, révélation, correction et statut.
 
@@ -28,12 +53,7 @@ Demande du formateur en technique vidéo : sortir le bandeau d'incrustation en d
 - Piste sans DeckLink : deux écrans de sortie « remplissage » et « découpe » dans Paroles, sur deux sorties de la carte graphique, chacune suivie d'un convertisseur HDMI vers SDI.
 - À trancher : la piste retenue (selon le matériel), puis le lot où la faire.
 
-**Ce qui reste ouvert**
-
-- Essai de la 0.4.0 par Hervé, puis validation du lot 4.
-- Sortie key et fill : informations sur le matériel (modèle de la carte DeckLink, sorties de la carte graphique), choix de la piste, planification.
-- Lots 5 à 7 : jokers et « Rejouer la chanson » ; préférences (dont la couleur du fond d'incrustation), raccourcis modifiables, sauvegarde et journal ; « La même chanson ».
-- Non vérifiable hors du PC d'exploitation : plein écran sur un second moniteur, rendu au mélangeur.
+**Essai d'Hervé** : retours traités dans la 0.4.1 (candidat et points dans la conduite, défilement libre après le trou, proposition validée par Entrée, révélation en deux temps R puis Maj+R).
 
 ## Version 0.3.2
 

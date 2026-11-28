@@ -73,7 +73,8 @@ Une seule fenêtre en 1920 × 1080, en trois zones :
   - **Prompteur :** fond sombre, gros caractères, pour le candidat ;
   - **Incrustation :** paroles dans un bandeau en bas de l'image, sur un fond uni noir ou vert, pour l'incrustation à la régie vidéo. Le bandeau a toujours son propre fond opaque (couleur réglable) : le fond noir ou vert ne sert qu'autour du bandeau, pour que les mots verts ne soient jamais découpés par le chroma key.
 - Les deux modes affichent le même contenu (titre, paroles, versions A, B et C, statut) ; seule la mise en page change.
-- « Noir » : le prompteur passe en noir ; l'incrustation n'affiche plus que son fond (noir ou vert), sans bandeau, pour ne rien incruster.
+- « Noir » : le prompteur passe en noir ; l'incrustation n'affiche plus que son fond, sans bandeau, pour ne rien incruster.
+- **Fond de l'incrustation :** noir, vert, bleu ou magenta, choisi sous les aperçus. Le magenta est prévu pour une capture de la fenêtre par un logiciel de production (OBS, vMix) qui la détoure et sort fill et key par une carte DeckLink. Le texte d'aide de la fenêtre de sortie disparaît seul après 4 secondes sans mouvement de la souris, pour que la fenêtre puisse être capturée telle quelle.
 - Rien d'autre ne s'affiche sur un écran de sortie : pas de curseur, pas de bouton une fois en plein écran.
 - Si un écran de sortie est fermé ou rechargé, il retrouve automatiquement l'affichage en cours à sa réouverture.
 
@@ -85,11 +86,12 @@ L'écran opérateur ne montre en grand que les boutons utiles à l'étape en cou
 |:---|:---|
 | Chanson chargée | « Afficher le titre », « Commencer » |
 | Intro (écran sans paroles, après le titre) | « Afficher la première ligne » |
-| Défilement | « Ligne suivante », « Ligne précédente » |
-| Passage à trou | « Ligne suivante », « Saisir la proposition » |
-| Saisie | Champs de saisie, « Joker 2 mots », « Joker 3 propositions », « Bloquer » |
-| Bloqué | « Révéler le mot suivant », « Tout révéler », « Débloquer » |
-| Révélé | « Chanson suivante », « Rejouer la chanson », et « Ligne suivante » s'il reste des lignes après le passage à trou |
+| Défilement | « Ligne suivante », « Ligne précédente » ; après le trou, aussi « Saisir la proposition » |
+| Passage à trou | « Saisir la proposition », « Ligne suivante », « Ligne précédente » |
+| Saisie | Champs de saisie, « Valider la proposition » (Entrée), « Bloquer » (Ctrl+Entrée), « Joker 2 mots », « Joker 3 propositions » |
+| Bloqué | « Révéler le résultat » (R), « Débloquer » |
+| Résultat révélé | « Afficher la correction » (Maj+R), « Chanson suivante », « Rejouer la chanson », « Ligne suivante » |
+| Correction affichée | « Chanson suivante », « Rejouer la chanson », « Ligne suivante » |
 
 « Noir » (vide tous les écrans de sortie, un second clic réaffiche) et « Annuler la dernière action » restent toujours accessibles, ainsi que « Arrêter la chanson » dès qu'une chanson est chargée : elle ferme la chanson et vide les écrans (confirmation dans la page si la chanson a commencé) ; la chanson redevient « à venir » dans la conduite.
 
@@ -101,7 +103,7 @@ L'écran opérateur ne montre en grand que les boutons utiles à l'étape en cou
 
 ### 4.1 Éditeur intégré
 
-- **Nouvelle chanson :** formulaire avec titre (obligatoire), artiste, candidat (numéro, de 1 au nombre de candidats), catégorie (10, 20, 30, 40, 50 points, « La même chanson » ou « Finale » ; la catégorie donne les points), thème (texte libre, par exemple « Années 80 »), mode ORCHESTRE ou PLAYBACK (simple information pour l'opérateur, sans effet sur l'affichage), note libre.
+- **Nouvelle chanson :** formulaire avec titre (obligatoire), artiste, thème (texte libre, par exemple « Années 80 »), mode ORCHESTRE ou PLAYBACK (simple information pour l'opérateur, sans effet sur l'affichage), note libre. Le candidat et les points ne sont pas dans l'éditeur : ils se choisissent dans la conduite, à part de la chanson (section 10).
 - **Paroles :** grande zone de texte où l'opérateur tape ou colle les paroles, **une ligne de texte = une ligne affichée à l'écran**. Les lignes vides sont ignorées. Des paroles peuvent suivre le passage à trou, ou non, au choix de l'opérateur.
 - **Mots à trouver :** l'opérateur sélectionne les mots à la souris puis clique sur « Marquer comme mots à trouver » ; ils apparaissent surlignés. « Démarquer » annule. Il y a **un seul passage à trou par chanson**, sur une ou plusieurs lignes qui se suivent. Des mots non marqués peuvent se trouver au milieu du passage (par exemple `Et [je] chante [ces mots]`) : ils restent affichés en clair et n'ont pas de case. En revanche, une ligne sans aucun mot marqué entre deux lignes marquées forme deux passages : c'est une erreur.
 - **Fausses propositions** (pour le joker « 3 propositions », section 7.2), rédigées en amont par les étudiants : deux champs « Fausse proposition 1 » et « Fausse proposition 2 », chacun avec **exactement le même nombre de mots** que le passage à trou. L'éditeur affiche le nombre de mots attendu et refuse un nombre différent : la fausse proposition est alors marquée invalide (le texte est conservé pour être corrigé) et le joker « 3 propositions » est indisponible pour cette chanson tant qu'elle n'est pas corrigée.
@@ -157,7 +159,7 @@ Une ligne après le trou (facultative)
 - « Commencer » : si le titre est à l'écran, il disparaît en fondu vers un écran sans paroles (intro musicale), puis « Afficher la première ligne » (ou Espace, ou Entrée) affiche la ligne 1 ; si le titre n'est pas à l'écran, la ligne 1 s'affiche directement.
 - **Défilement :** les paroles montent du bas vers le haut. Sur le prompteur, la ligne à chanter est au milieu de l'écran, la ligne suivante en dessous, plus petite et plus foncée ; dans le bandeau d'incrustation, seule la ligne à chanter est affichée, centrée verticalement dans le bandeau, et la nouvelle ligne arrive par le bas. La ligne qui vient d'être chantée n'est pas affichée, même pendant le mouvement : seules la ligne à chanter et (sur le prompteur) la ligne suivante sont visibles. Le mouvement démarre immédiatement et dure 0,35 s par défaut (réglable, 0 = affichage sec).
 - « Ligne suivante » (ou Espace) lance le passage à la ligne suivante immédiatement (moins de 50 ms entre le clic et le début du mouvement). Sur une chanson chargée, « Ligne suivante » équivaut à « Commencer ». Une touche maintenue enfoncée ne répète pas l'action.
-- Avant la révélation, le défilement s'arrête à la dernière ligne du passage à trou. S'il y a des lignes après le passage à trou, « Ligne suivante » redevient disponible une fois la réponse révélée, et les affiche normalement.
+- Le défilement est libre jusqu'à la dernière ligne de la chanson, y compris après le passage à trou (les lignes du trou restent masquées par des `_`). « Saisir la proposition » est possible dès qu'une ligne du trou est à l'antenne, ou plus tard. Après la révélation, « Ligne suivante » reprend les paroles après le trou.
 - De la saisie à la révélation, les écrans de sortie montrent toutes les lignes du passage à trou ensemble, même si le réglage est sur 1 ligne, et ne montrent plus de ligne suivante. Dans l'incrustation, le bandeau s'agrandit le temps du jeu pour les contenir (avec le statut), puis reprend sa taille.
 - Le prompteur montre 2 lignes par défaut : la ligne en cours bien visible, la suivante atténuée (réglable à 1 ou 3 lignes). L'incrustation montre la ligne en cours seule (réglable aussi).
 - « Ligne précédente » permet de corriger une erreur à tout moment.
@@ -174,9 +176,10 @@ Une ligne après le trou (facultative)
 ## 6. Fonction 3 : saisir la proposition du candidat
 
 - « Saisir la proposition » affiche une **case par mot à trouver**, dans l'ordre (s'il y a 5 mots à trouver, il y a 5 cases).
-- L'opérateur tape un mot par case ; Espace, Tab ou Entrée passe à la case suivante, Maj+Tab revient à la précédente. Entrée ne bloque jamais : on bloque avec le bouton « Bloquer » ou Ctrl+Entrée.
+- L'opérateur tape un mot par case ; Espace ou Tab passe à la case suivante, Maj+Tab revient à la précédente.
+- La frappe ne s'affiche pas sur les écrans de sortie (une faute de frappe ne se voit pas) : **Entrée valide la proposition**, qui s'affiche alors ; on peut corriger et valider à nouveau. Une case modifiée mais pas encore validée est repérée pour l'opérateur. Entrée ne bloque jamais : on bloque avec le bouton « Bloquer » ou Ctrl+Entrée, qui retient les cases telles qu'elles sont.
 - Dans une case, Ctrl+Z annule la frappe, comme dans tout champ de texte ; le bouton « Annuler la dernière action » reste utilisable.
-- Chaque mot tapé remplace ses `_` en **jaune** sur les écrans de sortie, en temps réel.
+- Chaque mot validé remplace ses `_` en **jaune** sur les écrans de sortie.
 - Une case vide laisse ses `_` affichés ; à la révélation, elle comptera comme fausse.
 - Tant que la proposition n'est pas bloquée, l'opérateur peut tout corriger : le candidat a le droit de changer d'avis.
 
@@ -233,21 +236,21 @@ Le résultat calculé est **une suggestion** : avant et pendant la révélation,
 
 ### 9.2 Révélation
 
-- « Révéler le mot suivant » révèle les mots un par un, de gauche à droite ; « Tout révéler » révèle les mots restants d'un coup.
-- **Mot juste :** passe du bleu au **vert**.
-- **Mot faux :** passe en **rouge**, puis après un court délai (1,5 s par défaut, réglable) **il est remplacé par le bon mot**. Le bon mot reste marqué comme une correction (par défaut en blanc sur fond rouge, réglable) pour que l'on voie toujours quels mots étaient faux.
-- Une case vide se comporte comme un mot faux : ses `_` passent en rouge puis sont remplacés par le bon mot.
+- **« Révéler le résultat » (R)** révèle toute la proposition d'un coup : chaque mot juste passe du bleu au **vert** (le bon mot), chaque mot faux passe en **rouge** ; une case vide montre ses `_` en rouge.
+- **« Afficher la correction » (Maj+R)** : les mots justes restent verts, les mots faux sont remplacés par le bon mot, en **vert** lui aussi. Pas de délai automatique : c'est l'opérateur qui déclenche la correction.
+- La révélation mot par mot n'existe pas (retour d'essai 0.4.0).
 
 ### 9.3 Statut de la réponse
 
-- Quand tous les mots sont révélés, les écrans de sortie affichent **« Bonne réponse »** si tous les mots sont justes, sinon **« Mauvaise réponse »** (textes et couleurs réglables).
+- Avec le résultat (R), les écrans de sortie affichent **« Bonne réponse »** si tous les mots sont justes, sinon **« Mauvaise réponse »** (textes et couleurs réglables) ; le statut reste affiché pendant la correction (choix à confirmer par le formateur).
 - Le résultat est enregistré dans la conduite et dans le journal (section 12).
 
 ---
 
 ## 10. Conduite et candidats
 
-- Le nombre de candidats (1 à 4, 2 par défaut) et leurs noms se saisissent dans les préférences (par défaut « Candidat 1 » et « Candidat 2 »).
+- Le nombre de candidats (1 à 4, 2 par défaut) et leurs noms se modifient par le bouton « Candidats… » de la conduite (par défaut « Candidat 1 » et « Candidat 2 »).
+- **Le candidat et les points se choisissent dans la conduite, à part de la chanson :** sous la liste, deux menus « Candidat » et « Points » pour la chanson sélectionnée, modifiables à tout moment. Au chargement d'un fichier `.txt`, les valeurs `candidat` et `categorie` du fichier servent de point de départ ; l'export reprend les valeurs de la conduite.
 - Chaque chanson est attribuée à un candidat ; c'est ce candidat dont les jokers sont décomptés.
 - **« La même chanson » (souhaitable) :** deux propositions sont saisies séparément, une par candidat ; l'opérateur choisit laquelle afficher, puis les révèle l'une après l'autre.
 - « Rejouer la chanson » remet la chanson au début et efface la proposition, pour refaire une prise. Une boîte de dialogue demande, avant de relancer, quoi faire des jokers utilisés sur cette chanson :
@@ -269,10 +272,9 @@ Le résultat calculé est **une suggestion** : avant et pendant la révélation,
 | Mode de chaque écran de sortie | Prompteur / Incrustation | Écran 1 prompteur, écran 2 incrustation |
 | Nombre de lignes affichées, par mode d'écran | 1, 2, 3 | Prompteur : 2 ; incrustation : 1 |
 | Taille du texte | Automatique ou fixe | Automatique |
-| Fond de l'incrustation | Noir, vert, couleur libre | Noir |
+| Fond de l'incrustation | Noir, vert, bleu, magenta (couleur de découpe pour une capture par OBS ou vMix) ; sur fond bleu, le bandeau passe en gris anthracite. Choix disponible dès la version 0.4.1, sous les aperçus | Noir |
 | Fond du bandeau d'incrustation | Couleur libre (opaque) | Bleu nuit |
-| Couleurs | Proposé, bloqué, juste, faux, correction | Jaune, bleu, vert, rouge, blanc sur rouge |
-| Délai avant correction d'un mot faux | 0 à 5 s | 1,5 s |
+| Couleurs | Proposé, bloqué, juste, faux (la correction prend la couleur « juste ») | Jaune, bleu, vert, rouge |
 | Durée du fondu du titre | 0 à 2 s | 0,6 s |
 | Durée du défilement des lignes | 0 à 1 s (0 = affichage sec) | 0,35 s |
 | Jokers à « Rejouer la chanson » | Choix proposé par défaut : rendre / garder | Rendre |
@@ -290,11 +292,12 @@ Configuration par défaut (pendant la saisie d'une proposition, les touches de l
 |:---|:---|
 | Ligne suivante | Espace ou flèche droite (hors saisie) |
 | Ligne précédente | Flèche gauche (hors saisie) |
-| Étape suivante (commencer, saisir) | Entrée (hors saisie) |
+| Étape suivante (commencer, première ligne, saisir) | Entrée (hors saisie) |
+| Valider la proposition (pendant la saisie) | Entrée |
 | Bloquer | Ctrl+Entrée |
-| Case suivante / précédente pendant la saisie | Espace, Tab ou Entrée / Maj+Tab |
-| Révéler le mot suivant | R (hors saisie) |
-| Tout révéler | Maj+R (hors saisie) |
+| Case suivante / précédente pendant la saisie | Espace ou Tab / Maj+Tab |
+| Révéler le résultat | R (hors saisie) |
+| Afficher la correction | Maj+R (hors saisie) |
 | Chanson précédente / suivante dans la conduite | Flèche haut / bas, actives seulement aux étapes « Chanson chargée » et « Révélé » |
 | Annuler la dernière action | Ctrl+Z (hors saisie ; dans une case, Ctrl+Z annule la frappe) |
 
@@ -402,6 +405,14 @@ Réponses du formateur aux questions de l'étape 1, déjà reportées dans les s
 | 27 | Livraison | Une pull request par lot, fusionnée par le formateur, puis test sur son PC (0) |
 
 Précision ajoutée pendant le lot 1 : un signe de ponctuation isolé entre deux espaces n'est pas un mot (4.3).
+
+Retours du formateur après l'essai de la version 0.4.0 (28 novembre 2026), traités dans la 0.4.1 :
+
+- candidat et points choisis dans la conduite, à part de la chanson ; noms des candidats modifiables ; l'éditeur n'a plus ces champs (4.1, 10) ;
+- défilement libre après le passage à trou, sans attendre la proposition (5) ;
+- la frappe de la proposition ne s'affiche pas en direct : Entrée la valide et l'affiche ; Ctrl+Entrée bloque (6, 11.1) ;
+- R révèle tout le résultat (justes en vert, faux en rouge) ; Maj+R affiche la correction, en vert ; plus de délai de 1,5 s ni de révélation mot par mot (9.2, 11, 11.1) ;
+- sortie key et fill : on reste sur une application HTML ; un logiciel tiers (OBS ou vMix) capture la fenêtre d'incrustation, la détoure et sort fill et key par la carte DeckLink ; Paroles propose dès maintenant un fond magenta de découpe et un texte d'aide qui disparaît seul (3.2, 11).
 
 Lot 3 validé par le formateur le 28 novembre 2026 (version 0.3.2), avec cette réponse pour le lot 4 et cette demande nouvelle :
 

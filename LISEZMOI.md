@@ -4,7 +4,7 @@ Application locale qui pilote l'affichage des paroles et du jeu depuis la régie
 
 La référence est le cahier des charges : [CDC_Application_Paroles.md](CDC_Application_Paroles.md).
 
-Version 0.4.0 · Édition du 28 novembre 2026. Le numéro de version est affiché en haut à gauche de l'écran opérateur ; l'historique est dans [docs/etat-avancement.md](docs/etat-avancement.md).
+Version 0.4.1 · Édition du 28 novembre 2026. Le numéro de version est affiché en haut à gauche de l'écran opérateur ; l'historique est dans [docs/etat-avancement.md](docs/etat-avancement.md).
 
 > **Version provisoire (lot 4 sur 7).** Disponible : la conduite, l'éditeur de chansons, l'import et l'export `.txt`, le défilement des lignes, les 2 écrans de sortie (prompteur et incrustation), « Noir », la saisie de la proposition, le blocage, la révélation et le statut. À venir : jokers et « Rejouer la chanson » (lot 5), préférences et sauvegarde (lot 6). **Rien n'est encore sauvegardé** : un rechargement de la page vide la conduite (la sauvegarde arrive au lot 6). Gardez vos chansons en fichiers `.txt` avec « Exporter la chanson ».
 
@@ -21,7 +21,7 @@ Version 0.4.0 · Édition du 28 novembre 2026. Le numéro de version est affich�
 3. Double-cliquez dans la fenêtre : elle passe en plein écran, sans curseur ni texte. Un second double-clic (ou Échap) en sort.
 4. Les voyants du bandeau indiquent l'état de chaque écran : gris = fermé, orange = ouvert en fenêtre, vert = ouvert en plein écran. **Un clic sur un voyant** ouvre cet écran s'il est fermé, ou le ferme (après confirmation) s'il est ouvert.
 
-Par défaut, l'écran 1 est le **prompteur** (fond noir, gros caractères, la ligne à chanter au milieu et la suivante en dessous) et l'écran 2 l'**incrustation** (bandeau en bas de l'image sur fond noir, avec la ligne à chanter seule, centrée dans le bandeau ; le bandeau a son propre fond opaque, donc les mots verts ne sont jamais découpés par une incrustation sur fond vert). Les réglages (mode de chaque écran, fond vert, nombre de lignes) arrivent au lot 6.
+Par défaut, l'écran 1 est le **prompteur** (fond noir, gros caractères, la ligne à chanter au milieu et la suivante en dessous) et l'écran 2 l'**incrustation** (bandeau en bas de l'image sur fond noir, avec la ligne à chanter seule, centrée dans le bandeau ; le bandeau a son propre fond opaque, donc les mots verts ne sont jamais découpés par une incrustation sur fond vert). Le **fond de l'incrustation** se choisit sous les aperçus : noir, vert, bleu (le bandeau passe alors en gris anthracite) ou magenta, couleur de découpe prévue pour une capture de la fenêtre par OBS ou vMix, qui la détourent et sortent fill et key par une carte DeckLink. Le texte d'aide de la fenêtre de sortie disparaît seul après 4 secondes sans mouvement de la souris. Les autres réglages (mode de chaque écran, nombre de lignes) arrivent au lot 6.
 
 - **Noir** (ou F1) vide tous les écrans de sortie : le prompteur passe au noir, l'incrustation ne garde que son fond. Un second appui réaffiche.
 - Les aperçus en bas de la zone centrale montrent en temps réel ce qu'affiche chaque écran.
@@ -37,6 +37,7 @@ Par défaut, l'écran 1 est le **prompteur** (fond noir, gros caractères, la li
 - **Aperçu** : montre la chanson avec les `_` à la place des mots à trouver.
 - **Exporter la chanson** : enregistre le `.txt` de la chanson sélectionnée (Chrome et Edge ouvrent une fenêtre « Enregistrer sous »).
 - **Conduite** : un clic sélectionne une chanson ; « Modifier », « Monter », « Descendre », « Supprimer » agissent sur la chanson sélectionnée.
+- **Candidat et points** : choisis à part de la chanson, sous la liste de la conduite, avec les menus « Candidat » et « Points » de la chanson sélectionnée (modifiables à tout moment). « Candidats… » modifie les noms et le nombre de candidats (1 à 4).
 
 ## Dérouler une chanson
 
@@ -46,11 +47,11 @@ Par défaut, l'écran 1 est le **prompteur** (fond noir, gros caractères, la li
    - sinon, la ligne 1 s'affiche directement.
    La ligne à l'antenne est surlignée en jaune, la suivante repérée en pointillés. Sur le prompteur, les lignes défilent du bas vers le haut : la ligne à chanter au milieu, la suivante en dessous, plus petite et plus foncée.
 3. « Ligne suivante » / « Ligne précédente » en suivant le chant. Le passage à trou est encadré en violet, les mots à trouver restent lisibles pour l'opérateur.
-4. Le défilement s'arrête à la dernière ligne du passage à trou. « Saisir la proposition » (ou Entrée) ouvre une case par mot à trouver, et toutes les lignes du trou s'affichent ensemble sur les écrans de sortie (dans l'incrustation, le bandeau s'agrandit le temps du jeu).
-   - Tapez un mot par case : Espace, Tab ou Entrée passe à la case suivante, Maj+Tab revient à la précédente. Chaque mot apparaît en jaune sur les écrans, lettre par lettre. Le candidat peut changer d'avis : tout se corrige jusqu'au blocage.
-   - « Bloquer » (ou Ctrl+Entrée ; Entrée seule ne bloque jamais) : la proposition passe en bleu. Les cases vides sont permises (elles compteront fausses). À côté de chaque case, la suggestion « Juste » ou « Faux » : un clic la bascule (faute de frappe, mot mal orthographié mais bien chanté). « Débloquer » (avec confirmation) est réservé aux erreurs.
-   - « Révéler le mot suivant » (R) révèle les mots un par un ; « Tout révéler » (Maj+R) d'un coup. Juste : le bon mot en vert. Faux ou case vide : en rouge, puis remplacé 1,5 s plus tard par le bon mot, en blanc sur fond rouge.
-   - Quand tout est révélé : « Bonne réponse » ou « Mauvaise réponse » s'affiche, et le résultat est inscrit dans la conduite (« jouée · bonne réponse »).
+4. Le défilement est libre jusqu'à la fin de la chanson, y compris après le passage à trou (ses mots restent masqués par des `_`). « Saisir la proposition » (ou Entrée), au passage à trou ou plus tard, ouvre une case par mot à trouver, et toutes les lignes du trou s'affichent ensemble sur les écrans de sortie (dans l'incrustation, le bandeau s'agrandit le temps du jeu).
+   - Tapez un mot par case : Espace ou Tab passe à la case suivante, Maj+Tab revient à la précédente. **La frappe ne s'affiche pas sur les écrans** : **Entrée valide** la proposition, qui apparaît alors en jaune. Le candidat peut changer d'avis : corrigez, puis Entrée à nouveau. Une case modifiée mais pas encore validée a une bordure orange.
+   - « Bloquer » (Ctrl+Entrée ; Entrée seule ne bloque jamais) : les cases sont retenues telles qu'elles sont et la proposition passe en bleu. Les cases vides sont permises (elles compteront fausses). À côté de chaque case, la suggestion « Juste » ou « Faux » : un clic la bascule (faute de frappe, mot mal orthographié mais bien chanté). « Débloquer » (avec confirmation) est réservé aux erreurs.
+   - « Révéler le résultat » (R) : d'un coup, les mots justes passent en vert, les faux en rouge (case vide : `_` rouges), et « Bonne réponse » ou « Mauvaise réponse » s'affiche. Le résultat est inscrit dans la conduite (« jouée · bonne réponse »).
+   - « Afficher la correction » (Maj+R) : les mots faux sont remplacés par le bon mot, en vert. Rien n'est automatique : c'est vous qui déclenchez la correction.
    - Ensuite : « Ligne suivante » affiche la suite de la chanson s'il y en a, « Chanson suivante » charge la chanson suivante de la conduite (« Rejouer la chanson » arrive au lot 5).
 5. « Annuler la dernière action » revient en arrière à tout moment.
 6. « Arrêter la chanson » ferme la chanson en cours et vide les écrans (confirmation si elle a commencé).
@@ -66,9 +67,10 @@ Chaque raccourci a son bouton à l'écran. Les touches actives sont rappelées e
 | Ligne suivante | Espace ou flèche droite |
 | Ligne précédente | Flèche gauche |
 | Commencer, puis première ligne après l'intro, puis « Saisir la proposition » au passage à trou | Entrée |
-| Case suivante / précédente pendant la saisie | Espace, Tab ou Entrée / Maj+Tab |
+| Case suivante / précédente pendant la saisie | Espace ou Tab / Maj+Tab |
+| Valider la proposition (l'afficher en jaune) | Entrée, dans une case |
 | Bloquer la proposition | Ctrl+Entrée |
-| Révéler le mot suivant / tout révéler | R / Maj+R |
+| Révéler le résultat / afficher la correction | R / Maj+R |
 | Chanson précédente / suivante (hors chanson en cours) | Flèche haut / bas |
 | Annuler la dernière action | Ctrl+Z |
 | Noir (second appui : réaffiche) | F1 |
