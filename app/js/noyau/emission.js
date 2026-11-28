@@ -8,7 +8,10 @@
  *     nom: 'Paroles',            nom de l'émission
  *     candidats: ['Candidat 1', 'Candidat 2'],
  *     chansons: [ ... ],         la conduite, dans l'ordre
- *     suivi: { idChanson: { etat: 'a_venir' | 'en_cours' | 'jouee', resultat: null } }
+ *     suivi: { idChanson: { etat: 'a_venir' | 'en_cours' | 'jouee', resultat: null,
+ *              candidat: numéro, categorie: points } }
+ * Le candidat et les points d'une chanson se choisissent dans la conduite,
+ * à part de la chanson (retour d'essai 0.4.0) : ils sont rangés dans « suivi ».
  *   }
  * Les fonctions modifient l'émission qu'on leur donne.
  */
@@ -38,8 +41,38 @@
   /** Ajoute une chanson à la fin de la conduite, à l'état « à venir ». */
   function ajouterChanson(em, chanson) {
     em.chansons.push(chanson);
-    em.suivi[chanson.id] = { etat: 'a_venir', resultat: null };
+    // Au départ, le candidat et les points sont ceux du fichier de la chanson.
+    em.suivi[chanson.id] = { etat: 'a_venir', resultat: null, candidat: chanson.candidat || 1, categorie: chanson.categorie || '' };
     return chanson;
+  }
+
+  /** Candidat et points choisis pour une chanson de la conduite. */
+  function attribution(em, id) {
+    const s = em.suivi[id] || {};
+    const chanson = trouver(em, id) || {};
+    return {
+      candidat: s.candidat || chanson.candidat || 1,
+      categorie: s.categorie !== undefined ? s.categorie : (chanson.categorie || '')
+    };
+  }
+
+  function definirAttribution(em, id, valeurs) {
+    em.suivi[id] = em.suivi[id] || { etat: 'a_venir', resultat: null };
+    const actuel = attribution(em, id);
+    em.suivi[id].candidat = valeurs.candidat !== undefined ? Number(valeurs.candidat) || 1 : actuel.candidat;
+    em.suivi[id].categorie = valeurs.categorie !== undefined ? valeurs.categorie : actuel.categorie;
+  }
+
+  /**
+   * Noms des candidats (1 à 4) ; un nom vide reprend le nom par défaut.
+   * Les chansons d'un candidat retiré passent au candidat 1.
+   */
+  function definirCandidats(em, noms) {
+    const liste = (noms || []).slice(0, 4).map((nom, i) => String(nom || '').trim() || 'Candidat ' + (i + 1));
+    em.candidats = liste.length ? liste : ['Candidat 1'];
+    Object.keys(em.suivi).forEach((id) => {
+      if (em.suivi[id].candidat > em.candidats.length) em.suivi[id].candidat = 1;
+    });
   }
 
   /** Remplace une chanson modifiée dans l'éditeur, au même endroit, en gardant son état. */
@@ -119,6 +152,9 @@
     definirEtat,
     definirResultat,
     resultat,
+    attribution,
+    definirAttribution,
+    definirCandidats,
     nomCandidat
   };
 })(typeof globalThis !== 'undefined' ? globalThis : window);

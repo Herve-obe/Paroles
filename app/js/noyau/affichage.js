@@ -17,10 +17,10 @@
  *
  * De la saisie à la révélation (lot 4), les lignes du trou sont envoyées
  * ensemble (rôle 'trou'), et chaque mot porte un « etat » :
- *   'normal' (hors trou), 'vide' (case vide : « _ »), 'propose' (jaune),
- *   'bloque' (bleu), 'juste' (vert, le bon mot), 'faux' (rouge, puis
- *   remplacé par « correction » après « attente » millisecondes).
- * Une fois tout révélé : statut { type: 'bonne' | 'mauvaise', texte, attente }.
+ *   'normal' (hors trou), 'vide' (case vide : « _ »), 'propose' (jaune,
+ *   proposition validée), 'bloque' (bleu), 'juste' (vert, le bon mot),
+ *   'faux' (rouge, le mot proposé), 'corrige' (vert, le bon mot à la place
+ *   d'un mot faux). Une fois le résultat révélé : statut { type, texte }.
  */
 (function (racine) {
   'use strict';
@@ -46,8 +46,7 @@
     const trou = C.passage(chanson);
     const aTrouver = C.motsATrouver(chanson);
     const evaluation = Paroles.jeu.evaluation(jeu, chanson, p.accents);
-    const delai = Math.round((typeof p.delaiCorrection === 'number' ? p.delaiCorrection : 1.5) * 1000);
-    const maintenant = p.maintenant || 0;
+    const revele = Paroles.jeu.estRevele(jeu);
     const numero = {}; // « ligne:position » → rang du mot à trouver
     aTrouver.forEach((m, k) => { numero[m.ligne + ':' + m.position] = k; });
 
@@ -60,21 +59,12 @@
           if (!m.aTrouver) mots.push({ texte: m.texte, masque: false, etat: 'normal' });
           return; // ponctuation du trou : non affichée
         }
-        const propose = (jeu.proposition && jeu.proposition[k]) ? jeu.proposition[k].trim() : '';
+        const propose = jeu.proposition && jeu.proposition[k] ? jeu.proposition[k] : '';
         const masque = Paroles.mots.masquer(aTrouver[k].texte);
-        if (k < jeu.reveles) {
-          if (evaluation.mots[k].juste) {
-            mots.push({ texte: aTrouver[k].mot, masque: false, etat: 'juste' });
-          } else {
-            const ecoule = maintenant - (jeu.heures[k] || 0);
-            mots.push({
-              texte: propose || masque,
-              masque: !propose,
-              etat: 'faux',
-              correction: aTrouver[k].mot,
-              attente: Math.max(0, delai - ecoule)
-            });
-          }
+        if (revele) {
+          if (evaluation.mots[k].juste) mots.push({ texte: aTrouver[k].mot, masque: false, etat: 'juste' });
+          else if (jeu.phase === 'corrige') mots.push({ texte: aTrouver[k].mot, masque: false, etat: 'corrige' });
+          else mots.push({ texte: propose || masque, masque: !propose, etat: 'faux' });
         } else if (propose) {
           mots.push({ texte: propose, masque: false, etat: jeu.phase === 'saisie' ? 'propose' : 'bloque' });
         } else {
@@ -85,12 +75,9 @@
     }
 
     let statut;
-    if (jeu.phase === 'revele') {
-      const type = evaluation.statut;
+    if (revele) {
       const textes = p.textesStatut || { bonne: 'Bonne réponse', mauvaise: 'Mauvaise réponse' };
-      // Le statut s'affiche quand le dernier mot faux a été corrigé.
-      const attente = lignes.reduce((max, l) => l.mots.reduce((m, mot) => Math.max(m, mot.attente || 0), max), 0);
-      statut = { type, texte: textes[type], attente };
+      statut = { type: evaluation.statut, texte: textes[evaluation.statut] };
     }
     return { lignes, statut };
   }
@@ -103,9 +90,7 @@
    * @param {boolean} p.noir          bouton « Noir » enfoncé
    * @param {boolean} [p.ligneSuivante] false pour ne pas montrer la ligne suivante
    * @param {string} [p.accents]       'tolerant' ou 'strict' (lot 4)
-   * @param {number} [p.delaiCorrection] secondes avant la correction d'un mot faux
    * @param {object} [p.textesStatut]  { bonne, mauvaise }
-   * @param {number} [p.maintenant]    heure actuelle en millisecondes
    */
   function calculer(p) {
     const noir = !!p.noir;
@@ -120,7 +105,7 @@
 
     // De la saisie à la révélation : toutes les lignes du trou ensemble (décision 4).
     const surLeTrou = jeu.phase === 'saisie' || jeu.phase === 'bloque' ||
-      (jeu.phase === 'revele' && jeu.ligne <= Paroles.chanson.passage(chanson).fin);
+      (Paroles.jeu.estRevele(jeu) && jeu.trouAffiche);
     if (surLeTrou) {
       const t = lignesDuTrou(chanson, jeu, p);
       const resultat = { noir, type: 'paroles', lignes: t.lignes };
@@ -131,7 +116,7 @@
     const nombre = p.ligneSuivante === false ? 1 : p.nbLignes || 2;
     const trou = Paroles.chanson.passage(chanson);
     const lignes = Paroles.jeu.lignesVisibles(jeu, chanson, nombre).map((index, rang) => {
-      const masquer = !!trou && index >= trou.debut && index <= trou.fin && jeu.phase !== 'revele';
+      const masquer = !!trou && index >= trou.debut && index <= trou.fin && !Paroles.jeu.estRevele(jeu);
       return { index, role: rang === 0 ? 'courante' : 'suivante', masquer, mots: motsAffiches(chanson.lignes[index], masquer) };
     });
     return { noir, type: 'paroles', lignes };
