@@ -7,7 +7,16 @@
 
   const Paroles = (racine.Paroles = racine.Paroles || {});
 
-  /** Affiche la liste des chansons et met à jour l'état des boutons. */
+  /** Libellé des points : « 20 points », « Finale »… ou '' si non précisés. */
+  function libellePoints(code) {
+    const c = Paroles.chanson.categorie(code);
+    return c ? c.libelle : '';
+  }
+
+  /**
+   * Affiche la conduite, classée par thème (ordre alphabétique, sans thème à
+   * la fin ; dans un thème, l'ordre choisi à la main), avec le filtre de thème.
+   */
   function afficher(app) {
     const P = Paroles;
     const em = app.emission;
@@ -16,15 +25,28 @@
 
     document.getElementById('conduite-compte').textContent =
       em.chansons.length + ' chanson' + (em.chansons.length > 1 ? 's' : '');
+    afficherFiltre(app);
 
     if (!em.chansons.length) {
       const vide = document.createElement('li');
       vide.className = 'liste-vide';
-      vide.textContent = 'Aucune chanson. Cliquez sur « Nouvelle chanson » ou importez des fichiers .txt.';
+      vide.textContent = 'Aucune chanson. Importez les fichiers .txt de l\'émission (« Importer un dossier ») ou cliquez sur « Nouvelle chanson ».';
       liste.appendChild(vide);
     }
 
-    em.chansons.forEach((chanson) => {
+    let themeCourant = null;
+    P.emission.ordreAffiche(em, app.filtreTheme).forEach((id) => {
+      const chanson = P.emission.trouver(em, id);
+      const theme = (chanson.theme || '').trim();
+      if (theme !== themeCourant) {
+        // En-tête de thème
+        const entete = document.createElement('li');
+        entete.className = 'groupe-theme';
+        entete.textContent = theme || 'Sans thème';
+        liste.appendChild(entete);
+        themeCourant = theme;
+      }
+
       const li = document.createElement('li');
       li.dataset.id = chanson.id;
       if (chanson.id === app.selection) li.classList.add('selectionnee');
@@ -42,15 +64,13 @@
       badge.textContent = P.emission.LIBELLES_ETAT[etat] + (etat === 'jouee' && resultat ? ' · ' + (resultat === 'bonne' ? 'bonne réponse' : 'mauvaise réponse') : '');
       if (etat === 'jouee' && resultat) badge.classList.add('resultat-' + resultat);
 
+      // Détails : l'artiste, puis, pour une chanson jouée, le candidat et les points.
       const details = document.createElement('span');
       details.className = 'conduite-details';
-      const attribution = P.emission.attribution(em, chanson.id);
-      const categorie = P.chanson.categorie(attribution.categorie);
-      details.textContent = [
-        P.emission.nomCandidat(em, attribution.candidat),
-        categorie ? categorie.libelle : 'catégorie non précisée',
-        chanson.mode
-      ].join(' · ');
+      const morceaux = [chanson.artiste];
+      const joue = P.emission.attribution(em, chanson.id);
+      if (joue) morceaux.push(P.emission.nomCandidat(em, joue.candidat), libellePoints(joue.categorie));
+      details.textContent = morceaux.filter(Boolean).join(' · ');
 
       li.append(titre, badge, details);
       liste.appendChild(li);
@@ -59,27 +79,37 @@
     mettreAJourBoutons(app);
   }
 
-  /** Menus « Candidat » et « Points » de la chanson sélectionnée. */
-  function afficherAttribution(app) {
+  /** Filtre de thème : tous, un thème, ou les chansons sans thème. */
+  function afficherFiltre(app) {
+    const P = Paroles;
+    const select = document.getElementById('filtre-theme');
+    const themes = P.emission.themes(app.emission);
+    const sansTheme = app.emission.chansons.some((c) => !(c.theme || '').trim());
+    const valeurs = [''].concat(themes, sansTheme ? [P.emission.SANS_THEME] : []);
+    // Un thème disparu (chanson supprimée ou modifiée) : retour à « Tous les thèmes ».
+    if (valeurs.indexOf(app.filtreTheme) < 0) app.filtreTheme = '';
+    select.textContent = '';
+    select.add(new Option('Tous les thèmes', ''));
+    themes.forEach((t) => select.add(new Option(t, t)));
+    if (sansTheme) select.add(new Option('Sans thème', P.emission.SANS_THEME));
+    select.value = app.filtreTheme;
+  }
+
+  /** Menus « Candidat » et « Points » en jeu : choisis d'abord, indépendamment des chansons. */
+  function afficherEnJeu(app) {
     const P = Paroles;
     const em = app.emission;
-    const selectCandidat = document.getElementById('attribution-candidat');
-    const selectPoints = document.getElementById('attribution-categorie');
-    const chanson = P.emission.trouver(em, app.selection);
-
+    const selectCandidat = document.getElementById('en-jeu-candidat');
+    const selectPoints = document.getElementById('en-jeu-points');
     selectCandidat.textContent = '';
     em.candidats.forEach((nom, i) => selectCandidat.add(new Option(nom, String(i + 1))));
     if (!selectPoints.options.length) {
       selectPoints.add(new Option('Non précisés', ''));
       P.chanson.CATEGORIES.forEach((c) => selectPoints.add(new Option(c.libelle, c.code)));
     }
-    selectCandidat.disabled = !chanson;
-    selectPoints.disabled = !chanson;
-    if (chanson) {
-      const a = P.emission.attribution(em, chanson.id);
-      selectCandidat.value = String(a.candidat);
-      selectPoints.value = a.categorie;
-    }
+    const enJeu = P.emission.enJeu(em);
+    selectCandidat.value = String(enJeu.candidat);
+    selectPoints.value = enJeu.categorie;
   }
 
   /** « Candidats… » : modifier les noms (et le nombre, de 1 à 4) dans une fenêtre de la page. */
@@ -117,17 +147,17 @@
 
   /** Active seulement les boutons qui ont un sens pour la chanson sélectionnée. */
   function mettreAJourBoutons(app) {
-    afficherAttribution(app);
+    afficherEnJeu(app);
     const P = Paroles;
     const em = app.emission;
-    const i = P.emission.index(em, app.selection);
-    const aSelection = i >= 0;
+    const aSelection = P.emission.index(em, app.selection) >= 0;
     document.getElementById('btn-modifier').disabled = !aSelection;
     document.getElementById('btn-charger').disabled = !aSelection || app.selection === app.courante;
     document.getElementById('btn-supprimer').disabled = !aSelection;
     document.getElementById('btn-exporter').disabled = !aSelection;
-    document.getElementById('btn-monter').disabled = !aSelection || i === 0;
-    document.getElementById('btn-descendre').disabled = !aSelection || i === em.chansons.length - 1;
+    // Monter / Descendre : à l'intérieur du thème de la chanson.
+    document.getElementById('btn-monter').disabled = !aSelection || !P.emission.peutDeplacer(em, app.selection, -1);
+    document.getElementById('btn-descendre').disabled = !aSelection || !P.emission.peutDeplacer(em, app.selection, 1);
   }
 
   /** Branche les clics de la conduite. */
@@ -166,17 +196,20 @@
     });
     document.getElementById('btn-supprimer').addEventListener('click', () => supprimer(app));
 
-    // Candidat et points : choisis dans la conduite, à part de la chanson.
-    const changerAttribution = () => {
-      if (!P.emission.trouver(app.emission, app.selection)) return;
-      P.emission.definirAttribution(app.emission, app.selection, {
-        candidat: Number(document.getElementById('attribution-candidat').value),
-        categorie: document.getElementById('attribution-categorie').value
+    // Candidat et points en jeu : choisis d'abord, pour la chanson qui va être jouée.
+    const changerEnJeu = () => {
+      P.emission.definirEnJeu(app.emission, {
+        candidat: Number(document.getElementById('en-jeu-candidat').value),
+        categorie: document.getElementById('en-jeu-points').value
       });
       app.rafraichir();
     };
-    document.getElementById('attribution-candidat').addEventListener('change', changerAttribution);
-    document.getElementById('attribution-categorie').addEventListener('change', changerAttribution);
+    document.getElementById('en-jeu-candidat').addEventListener('change', changerEnJeu);
+    document.getElementById('en-jeu-points').addEventListener('change', changerEnJeu);
+    document.getElementById('filtre-theme').addEventListener('change', (e) => {
+      app.filtreTheme = e.target.value;
+      app.rafraichir();
+    });
     document.getElementById('btn-candidats').addEventListener('click', () => modifierCandidats(app));
   }
 

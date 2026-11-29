@@ -40,14 +40,20 @@
         <button type="button" id="btn-descendre">Descendre</button>
         <button type="button" id="btn-supprimer" class="danger">Supprimer</button>
         <button type="button" id="btn-importer">Importer .txt</button>
+        <button type="button" id="btn-importer-dossier" title="Charger tous les fichiers .txt d'un dossier">Importer un dossier</button>
         <button type="button" id="btn-exporter">Exporter la chanson</button>
         <input type="file" id="fichier-import" accept=".txt,text/plain" multiple hidden>
+        <input type="file" id="dossier-import" webkitdirectory multiple hidden>
       </div>
-      <!-- Candidat et points de la chanson sélectionnée, choisis à part de la chanson -->
-      <div class="attribution" id="attribution">
-        <label>Candidat <select id="attribution-candidat"></select></label>
-        <label>Points <select id="attribution-categorie"></select></label>
+      <!-- Candidat et points en jeu : choisis d'abord, indépendamment des chansons -->
+      <div class="attribution en-jeu" id="en-jeu">
+        <span class="en-jeu-titre">En jeu</span>
+        <label>Candidat <select id="en-jeu-candidat"></select></label>
+        <label>Points <select id="en-jeu-points"></select></label>
         <button type="button" id="btn-candidats" title="Modifier les noms des candidats">Candidats…</button>
+      </div>
+      <div class="filtre">
+        <label>Thème <select id="filtre-theme"></select></label>
       </div>
       <ol class="liste-conduite" id="liste-conduite"></ol>
       <p class="aide-depot">Glissez-déposez des fichiers .txt n'importe où dans cette fenêtre pour les importer.</p>

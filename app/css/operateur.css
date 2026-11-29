@@ -74,8 +74,17 @@ body.operateur { display: flex; flex-direction: column; height: 100vh; overflow:
 .choix-fond label { display: flex; align-items: center; gap: 6px; }
 .choix-fond select { padding: 4px 6px; font-size: 13px; }
 .case-mot.non-valide { border-color: var(--avertissement); box-shadow: 0 0 0 1px var(--avertissement); }
+/* Candidat et points en jeu ; filtre de thème ; en-têtes de thème */
+.en-jeu .en-jeu-titre { font-weight: 700; color: var(--antenne); text-transform: uppercase; font-size: 12px; letter-spacing: .05em; }
+.filtre { padding: 6px 14px; border-bottom: 1px solid var(--bord); font-size: 13px; color: var(--texte-2); }
+.filtre label { display: flex; align-items: center; gap: 6px; }
+.filtre select { flex: 1 1 auto; padding: 4px 6px; font-size: 13px; min-width: 0; }
+.liste-conduite li.groupe-theme { display: block; cursor: default; padding: 10px 10px 4px; font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; color: var(--selection); border: 0; }
+.liste-conduite li.groupe-theme::before { content: none; }
+.liste-conduite li.groupe-theme:hover { background: transparent; }
+.badge-en-jeu { font-size: 13px; font-weight: 700; padding: 3px 10px; border-radius: 6px; border: 1px solid var(--antenne); color: var(--antenne); white-space: nowrap; align-self: center; }
 .liste-conduite { list-style: none; margin: 0; padding: 8px; overflow-y: auto; flex: 1 1 auto; counter-reset: conduite; }
-.liste-conduite li {
+.liste-conduite li[data-id] {
   counter-increment: conduite;
   display: grid;
   grid-template-columns: 26px 1fr auto;

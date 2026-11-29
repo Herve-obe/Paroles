@@ -13,6 +13,7 @@
   const app = {
     emission: P.emission.creer(),
     selection: null,     // chanson sélectionnée dans la conduite (pour Modifier, Monter...)
+    filtreTheme: '',     // filtre de thème de la conduite ('' : tous les thèmes)
     courante: null,      // chanson chargée pour le direct
     jeu: null,           // état du déroulé de la chanson chargée (module jeu)
     historique: P.jeu.creerHistorique(),
@@ -39,6 +40,9 @@
       if (action.type === 'basculer') action.accents = app.preferences.accents;
       const nouvelEtat = P.jeu.appliquer(app.jeu, chanson, action);
       if (nouvelEtat === app.jeu) return false; // action impossible à cette étape
+      // Au moment où le résultat est révélé, la chanson garde le candidat et
+      // les points en jeu (les changer ensuite prépare la chanson suivante).
+      if (!P.jeu.estRevele(app.jeu) && P.jeu.estRevele(nouvelEtat)) P.emission.noterJeu(app.emission, chanson.id);
       app.historique.memoriser(app.jeu);
       app.jeu = nouvelEtat;
       app.rafraichir();
@@ -65,7 +69,7 @@
 
     /** « Chanson suivante » : charge la chanson qui suit dans la conduite. */
     chansonSuivante() {
-      const voisine = P.emission.voisine(app.emission, app.courante, 1);
+      const voisine = P.emission.voisine(app.emission, app.courante, 1, app.filtreTheme);
       if (voisine) app.chargerChanson(voisine);
       else P.dialogues.notifier('C\'était la dernière chanson de la conduite.');
     },
@@ -190,7 +194,7 @@
             P.dialogues.notifier('Flèches haut et bas inactives pendant une chanson : utilisez la conduite.');
             break;
           }
-          const voisine = P.emission.voisine(app.emission, app.courante, action === 'chansonSuivante' ? 1 : -1);
+          const voisine = P.emission.voisine(app.emission, app.courante, action === 'chansonSuivante' ? 1 : -1, app.filtreTheme);
           if (voisine) app.chargerChanson(voisine);
           break;
         }

@@ -124,9 +124,7 @@
     const P = Paroles;
     const chanson = P.emission.trouver(app.emission, app.selection);
     if (!chanson) return;
-    // Le fichier exporté porte le candidat et les points choisis dans la conduite.
-    const aExporter = Object.assign({}, chanson, P.emission.attribution(app.emission, chanson.id));
-    const r = await enregistrerFichier(nomDeFichier(chanson.titre), P.formatTxt.ecrire(aExporter), 'Chanson (texte)', '.txt', 'text/plain');
+    const r = await enregistrerFichier(nomDeFichier(chanson.titre), P.formatTxt.ecrire(chanson), 'Chanson (texte)', '.txt', 'text/plain');
     if (r.ok) P.dialogues.notifier('Exportée : ' + r.nom + (r.telecharge ? ' (dossier Téléchargements).' : '.'));
   }
 
@@ -139,6 +137,16 @@
       champ.value = ''; // permet de réimporter le même fichier
     });
     document.getElementById('btn-exporter').addEventListener('click', () => exporter(app));
+
+    // « Importer un dossier » : tous les fichiers .txt du dossier choisi (les autres sont ignorés).
+    const dossier = document.getElementById('dossier-import');
+    document.getElementById('btn-importer-dossier').addEventListener('click', () => dossier.click());
+    dossier.addEventListener('change', () => {
+      const fichiers = Array.from(dossier.files).filter((f) => /\.txt$/i.test(f.name));
+      if (fichiers.length) importer(app, fichiers);
+      else if (dossier.files.length) Paroles.dialogues.notifier('Aucun fichier .txt dans ce dossier.', 'erreur');
+      dossier.value = '';
+    });
 
     // Glisser-déposer sur toute la fenêtre.
     const depot = document.getElementById('depot');
