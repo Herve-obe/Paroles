@@ -56,7 +56,7 @@ Un opérateur pilote l'application depuis la régie. Elle remplit **six fonction
 
 Une seule fenêtre en 1920 × 1080, en trois zones :
 
-- **À gauche, la conduite :** la liste des chansons de l'émission dans l'ordre, avec pour chacune le candidat, la catégorie (thème à 10, 20, 30, 40 ou 50 points, « La même chanson », finale), le mode ORCHESTRE ou PLAYBACK, et l'état (à venir, en cours, jouée). Boutons : « Nouvelle chanson », « Modifier », « Charger », « Monter », « Descendre », « Supprimer », « Importer .txt », « Exporter la chanson ». Un clic sélectionne une chanson ; « Charger » (ou un double-clic) la prépare pour le direct.
+- **À gauche, la conduite :** toutes les chansons de l'émission, classées automatiquement par **thème** (thèmes par ordre alphabétique, chansons sans thème à la fin ; dans un thème, l'ordre est choisi à la main avec « Monter » et « Descendre »), avec un **filtre par thème**. Pour chaque chanson : le titre, l'artiste, l'état (à venir, en cours, jouée) et, une fois jouée, le résultat, le candidat et les points. En haut, **« En jeu »** : le candidat et les points choisis d'abord, indépendamment des chansons, pour la chanson qui va être jouée ; bouton « Candidats… » pour les noms. Boutons : « Nouvelle chanson », « Modifier », « Charger », « Monter », « Descendre », « Supprimer », « Importer .txt », « Importer un dossier » (tous les `.txt` d'un dossier), « Exporter la chanson ». Un clic sélectionne une chanson ; « Charger » (ou un double-clic) la prépare pour le direct.
 - **Au centre, la chanson en cours :** toutes les lignes, la ligne affichée à l'antenne surlignée, la ligne suivante repérée, le passage à trou encadré. Les mots à trouver restent lisibles en clair pour l'opérateur. En bas de cette zone, côte à côte, l'aperçu de chaque écran de sortie, en temps réel.
 - **À droite, le pilotage :**
   - les gros boutons de l'étape en cours (section 3.3) ;
@@ -103,7 +103,7 @@ L'écran opérateur ne montre en grand que les boutons utiles à l'étape en cou
 
 ### 4.1 Éditeur intégré
 
-- **Nouvelle chanson :** formulaire avec titre (obligatoire), artiste, thème (texte libre, par exemple « Années 80 »), mode ORCHESTRE ou PLAYBACK (simple information pour l'opérateur, sans effet sur l'affichage), note libre. Le candidat et les points ne sont pas dans l'éditeur : ils se choisissent dans la conduite, à part de la chanson (section 10).
+- **Nouvelle chanson :** formulaire avec titre (obligatoire), artiste, thème (texte libre, par exemple « Années 80 » : il classe la chanson dans la conduite), note libre. Le candidat et les points ne sont pas dans l'éditeur : ils se choisissent au moment de jouer (section 10). Il n'y a pas de mode ORCHESTRE / PLAYBACK.
 - **Paroles :** grande zone de texte où l'opérateur tape ou colle les paroles, **une ligne de texte = une ligne affichée à l'écran**. Les lignes vides sont ignorées. Des paroles peuvent suivre le passage à trou, ou non, au choix de l'opérateur.
 - **Mots à trouver :** l'opérateur sélectionne les mots à la souris puis clique sur « Marquer comme mots à trouver » ; ils apparaissent surlignés. « Démarquer » annule. Il y a **un seul passage à trou par chanson**, sur une ou plusieurs lignes qui se suivent. Des mots non marqués peuvent se trouver au milieu du passage (par exemple `Et [je] chante [ces mots]`) : ils restent affichés en clair et n'ont pas de case. En revanche, une ligne sans aucun mot marqué entre deux lignes marquées forme deux passages : c'est une erreur.
 - **Fausses propositions** (pour le joker « 3 propositions », section 7.2), rédigées en amont par les étudiants : deux champs « Fausse proposition 1 » et « Fausse proposition 2 », chacun avec **exactement le même nombre de mots** que le passage à trou. L'éditeur affiche le nombre de mots attendu et refuse un nombre différent : la fausse proposition est alors marquée invalide (le texte est conservé pour être corrigé) et le joker « 3 propositions » est indisponible pour cette chanson tant qu'elle n'est pas corrigée.
@@ -117,10 +117,7 @@ Un fichier `.txt` en UTF-8 par chanson, éditable aussi dans le Bloc-notes :
 ```
 # titre: Titre de la chanson
 # artiste: Nom de l'artiste
-# candidat: 1
-# categorie: 20
 # theme: Années 80
-# mode: ORCHESTRE
 # note: remarque libre pour l'opérateur
 # faux1: ces notes à chanter et la fin du refrain
 # faux2: ces airs à danser et le bout du couplet
@@ -133,9 +130,8 @@ Une ligne après le trou (facultative)
 ```
 
 - Les lignes commençant par `#` sont des informations ; `titre` est obligatoire. Les clés s'écrivent sans tenir compte des majuscules ni des accents (`Catégorie` = `categorie`). Une clé inconnue est signalée par un avertissement et ignorée.
-- `candidat` est le numéro du candidat (1 à 4).
-- `categorie` vaut `10`, `20`, `30`, `40`, `50`, `meme` (« La même chanson ») ou `finale`.
-- `mode` vaut `ORCHESTRE` ou `PLAYBACK`.
+- `theme` classe la chanson dans la conduite.
+- Les anciennes lignes `candidat`, `categorie` et `mode` ne servent plus : elles sont ignorées sans message (le candidat et les points se choisissent au moment de jouer ; le mode ORCHESTRE / PLAYBACK n'existe plus).
 - `theme` et `note` sont du texte libre ; ils permettent à l'export de ne rien perdre.
 - Les mots à trouver sont entre crochets `[ ]` ; plusieurs groupes entre crochets sur des lignes qui se suivent forment un seul passage à trou. Des mots hors crochets peuvent se trouver entre deux groupes (affichés en clair, sans case).
 - Un crochet doit se fermer sur la même ligne. Un crochet au milieu d'un mot (`chan[tons]`, `l'[amour]`) est refusé, de même que des crochets vides.
@@ -242,7 +238,7 @@ Le résultat calculé est **une suggestion** : avant et pendant la révélation,
 
 ### 9.3 Statut de la réponse
 
-- Avec le résultat (R), les écrans de sortie affichent **« Bonne réponse »** si tous les mots sont justes, sinon **« Mauvaise réponse »** (textes et couleurs réglables) ; le statut reste affiché pendant la correction (choix à confirmer par le formateur).
+- **Aucun statut n'est affiché à l'écran** (ni « Bonne réponse », ni « Mauvaise réponse ») : les couleurs des mots suffisent (décision du formateur après l'essai de la 0.4.1). Le résultat est noté dans la conduite, pour l'opérateur.
 - Le résultat est enregistré dans la conduite et dans le journal (section 12).
 
 ---
@@ -250,7 +246,7 @@ Le résultat calculé est **une suggestion** : avant et pendant la révélation,
 ## 10. Conduite et candidats
 
 - Le nombre de candidats (1 à 4, 2 par défaut) et leurs noms se modifient par le bouton « Candidats… » de la conduite (par défaut « Candidat 1 » et « Candidat 2 »).
-- **Le candidat et les points se choisissent dans la conduite, à part de la chanson :** sous la liste, deux menus « Candidat » et « Points » pour la chanson sélectionnée, modifiables à tout moment. Au chargement d'un fichier `.txt`, les valeurs `candidat` et `categorie` du fichier servent de point de départ ; l'export reprend les valeurs de la conduite.
+- **Le candidat et les points se choisissent d'abord, indépendamment des chansons :** en haut de la conduite, « En jeu : Candidat, Points » (10 à 50 points, « La même chanson », « Finale »), puis l'opérateur charge la chanson à jouer. Quand le résultat est révélé, la chanson garde le candidat et les points en jeu à ce moment-là (affichés dans la conduite) ; les changer ensuite prépare la chanson suivante.
 - Chaque chanson est attribuée à un candidat ; c'est ce candidat dont les jokers sont décomptés.
 - **« La même chanson » (souhaitable) :** deux propositions sont saisies séparément, une par candidat ; l'opérateur choisit laquelle afficher, puis les révèle l'une après l'autre.
 - « Rejouer la chanson » remet la chanson au début et efface la proposition, pour refaire une prise. Une boîte de dialogue demande, avant de relancer, quoi faire des jokers utilisés sur cette chanson :
@@ -267,7 +263,7 @@ Le résultat calculé est **une suggestion** : avant et pendant la révélation,
 |:---|:---|:---|
 | Nom de l'émission | Texte libre | Paroles |
 | Nombre et noms des candidats | 1 à 4, texte libre | 2 : Candidat 1, Candidat 2 |
-| Éléments affichés | Activer ou désactiver chaque élément : nom de l'émission (bandeau opérateur), artiste sur l'écran titre, thème sur l'écran titre, nom du candidat sur l'écran titre, ligne suivante atténuée, textes du statut, aide-mémoire des raccourcis, aperçus des écrans de sortie | Tout activé, sauf thème et nom du candidat sur l'écran titre |
+| Éléments affichés | Activer ou désactiver chaque élément : nom de l'émission (bandeau opérateur), artiste sur l'écran titre, thème sur l'écran titre, nom du candidat sur l'écran titre, ligne suivante atténuée, aide-mémoire des raccourcis, aperçus des écrans de sortie | Tout activé, sauf thème et nom du candidat sur l'écran titre |
 | Jokers par candidat | Nombre de « 2 mots » et de « 3 propositions », de 0 à 5 | 1 et 1 |
 | Mode de chaque écran de sortie | Prompteur / Incrustation | Écran 1 prompteur, écran 2 incrustation |
 | Nombre de lignes affichées, par mode d'écran | 1, 2, 3 | Prompteur : 2 ; incrustation : 1 |
@@ -278,7 +274,6 @@ Le résultat calculé est **une suggestion** : avant et pendant la révélation,
 | Durée du fondu du titre | 0 à 2 s | 0,6 s |
 | Durée du défilement des lignes | 0 à 1 s (0 = affichage sec) | 0,35 s |
 | Jokers à « Rejouer la chanson » | Choix proposé par défaut : rendre / garder | Rendre |
-| Textes du statut | Texte libre | « Bonne réponse », « Mauvaise réponse » |
 | Accents à la comparaison | Tolérant / strict | Tolérant |
 | Raccourcis clavier | Modifiables (section 11.1) | Table de la section 11.1 |
 
@@ -390,9 +385,9 @@ Réponses du formateur aux questions de l'étape 1, déjà reportées dans les s
 | 12 | « 2 mots » puis « 3 propositions » | Mots révélés identiques dans A, B, C ; le choix ne remplit que les cases non verrouillées (7.2) |
 | 13 | Contenu de A, B, C | Seulement la suite des mots du trou (7.2) |
 | 14 | Correction après « 3 propositions » | Possible avant le blocage (7.2) |
-| 15 | Catégorie, points, thème, note | Un champ catégorie qui donne les points ; champs thème et note ; clés `theme` et `note` dans le `.txt` (4.1, 4.2) |
-| 16 | Nombre de candidats | 1 à 4, 2 par défaut ; `candidat` = numéro (4.2, 10, 11) |
-| 17 | ORCHESTRE / PLAYBACK | Simple information pour l'opérateur (4.1) |
+| 15 | Catégorie, points, thème, note | Un champ catégorie qui donne les points ; champs thème et note ; clés `theme` et `note` dans le `.txt` (4.1, 4.2) ; depuis la 0.4.2, les points se choisissent au moment de jouer et le thème classe la conduite |
+| 16 | Nombre de candidats | 1 à 4, 2 par défaut (10, 11) ; depuis la 0.4.2, le candidat se choisit au moment de jouer, plus dans le `.txt` |
+| 17 | ORCHESTRE / PLAYBACK | Simple information pour l'opérateur (4.1) ; supprimé en 0.4.2 à la demande du formateur |
 | 18 | Apostrophe et trait d'union manquants | Acceptés en tolérant, refusés en strict ; ligatures comme les accents (9.1, 13) |
 | 19 | Incrustation | Bandeau toujours sur fond opaque réglable ; mélangeur Sony MVS-3000A (2, 3.2) |
 | 20 | « Noir » sur l'incrustation | Fond d'incrustation seul, sans bandeau (3.2) |
@@ -405,6 +400,13 @@ Réponses du formateur aux questions de l'étape 1, déjà reportées dans les s
 | 27 | Livraison | Une pull request par lot, fusionnée par le formateur, puis test sur son PC (0) |
 
 Précision ajoutée pendant le lot 1 : un signe de ponctuation isolé entre deux espaces n'est pas un mot (4.3).
+
+Retours du formateur après l'essai de la version 0.4.1 (29 novembre 2026), traités dans la 0.4.2 :
+
+- aucun statut à l'écran, ni « Bonne réponse », ni « Mauvaise réponse » : les couleurs des mots suffisent (9.3) ;
+- le candidat et les points se choisissent d'abord (« En jeu »), indépendamment des chansons, puis la chanson à jouer (3.1, 10) ;
+- plus de `candidat`, `categorie` ni `mode` dans le fichier `.txt`, ni de mode ORCHESTRE / PLAYBACK dans l'application (4.1, 4.2) ;
+- conduite : toutes les chansons de l'émission, classées par thème, ordre choisi à la main dans un thème, filtre par thème ; « Importer un dossier » (3.1).
 
 Retours du formateur après l'essai de la version 0.4.0 (28 novembre 2026), traités dans la 0.4.1 :
 

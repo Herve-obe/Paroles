@@ -4,9 +4,9 @@ Application locale qui pilote l'affichage des paroles et du jeu depuis la régie
 
 La référence est le cahier des charges : [CDC_Application_Paroles.md](CDC_Application_Paroles.md).
 
-Version 0.4.1 · Édition du 28 novembre 2026. Le numéro de version est affiché en haut à gauche de l'écran opérateur ; l'historique est dans [docs/etat-avancement.md](docs/etat-avancement.md).
+Version 0.4.2 · Édition du 29 novembre 2026. Le numéro de version est affiché en haut à gauche de l'écran opérateur ; l'historique est dans [docs/etat-avancement.md](docs/etat-avancement.md).
 
-> **Version provisoire (lot 4 sur 7).** Disponible : la conduite, l'éditeur de chansons, l'import et l'export `.txt`, le défilement des lignes, les 2 écrans de sortie (prompteur et incrustation), « Noir », la saisie de la proposition, le blocage, la révélation et le statut. À venir : jokers et « Rejouer la chanson » (lot 5), préférences et sauvegarde (lot 6). **Rien n'est encore sauvegardé** : un rechargement de la page vide la conduite (la sauvegarde arrive au lot 6). Gardez vos chansons en fichiers `.txt` avec « Exporter la chanson ».
+> **Version provisoire (lot 4 sur 7).** Disponible : la conduite, l'éditeur de chansons, l'import et l'export `.txt`, le défilement des lignes, les 2 écrans de sortie (prompteur et incrustation), « Noir », la saisie de la proposition, le blocage, la révélation et la correction. À venir : jokers et « Rejouer la chanson » (lot 5), préférences et sauvegarde (lot 6). **Rien n'est encore sauvegardé** : un rechargement de la page vide la conduite (la sauvegarde arrive au lot 6). Gardez vos chansons en fichiers `.txt` avec « Exporter la chanson ».
 
 ## Lancer l'application
 
@@ -31,13 +31,13 @@ Par défaut, l'écran 1 est le **prompteur** (fond noir, gros caractères, la li
 
 ## Préparer les chansons
 
-- **Importer** : bouton « Importer .txt » (plusieurs fichiers à la fois), ou glisser-déposer des fichiers `.txt` n'importe où sur la fenêtre. Deux exemples sont fournis dans `app/exemples`.
+- **Importer** : « Importer un dossier » charge d'un coup tous les fichiers `.txt` d'un dossier (toutes les chansons de l'émission) ; « Importer .txt » charge un ou plusieurs fichiers ; on peut aussi glisser-déposer des fichiers `.txt` n'importe où sur la fenêtre. Deux exemples sont fournis dans `app/exemples`.
 - **Nouvelle chanson** : remplir le formulaire, taper ou coller les paroles (une ligne de texte = une ligne à l'écran), sélectionner à la souris les mots à trouver puis cliquer sur « Marquer comme mots à trouver ». Les mots marqués apparaissent entre crochets et surlignés. « Démarquer » retire le marquage des mots sélectionnés.
 - **Fausses propositions** : l'éditeur indique le nombre de mots attendu et refuse un nombre différent.
 - **Aperçu** : montre la chanson avec les `_` à la place des mots à trouver.
 - **Exporter la chanson** : enregistre le `.txt` de la chanson sélectionnée (Chrome et Edge ouvrent une fenêtre « Enregistrer sous »).
-- **Conduite** : un clic sélectionne une chanson ; « Modifier », « Monter », « Descendre », « Supprimer » agissent sur la chanson sélectionnée.
-- **Candidat et points** : choisis à part de la chanson, sous la liste de la conduite, avec les menus « Candidat » et « Points » de la chanson sélectionnée (modifiables à tout moment). « Candidats… » modifie les noms et le nombre de candidats (1 à 4).
+- **Conduite** : les chansons sont classées automatiquement par **thème** (le `# theme:` du fichier), thèmes par ordre alphabétique, chansons sans thème à la fin. Le menu « Thème » filtre l'affichage. Un clic sélectionne une chanson ; « Modifier », « Supprimer » agissent sur elle ; « Monter » et « Descendre » changent son ordre à l'intérieur de son thème.
+- **En jeu : candidat et points** : en haut de la conduite, choisissez d'abord le candidat et les points (10 à 50, La même chanson, Finale), puis chargez la chanson à jouer. Quand le résultat est révélé, la chanson garde ce candidat et ces points (affichés dans la conduite). « Candidats… » modifie les noms et le nombre de candidats (1 à 4).
 
 ## Dérouler une chanson
 
@@ -50,7 +50,7 @@ Par défaut, l'écran 1 est le **prompteur** (fond noir, gros caractères, la li
 4. Le défilement est libre jusqu'à la fin de la chanson, y compris après le passage à trou (ses mots restent masqués par des `_`). « Saisir la proposition » (ou Entrée), au passage à trou ou plus tard, ouvre une case par mot à trouver, et toutes les lignes du trou s'affichent ensemble sur les écrans de sortie (dans l'incrustation, le bandeau s'agrandit le temps du jeu).
    - Tapez un mot par case : Espace ou Tab passe à la case suivante, Maj+Tab revient à la précédente. **La frappe ne s'affiche pas sur les écrans** : **Entrée valide** la proposition, qui apparaît alors en jaune. Le candidat peut changer d'avis : corrigez, puis Entrée à nouveau. Une case modifiée mais pas encore validée a une bordure orange.
    - « Bloquer » (Ctrl+Entrée ; Entrée seule ne bloque jamais) : les cases sont retenues telles qu'elles sont et la proposition passe en bleu. Les cases vides sont permises (elles compteront fausses). À côté de chaque case, la suggestion « Juste » ou « Faux » : un clic la bascule (faute de frappe, mot mal orthographié mais bien chanté). « Débloquer » (avec confirmation) est réservé aux erreurs.
-   - « Révéler le résultat » (R) : d'un coup, les mots justes passent en vert, les faux en rouge (case vide : `_` rouges), et « Bonne réponse » ou « Mauvaise réponse » s'affiche. Le résultat est inscrit dans la conduite (« jouée · bonne réponse »).
+   - « Révéler le résultat » (R) : d'un coup, les mots justes passent en vert, les faux en rouge (case vide : `_` rouges). Aucun « Bonne réponse » / « Mauvaise réponse » ne s'affiche : les couleurs suffisent. Le résultat est inscrit dans la conduite, pour l'opérateur (« jouée · bonne réponse »).
    - « Afficher la correction » (Maj+R) : les mots faux sont remplacés par le bon mot, en vert. Rien n'est automatique : c'est vous qui déclenchez la correction.
    - Ensuite : « Ligne suivante » affiche la suite de la chanson s'il y en a, « Chanson suivante » charge la chanson suivante de la conduite (« Rejouer la chanson » arrive au lot 5).
 5. « Annuler la dernière action » revient en arrière à tout moment.
@@ -85,10 +85,7 @@ Un fichier par chanson, en UTF-8, modifiable dans le Bloc-notes :
 ```
 # titre: Le café du port
 # artiste: Les Marées Basses
-# candidat: 1
-# categorie: 20
 # theme: Chansons de bord de mer
-# mode: ORCHESTRE
 # note: remarque libre
 # faux1: tous les matins d'hiver que le premier bateau
 # faux2: toutes les nuits d'automne que le petit navire
@@ -99,7 +96,7 @@ Moi j'attends sur le banc [tous les soirs d'été]
 Mais le ferry s'en va, et je reste là
 ```
 
-- Seul `titre` est obligatoire. `candidat` : 1 à 4. `categorie` : `10`, `20`, `30`, `40`, `50`, `meme` ou `finale`. `mode` : `ORCHESTRE` ou `PLAYBACK`.
+- Seul `titre` est obligatoire. `theme` classe la chanson dans la conduite. Le candidat et les points ne s'écrivent pas dans le fichier : ils se choisissent au moment de jouer. Les anciennes lignes `candidat`, `categorie` et `mode` sont ignorées.
 - Les mots à trouver sont entre crochets. Un seul passage à trou par chanson, sur une ou plusieurs lignes qui se suivent. Un crochet se ferme sur la même ligne et entoure des mots entiers.
 - `faux1` et `faux2` (pour le joker « 3 propositions ») doivent avoir exactement le même nombre de mots que le passage à trou.
 - Le détail complet est dans la section 4.2 du cahier des charges.

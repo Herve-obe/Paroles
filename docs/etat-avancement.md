@@ -2,7 +2,28 @@
 
 Journal des versions livrées, la plus récente en tête (protocole de livraison, étape 3). Chaque version est construite et testée par la CI ; elle n'est « validée » qu'une fois essayée par Hervé.
 
-## Situation actuelle : 0.4.1
+## Situation actuelle : 0.4.2
+
+Livrée le 29 novembre 2026. Correctif du lot 4 après l'essai de la 0.4.1.
+
+**Ce qui change**
+
+- Plus aucun statut à l'écran (ni « Bonne réponse », ni « Mauvaise réponse ») : les couleurs des mots suffisent. Le résultat reste noté dans la conduite pour l'opérateur.
+- « En jeu » en haut de la conduite : le candidat et les points se choisissent d'abord, indépendamment des chansons ; la chanson jouée garde ceux en jeu au moment où le résultat est révélé.
+- Conduite classée automatiquement par thème (ordre alphabétique, sans thème à la fin), ordre choisi à la main à l'intérieur d'un thème, filtre par thème ; flèches haut et bas et « Chanson suivante » suivent cet ordre et le filtre.
+- « Importer un dossier » : tous les fichiers `.txt` d'un dossier d'un coup.
+- Plus de mode ORCHESTRE / PLAYBACK ; plus de `candidat`, `categorie` ni `mode` dans le `.txt` (les anciennes lignes sont ignorées sans message) ; exemples mis à jour.
+
+**Pourquoi** : retours d'Hervé après l'essai de la 0.4.1.
+
+**Ce qui reste ouvert**
+
+- Essai de la 0.4.2 par Hervé, puis validation du lot 4.
+- Sortie key et fill : logiciel retenu (OBS ou vMix), essai de capture et de détourage en régie.
+- Lots 5 à 7 : jokers et « Rejouer la chanson » ; préférences, raccourcis modifiables, sauvegarde et journal ; « La même chanson ».
+- Non vérifiable hors du PC d'exploitation : plein écran sur un second moniteur, rendu au mélangeur.
+
+## Version 0.4.1
 
 Livrée le 28 novembre 2026. Correctif du lot 4 après l'essai de la 0.4.0.
 
@@ -19,13 +40,7 @@ Livrée le 28 novembre 2026. Correctif du lot 4 après l'essai de la 0.4.0.
 
 **Sortie key et fill** : on reste sur une application HTML. La carte DeckLink est pilotée par un logiciel tiers (OBS ou vMix, réponse du collègue attendue) qui capture la fenêtre d'incrustation de Paroles sur fond magenta, la détoure et sort fill et key vers le mélangeur. À essayer en régie.
 
-**Ce qui reste ouvert**
-
-- Essai de la 0.4.1 par Hervé, puis validation du lot 4.
-- À confirmer par Hervé : le statut « Bonne réponse » / « Mauvaise réponse » s'affiche avec le résultat (R) et reste pendant la correction.
-- Sortie key et fill : logiciel retenu (OBS ou vMix), essai de capture et de détourage en régie.
-- Lots 5 à 7 : jokers et « Rejouer la chanson » ; préférences, raccourcis modifiables, sauvegarde et journal ; « La même chanson ».
-- Non vérifiable hors du PC d'exploitation : plein écran sur un second moniteur, rendu au mélangeur.
+**Essai d'Hervé** : le reste fonctionne ; retours traités dans la 0.4.2 (plus de statut à l'écran, candidat et points choisis d'abord, thème pour classer la conduite, plus de mode ni de candidat ou catégorie dans le `.txt`).
 
 ## Version 0.4.0
 
