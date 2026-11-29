@@ -4,9 +4,9 @@ Application locale qui pilote l'affichage des paroles et du jeu depuis la régie
 
 La référence est le cahier des charges : [CDC_Application_Paroles.md](CDC_Application_Paroles.md).
 
-Version 0.4.2 · Édition du 29 novembre 2026. Le numéro de version est affiché en haut à gauche de l'écran opérateur ; l'historique est dans [docs/etat-avancement.md](docs/etat-avancement.md).
+Version 0.4.3 · Édition du 29 novembre 2026. Le numéro de version est affiché en haut à gauche de l'écran opérateur ; l'historique est dans [docs/etat-avancement.md](docs/etat-avancement.md).
 
-> **Version provisoire (lot 4 sur 7).** Disponible : la conduite, l'éditeur de chansons, l'import et l'export `.txt`, le défilement des lignes, les 2 écrans de sortie (prompteur et incrustation), « Noir », la saisie de la proposition, le blocage, la révélation et la correction. À venir : jokers et « Rejouer la chanson » (lot 5), préférences et sauvegarde (lot 6). **Rien n'est encore sauvegardé** : un rechargement de la page vide la conduite (la sauvegarde arrive au lot 6). Gardez vos chansons en fichiers `.txt` avec « Exporter la chanson ».
+> **Version provisoire (lot 4 sur 7).** Disponible : la conduite, l'éditeur de chansons, l'import et l'export `.txt`, le défilement des lignes, les 2 écrans de sortie (prompteur et incrustation), « Noir », la saisie de la proposition, le blocage, la révélation, la correction et les scores des candidats. À venir : jokers et « Rejouer la chanson » (lot 5), préférences et sauvegarde (lot 6). **Rien n'est encore sauvegardé** : un rechargement de la page vide la conduite et les scores (la sauvegarde arrive au lot 6). Gardez vos chansons en fichiers `.txt` avec « Exporter la chanson ».
 
 ## Lancer l'application
 
@@ -31,13 +31,21 @@ Par défaut, l'écran 1 est le **prompteur** (fond noir, gros caractères, la li
 
 ## Préparer les chansons
 
-- **Importer** : « Importer un dossier » charge d'un coup tous les fichiers `.txt` d'un dossier (toutes les chansons de l'émission) ; « Importer .txt » charge un ou plusieurs fichiers ; on peut aussi glisser-déposer des fichiers `.txt` n'importe où sur la fenêtre. Deux exemples sont fournis dans `app/exemples`.
+- **Importer** : « Importer un dossier » charge d'un coup tous les fichiers `.txt` d'un dossier (toutes les chansons de l'émission) ; « Importer .txt » charge un ou plusieurs fichiers ; on peut aussi glisser-déposer des fichiers `.txt`, **ou le dossier entier**, n'importe où sur la fenêtre (dans un dossier, seuls les `.txt` sont pris, sous-dossiers compris). Deux exemples sont fournis dans `app/exemples`.
+- **Chanson sans mots à trouver** : un `.txt` sans crochets est importé quand même, pour marquer les mots à trouver dans Paroles (« Modifier »). Le compte rendu d'import le signale, et la conduite le repère par une pastille orange **« sans trou »**. Elle se déroule normalement mais n'ouvre aucune saisie tant que les mots ne sont pas marqués.
 - **Nouvelle chanson** : remplir le formulaire, taper ou coller les paroles (une ligne de texte = une ligne à l'écran), sélectionner à la souris les mots à trouver puis cliquer sur « Marquer comme mots à trouver ». Les mots marqués apparaissent entre crochets et surlignés. « Démarquer » retire le marquage des mots sélectionnés.
 - **Fausses propositions** : l'éditeur indique le nombre de mots attendu et refuse un nombre différent.
 - **Aperçu** : montre la chanson avec les `_` à la place des mots à trouver.
 - **Exporter la chanson** : enregistre le `.txt` de la chanson sélectionnée (Chrome et Edge ouvrent une fenêtre « Enregistrer sous »).
 - **Conduite** : les chansons sont classées automatiquement par **thème** (le `# theme:` du fichier), thèmes par ordre alphabétique, chansons sans thème à la fin. Le menu « Thème » filtre l'affichage. Un clic sélectionne une chanson ; « Modifier », « Supprimer » agissent sur elle ; « Monter » et « Descendre » changent son ordre à l'intérieur de son thème.
-- **En jeu : candidat et points** : en haut de la conduite, choisissez d'abord le candidat et les points (10 à 50, La même chanson, Finale), puis chargez la chanson à jouer. Quand le résultat est révélé, la chanson garde ce candidat et ces points (affichés dans la conduite). « Candidats… » modifie les noms et le nombre de candidats (1 à 4).
+- **En jeu : candidat et points** : en haut de la conduite, choisissez d'abord le candidat et les points (10 à 50, La même chanson, Finale), puis chargez la chanson à jouer. Pour « La même chanson » et « Finale », tapez la valeur dans la case **« Valeur »** qui apparaît. Quand le résultat est révélé, la chanson garde ce candidat et ces points (affichés dans la conduite).
+
+## Scores
+
+- **Comptage, tout ou rien** : une bonne réponse rapporte au candidat les points en jeu, une mauvaise réponse (même partielle) 0. Le total de chaque candidat pour toute l'émission s'affiche dans le bloc **« Scores »**, sous « En jeu ». « Annuler la dernière action » après le résultat retire les points ; une chanson rejouée ne compte qu'une fois, avec son dernier résultat.
+- **Scores à l'antenne** : « Afficher les scores » (ou S) remplace les paroles par les noms et les points sur les deux écrans de sortie (un candidat par ligne sur le prompteur, tous sur une ligne dans le bandeau de l'incrustation). Un second appui revient aux paroles ; toute action de jeu (ligne suivante, saisie, révélation…) ou le chargement d'une chanson les retire aussi. Pendant ce temps, l'écran opérateur affiche « Scores à l'antenne ».
+- **« Candidats et scores… »** : noms et nombre de candidats (1 à 4), score de chacun, **ajustement** à la main (par exemple `-5` ou `10`), et **« Remettre les scores à zéro »** (après la générale, par exemple : avec confirmation, tous les résultats sont effacés et les chansons redeviennent « à venir »).
+- Recharger une chanson déjà jouée ne change pas son résultat tant qu'elle n'a pas recommencé.
 
 ## Dérouler une chanson
 
@@ -51,7 +59,7 @@ Par défaut, l'écran 1 est le **prompteur** (fond noir, gros caractères, la li
    - Tapez un mot par case : Espace ou Tab passe à la case suivante, Maj+Tab revient à la précédente. **La frappe ne s'affiche pas sur les écrans** : **Entrée valide** la proposition, qui apparaît alors en jaune. Le candidat peut changer d'avis : corrigez, puis Entrée à nouveau. Une case modifiée mais pas encore validée a une bordure orange.
    - « Bloquer » (Ctrl+Entrée ; Entrée seule ne bloque jamais) : les cases sont retenues telles qu'elles sont et la proposition passe en bleu. Les cases vides sont permises (elles compteront fausses). À côté de chaque case, la suggestion « Juste » ou « Faux » : un clic la bascule (faute de frappe, mot mal orthographié mais bien chanté). « Débloquer » (avec confirmation) est réservé aux erreurs.
    - « Révéler le résultat » (R) : d'un coup, les mots justes passent en vert, les faux en rouge (case vide : `_` rouges). Aucun « Bonne réponse » / « Mauvaise réponse » ne s'affiche : les couleurs suffisent. Le résultat est inscrit dans la conduite, pour l'opérateur (« jouée · bonne réponse »).
-   - « Afficher la correction » (Maj+R) : les mots faux sont remplacés par le bon mot, en vert. Rien n'est automatique : c'est vous qui déclenchez la correction.
+   - « Afficher la correction » (Maj+R) : les mots faux sont remplacés par le bon mot, en vert. Rien n'est automatique : c'est vous qui déclenchez la correction. Les mots ne bougent pas : dès la révélation, chaque mot faux garde la place du plus long des deux (mot proposé ou bon mot).
    - Ensuite : « Ligne suivante » affiche la suite de la chanson s'il y en a, « Chanson suivante » charge la chanson suivante de la conduite (« Rejouer la chanson » arrive au lot 5).
 5. « Annuler la dernière action » revient en arrière à tout moment.
 6. « Arrêter la chanson » ferme la chanson en cours et vide les écrans (confirmation si elle a commencé).
@@ -74,6 +82,7 @@ Chaque raccourci a son bouton à l'écran. Les touches actives sont rappelées e
 | Chanson précédente / suivante (hors chanson en cours) | Flèche haut / bas |
 | Annuler la dernière action | Ctrl+Z |
 | Noir (second appui : réaffiche) | F1 |
+| Afficher les scores à l'antenne (second appui : les retire) | S |
 | Ouvrir un écran de sortie | F2 |
 
 Les raccourcis ne fonctionnent pas quand on tape dans un champ (l'éditeur par exemple). Une touche maintenue enfoncée ne répète pas l'action.

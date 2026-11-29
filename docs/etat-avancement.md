@@ -2,7 +2,30 @@
 
 Journal des versions livrées, la plus récente en tête (protocole de livraison, étape 3). Chaque version est construite et testée par la CI ; elle n'est « validée » qu'une fois essayée par Hervé.
 
-## Situation actuelle : 0.4.2
+## Situation actuelle : 0.4.3
+
+Livrée le 29 novembre 2026. Correctif du lot 4 après l'essai de la 0.4.2, avec une fonction nouvelle demandée par Hervé : le comptage des points.
+
+**Ce qui change**
+
+- Glisser-déposer d'un dossier entier : ses fichiers `.txt` sont importés (sous-dossiers compris, autres fichiers ignorés), sans message d'erreur.
+- Un `.txt` sans mots à trouver est importé pour être complété dans Paroles : alerte dans le compte rendu d'import, pastille « sans trou » dans la conduite et dans la chanson en cours ; la chanson se déroule mais n'ouvre aucune saisie. L'éditeur l'enregistre aussi (avertissement).
+- Scores de toute l'émission, tout ou rien : une bonne réponse rapporte les points en jeu, une mauvaise 0. « La même chanson » et « Finale » : valeur saisie à la main dans « En jeu ». Bloc « Scores » sous « En jeu ». « Candidats et scores… » : ajustement à la main, « Remettre les scores à zéro ».
+- « Afficher les scores » (touche S) : les deux écrans de sortie montrent les scores à la place des paroles ; second appui, action de jeu ou chargement d'une chanson : retour aux paroles.
+- Correction sans décalage : dès la révélation, chaque mot faux occupe la place du plus long des deux (mot proposé ou bon mot) ; le bon mot le remplace sans faire bouger la ligne.
+- Corrigé : recharger une chanson déjà jouée effaçait aussitôt son résultat (et ses points) ; elle le garde maintenant tant qu'elle n'a pas recommencé.
+
+**Pourquoi** : retours d'Hervé après l'essai de la 0.4.2.
+
+**Ce qui reste ouvert**
+
+- Essai de la 0.4.3 par Hervé, puis validation du lot 4.
+- Les scores ne survivent pas encore à un rechargement de la page (sauvegarde automatique : lot 6).
+- Sortie key et fill : réponse du collègue attendue (logiciel OBS ou vMix), puis essai en régie.
+- Lots 5 à 7 : jokers et « Rejouer la chanson » ; préférences, raccourcis modifiables, sauvegarde et journal ; « La même chanson ».
+- Non vérifiable hors du PC d'exploitation : glisser-déposer d'un vrai dossier de l'Explorateur Windows, plein écran sur un second moniteur, rendu au mélangeur.
+
+## Version 0.4.2
 
 Livrée le 29 novembre 2026. Correctif du lot 4 après l'essai de la 0.4.1.
 

@@ -31,9 +31,9 @@ Un opérateur pilote l'application depuis la régie. Elle remplit **six fonction
 | 3 | Saisir la proposition | Tape les mots que le candidat propose, et les corrige s'il change d'avis | Ses mots en **jaune** à la place des `_` |
 | 4 | Donner un joker | Sur demande du candidat, déclenche un joker « 2 mots » ou « 3 propositions » | L'aide du joker |
 | 5 | Bloquer | Quand le candidat dit « je bloque », verrouille la proposition | Sa proposition en **bleu** |
-| 6 | Révéler | Révèle la réponse mot par mot | Chaque mot en **vert** (juste) ou **rouge** (faux), les mots faux remplacés par les bons, puis « Bonne réponse » ou « Mauvaise réponse » |
+| 6 | Révéler | Révèle la réponse mot par mot | Chaque mot en **vert** (juste) ou **rouge** (faux), puis les mots faux remplacés par les bons (aucun statut à l'écran, section 9.3) |
 
-**Hors périmètre :** aucune lecture audio, aucune synchronisation automatique (MIDI, timecode), aucun gain d'argent ou palier.
+**Hors périmètre :** aucune lecture audio, aucune synchronisation automatique (MIDI, timecode), aucun gain d'argent ou palier. Les **points** gagnés par chaque candidat sont en revanche comptés pour toute l'émission et affichables à l'antenne (section 10.1, retour d'essai 0.4.2).
 
 ---
 
@@ -56,7 +56,7 @@ Un opérateur pilote l'application depuis la régie. Elle remplit **six fonction
 
 Une seule fenêtre en 1920 × 1080, en trois zones :
 
-- **À gauche, la conduite :** toutes les chansons de l'émission, classées automatiquement par **thème** (thèmes par ordre alphabétique, chansons sans thème à la fin ; dans un thème, l'ordre est choisi à la main avec « Monter » et « Descendre »), avec un **filtre par thème**. Pour chaque chanson : le titre, l'artiste, l'état (à venir, en cours, jouée) et, une fois jouée, le résultat, le candidat et les points. En haut, **« En jeu »** : le candidat et les points choisis d'abord, indépendamment des chansons, pour la chanson qui va être jouée ; bouton « Candidats… » pour les noms. Boutons : « Nouvelle chanson », « Modifier », « Charger », « Monter », « Descendre », « Supprimer », « Importer .txt », « Importer un dossier » (tous les `.txt` d'un dossier), « Exporter la chanson ». Un clic sélectionne une chanson ; « Charger » (ou un double-clic) la prépare pour le direct.
+- **À gauche, la conduite :** toutes les chansons de l'émission, classées automatiquement par **thème** (thèmes par ordre alphabétique, chansons sans thème à la fin ; dans un thème, l'ordre est choisi à la main avec « Monter » et « Descendre »), avec un **filtre par thème**. Pour chaque chanson : le titre, l'artiste, l'état (à venir, en cours, jouée) et, une fois jouée, le résultat, le candidat et les points. En haut, **« En jeu »** : le candidat et les points choisis d'abord, indépendamment des chansons, pour la chanson qui va être jouée (une case « Valeur » apparaît pour « La même chanson » et « Finale ») ; bouton « Candidats et scores… » (noms, ajustement des scores, remise à zéro). Dessous, **« Scores »** : le total de chaque candidat et le bouton « Afficher les scores » (section 10.1). Une chanson sans mots à trouver porte la pastille **« sans trou »**. Boutons : « Nouvelle chanson », « Modifier », « Charger », « Monter », « Descendre », « Supprimer », « Importer .txt », « Importer un dossier » (tous les `.txt` d'un dossier), « Exporter la chanson ». Un clic sélectionne une chanson ; « Charger » (ou un double-clic) la prépare pour le direct.
 - **Au centre, la chanson en cours :** toutes les lignes, la ligne affichée à l'antenne surlignée, la ligne suivante repérée, le passage à trou encadré. Les mots à trouver restent lisibles en clair pour l'opérateur. En bas de cette zone, côte à côte, l'aperçu de chaque écran de sortie, en temps réel.
 - **À droite, le pilotage :**
   - les gros boutons de l'étape en cours (section 3.3) ;
@@ -72,7 +72,8 @@ Une seule fenêtre en 1920 × 1080, en trois zones :
 - Jusqu'à **2 écrans de sortie**, chacun avec son mode :
   - **Prompteur :** fond sombre, gros caractères, pour le candidat ;
   - **Incrustation :** paroles dans un bandeau en bas de l'image, sur un fond uni noir ou vert, pour l'incrustation à la régie vidéo. Le bandeau a toujours son propre fond opaque (couleur réglable) : le fond noir ou vert ne sert qu'autour du bandeau, pour que les mots verts ne soient jamais découpés par le chroma key.
-- Les deux modes affichent le même contenu (titre, paroles, versions A, B et C, statut) ; seule la mise en page change.
+- Les deux modes affichent le même contenu (titre, paroles, versions A, B et C, scores) ; seule la mise en page change.
+- **Scores (sur demande de l'opérateur) :** les deux écrans remplacent les paroles par les noms et les points des candidats ; sur le prompteur, un candidat par ligne ; dans l'incrustation, tous les candidats sur une ligne du bandeau (section 10.1).
 - « Noir » : le prompteur passe en noir ; l'incrustation n'affiche plus que son fond, sans bandeau, pour ne rien incruster.
 - **Fond de l'incrustation :** noir, vert, bleu ou magenta, choisi sous les aperçus. Le magenta est prévu pour une capture de la fenêtre par un logiciel de production (OBS, vMix) qui la détoure et sort fill et key par une carte DeckLink. Le texte d'aide de la fenêtre de sortie disparaît seul après 4 secondes sans mouvement de la souris, pour que la fenêtre puisse être capturée telle quelle.
 - Rien d'autre ne s'affiche sur un écran de sortie : pas de curseur, pas de bouton une fois en plein écran.
@@ -108,7 +109,7 @@ L'écran opérateur ne montre en grand que les boutons utiles à l'étape en cou
 - **Mots à trouver :** l'opérateur sélectionne les mots à la souris puis clique sur « Marquer comme mots à trouver » ; ils apparaissent surlignés. « Démarquer » annule. Il y a **un seul passage à trou par chanson**, sur une ou plusieurs lignes qui se suivent. Des mots non marqués peuvent se trouver au milieu du passage (par exemple `Et [je] chante [ces mots]`) : ils restent affichés en clair et n'ont pas de case. En revanche, une ligne sans aucun mot marqué entre deux lignes marquées forme deux passages : c'est une erreur.
 - **Fausses propositions** (pour le joker « 3 propositions », section 7.2), rédigées en amont par les étudiants : deux champs « Fausse proposition 1 » et « Fausse proposition 2 », chacun avec **exactement le même nombre de mots** que le passage à trou. L'éditeur affiche le nombre de mots attendu et refuse un nombre différent : la fausse proposition est alors marquée invalide (le texte est conservé pour être corrigé) et le joker « 3 propositions » est indisponible pour cette chanson tant qu'elle n'est pas corrigée.
 - **Aperçu :** un bouton montre la chanson telle qu'elle s'affichera, `_` compris.
-- **Contrôles à l'enregistrement**, avec un message clair : titre manquant, aucun mot à trouver, deux passages à trou séparés, fausses propositions absentes ou du mauvais nombre de mots (avertissement seulement : le joker « 3 propositions » sera alors indisponible pour cette chanson).
+- **Contrôles à l'enregistrement**, avec un message clair : titre manquant, deux passages à trou séparés (erreurs) ; aucun mot à trouver, fausses propositions absentes ou du mauvais nombre de mots (avertissements seulement). Une chanson **sans mot à trouver** s'enregistre pour être complétée plus tard ; elle est repérée « sans trou » dans la conduite, se déroule normalement mais n'ouvre aucune saisie (retour d'essai 0.4.2).
 
 ### 4.2 Import et export d'un fichier texte
 
@@ -136,7 +137,8 @@ Une ligne après le trou (facultative)
 - Les mots à trouver sont entre crochets `[ ]` ; plusieurs groupes entre crochets sur des lignes qui se suivent forment un seul passage à trou. Des mots hors crochets peuvent se trouver entre deux groupes (affichés en clair, sans case).
 - Un crochet doit se fermer sur la même ligne. Un crochet au milieu d'un mot (`chan[tons]`, `l'[amour]`) est refusé, de même que des crochets vides.
 - Le fichier est normalement en UTF-8 ; un fichier enregistré en ANSI (Windows-1252) par un ancien Bloc-notes est converti automatiquement, avec un avertissement.
-- Import : glisser-déposer d'un ou plusieurs `.txt` sur l'écran opérateur, ou bouton « Importer ». Une erreur indique le fichier et le numéro de ligne. Un fichier qui contient une erreur est refusé ; un avertissement (par exemple fausse proposition absente) n'empêche pas l'import.
+- Import : glisser-déposer d'un ou plusieurs `.txt`, **ou d'un dossier entier** (ses `.txt`, sous-dossiers compris ; les autres fichiers du dossier sont ignorés), sur l'écran opérateur, ou boutons « Importer .txt » et « Importer un dossier ». Une erreur indique le fichier et le numéro de ligne. Un fichier qui contient une erreur est refusé ; un avertissement (par exemple fausse proposition absente) n'empêche pas l'import.
+- Un fichier **sans crochets** (aucun mot à trouver) est importé, pour être complété dans l'éditeur : le compte rendu d'import l'annonce par une alerte, et la conduite le repère par la pastille « sans trou » (retour d'essai 0.4.2).
 - Export : « Exporter la chanson » crée le `.txt` correspondant. Sous Chrome et Edge, une fenêtre « Enregistrer sous » propose le nom du fichier (titre de la chanson) ; sous Firefox, le fichier part dans Téléchargements. (Une page ouverte par double-clic ne peut pas imposer le nom d'un simple téléchargement : Chrome l'appellerait « download ».)
 
 ### 4.3 Découpage en mots
@@ -234,6 +236,7 @@ Le résultat calculé est **une suggestion** : avant et pendant la révélation,
 
 - **« Révéler le résultat » (R)** révèle toute la proposition d'un coup : chaque mot juste passe du bleu au **vert** (le bon mot), chaque mot faux passe en **rouge** ; une case vide montre ses `_` en rouge.
 - **« Afficher la correction » (Maj+R)** : les mots justes restent verts, les mots faux sont remplacés par le bon mot, en **vert** lui aussi. Pas de délai automatique : c'est l'opérateur qui déclenche la correction.
+- **Aucun mot ne bouge à la correction :** dès la révélation, chaque mot faux occupe la place du plus long des deux (le mot proposé ou le bon mot, ce dernier invisible). Le bon mot remplace donc le mot faux sans décaler la ligne (retour d'essai 0.4.2). Le bon mot n'est jamais envoyé aux écrans de sortie avant la révélation.
 - La révélation mot par mot n'existe pas (retour d'essai 0.4.0).
 
 ### 9.3 Statut de la réponse
@@ -254,6 +257,16 @@ Le résultat calculé est **une suggestion** : avant et pendant la révélation,
   - **« Garder les jokers consommés »** : le compteur reste tel quel ;
   - le choix par défaut proposé dans la boîte est réglable dans les préférences ; « Annuler » ferme la boîte sans rien relancer.
 - Un bouton « Réinitialiser les jokers » dans les préférences remet les compteurs de tous les candidats à leur valeur de départ (avec confirmation), par exemple avant la générale ou le tournage.
+- Une chanson déjà jouée et seulement rechargée garde son résultat (et ses points) tant qu'elle n'a pas recommencé.
+
+### 10.1 Scores de l'émission (retour d'essai 0.4.2)
+
+- **Tout ou rien :** une bonne réponse rapporte au candidat les points en jeu ; une mauvaise réponse, même partielle, rapporte 0.
+- **Points en jeu :** 10 à 50 selon la catégorie ; pour « La même chanson » et « Finale », la valeur saisie à la main dans la case « Valeur » d'« En jeu » (vide = 0). Les points sont notés avec la chanson au moment où le résultat est révélé.
+- **Total pour toute l'émission**, recalculé à partir de la conduite : « Annuler la dernière action » après le résultat retire les points, une chanson rejouée ne compte qu'une fois, avec son dernier résultat.
+- **« Candidats et scores… »** : noms des candidats, score de chacun, **ajustement** à la main (positif ou négatif) ajouté au total ; bouton **« Remettre les scores à zéro »** (avec confirmation : résultats et ajustements effacés, toutes les chansons redeviennent « à venir », la chanson en cours reste en cours), par exemple après la générale.
+- **« Afficher les scores »** (touche S) : les écrans de sortie montrent les scores à la place des paroles ; un second appui les retire. Toute action de jeu (ligne suivante, saisie, révélation…) et le chargement d'une chanson les retirent aussi, pour qu'ils ne restent jamais à l'antenne par oubli. « Noir » reste prioritaire.
+- Les scores sont gardés en mémoire pendant la séance ; ils survivront à un rechargement de la page avec la sauvegarde automatique du lot 6.
 
 ---
 
@@ -295,10 +308,11 @@ Configuration par défaut (pendant la saisie d'une proposition, les touches de l
 | Afficher la correction | Maj+R (hors saisie) |
 | Chanson précédente / suivante dans la conduite | Flèche haut / bas, actives seulement aux étapes « Chanson chargée » et « Révélé » |
 | Annuler la dernière action | Ctrl+Z (hors saisie ; dans une case, Ctrl+Z annule la frappe) |
+| Noir | F1 |
+| Afficher / retirer les scores à l'antenne | S (hors saisie) |
+| Ouvrir un écran de sortie | F2 |
 
 Changer de chanson pendant qu'une chanson est en cours (entre « Commencer » et la révélation) demande une confirmation dans la page.
-| Noir | F1 |
-| Ouvrir un écran de sortie | F2 |
 
 Dans les préférences, un onglet « Raccourcis » permet de les modifier :
 
@@ -332,6 +346,7 @@ Dans les préférences, un onglet « Raccourcis » permet de les modifier :
 7. Joker « 3 propositions » : 3 versions dont la bonne, ordre fixe après tirage, indisponible sans fausses propositions ; le choix remplit les cases.
 8. Une fausse proposition qui n'a pas le même nombre de mots que le passage à trou est refusée par l'éditeur.
 9. « Rejouer la chanson » : avec « Rendre les jokers », le compteur revient à sa valeur d'avant la chanson ; avec « Garder les jokers consommés », il ne change pas.
+10. Scores : tout ou rien, valeur saisie pour « La même chanson » et « Finale », points retirés par « Annuler », chanson rejouée comptée une fois, ajustement, remise à zéro (10.1).
 
 ---
 
@@ -400,6 +415,14 @@ Réponses du formateur aux questions de l'étape 1, déjà reportées dans les s
 | 27 | Livraison | Une pull request par lot, fusionnée par le formateur, puis test sur son PC (0) |
 
 Précision ajoutée pendant le lot 1 : un signe de ponctuation isolé entre deux espaces n'est pas un mot (4.3).
+
+Retours du formateur après l'essai de la version 0.4.2 (29 novembre 2026), traités dans la 0.4.3 :
+
+- glisser-déposer d'un dossier entier : ses fichiers `.txt` sont importés (4.2) ;
+- un `.txt` sans mots à trouver est importé pour être complété dans Paroles, avec une alerte à l'import et une pastille « sans trou » dans la conduite (4.1, 4.2) ;
+- comptage des points de chaque candidat pour toute l'émission, tout ou rien ; « La même chanson » et « Finale » à valeur saisie à la main ; affichage des scores à l'antenne sur les deux écrans, à la demande de l'opérateur (1, 3.1, 3.2, 10.1, 11.1) ;
+- à la correction, les mots ne se décalent plus : le mot faux réserve la place de son bon mot (9.2) ;
+- précisions ajoutées : ajustement des scores à la main et remise à zéro ; une action de jeu retire les scores de l'antenne ; une chanson jouée seulement rechargée garde son résultat (10, 10.1).
 
 Retours du formateur après l'essai de la version 0.4.1 (29 novembre 2026), traités dans la 0.4.2 :
 
