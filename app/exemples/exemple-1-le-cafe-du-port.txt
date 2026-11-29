@@ -1,9 +1,6 @@
 # titre: Le café du port
 # artiste: Les Marées Basses
-# candidat: 1
-# categorie: 20
 # theme: Chansons de bord de mer
-# mode: ORCHESTRE
 # note: Exemple livré avec l'application, paroles inventées. Trou sur deux lignes, suivi d'une ligne après le trou.
 # faux1: tous les matins d'hiver que le premier bateau
 # faux2: toutes les nuits d'automne que le petit navire

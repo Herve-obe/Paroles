@@ -8,11 +8,14 @@
  *     nom: 'Paroles',            nom de l'émission
  *     candidats: ['Candidat 1', 'Candidat 2'],
  *     chansons: [ ... ],         la conduite, dans l'ordre
+ *     enJeu: { candidat, categorie },  candidat et points choisis pour la chanson à jouer
  *     suivi: { idChanson: { etat: 'a_venir' | 'en_cours' | 'jouee', resultat: null,
- *              candidat: numéro, categorie: points } }
- * Le candidat et les points d'une chanson se choisissent dans la conduite,
- * à part de la chanson (retour d'essai 0.4.0) : ils sont rangés dans « suivi ».
+ *              candidat, categorie (notés quand la chanson est jouée) } }
  *   }
+ * La conduite est classée par thème (ordre alphabétique, chansons sans
+ * thème à la fin) ; dans un thème, l'ordre est choisi à la main.
+ * Le candidat et les points se choisissent d'abord, indépendamment des
+ * chansons, puis la chanson à jouer (retour d'essai 0.4.1).
  * Les fonctions modifient l'émission qu'on leur donne.
  */
 (function (racine) {
@@ -25,7 +28,44 @@
 
   /** Crée une émission vide. */
   function creer() {
-    return { schema: SCHEMA, nom: 'Paroles', candidats: ['Candidat 1', 'Candidat 2'], chansons: [], suivi: {} };
+    return {
+      schema: SCHEMA,
+      nom: 'Paroles',
+      candidats: ['Candidat 1', 'Candidat 2'],
+      enJeu: { candidat: 1, categorie: '' },
+      chansons: [],
+      suivi: {}
+    };
+  }
+
+  /** Valeur du filtre pour les chansons sans thème. */
+  const SANS_THEME = '(sans)';
+
+  function themeDe(chanson) {
+    return (chanson.theme || '').trim();
+  }
+
+  /** Thèmes présents dans la conduite, par ordre alphabétique. */
+  function themes(em) {
+    const liste = [];
+    em.chansons.forEach((c) => { const t = themeDe(c); if (t && liste.indexOf(t) < 0) liste.push(t); });
+    return liste.sort((a, b) => a.localeCompare(b, 'fr', { sensitivity: 'base' }));
+  }
+
+  /**
+   * Ordre d'affichage de la conduite : thème par thème (alphabétique, sans
+   * thème à la fin), et dans un thème l'ordre choisi à la main.
+   * @param {string} [filtre] un thème, SANS_THEME, ou vide pour tous
+   * @returns {string[]} identifiants des chansons
+   */
+  function ordreAffiche(em, filtre) {
+    const groupes = themes(em).concat(['']);
+    const ids = [];
+    groupes.forEach((t) => {
+      if (filtre && filtre !== (t || SANS_THEME)) return;
+      em.chansons.forEach((c) => { if (themeDe(c) === t) ids.push(c.id); });
+    });
+    return ids;
   }
 
   /** Position d'une chanson dans la conduite (-1 si absente). */
@@ -41,38 +81,45 @@
   /** Ajoute une chanson à la fin de la conduite, à l'état « à venir ». */
   function ajouterChanson(em, chanson) {
     em.chansons.push(chanson);
-    // Au départ, le candidat et les points sont ceux du fichier de la chanson.
-    em.suivi[chanson.id] = { etat: 'a_venir', resultat: null, candidat: chanson.candidat || 1, categorie: chanson.categorie || '' };
+    em.suivi[chanson.id] = { etat: 'a_venir', resultat: null };
     return chanson;
   }
 
-  /** Candidat et points choisis pour une chanson de la conduite. */
-  function attribution(em, id) {
-    const s = em.suivi[id] || {};
-    const chanson = trouver(em, id) || {};
-    return {
-      candidat: s.candidat || chanson.candidat || 1,
-      categorie: s.categorie !== undefined ? s.categorie : (chanson.categorie || '')
+  /** Candidat et points choisis pour la chanson qui va être jouée. */
+  function enJeu(em) {
+    return Object.assign({ candidat: 1, categorie: '' }, em.enJeu || {});
+  }
+
+  function definirEnJeu(em, valeurs) {
+    const actuel = enJeu(em);
+    em.enJeu = {
+      candidat: valeurs.candidat !== undefined ? Number(valeurs.candidat) || 1 : actuel.candidat,
+      categorie: valeurs.categorie !== undefined ? valeurs.categorie : actuel.categorie
     };
   }
 
-  function definirAttribution(em, id, valeurs) {
+  /** Note le candidat et les points en jeu avec la chanson jouée. */
+  function noterJeu(em, id) {
     em.suivi[id] = em.suivi[id] || { etat: 'a_venir', resultat: null };
-    const actuel = attribution(em, id);
-    em.suivi[id].candidat = valeurs.candidat !== undefined ? Number(valeurs.candidat) || 1 : actuel.candidat;
-    em.suivi[id].categorie = valeurs.categorie !== undefined ? valeurs.categorie : actuel.categorie;
+    const e = enJeu(em);
+    em.suivi[id].candidat = e.candidat;
+    em.suivi[id].categorie = e.categorie;
+  }
+
+  /** Candidat et points notés pour une chanson jouée, ou null. */
+  function attribution(em, id) {
+    const s = em.suivi[id];
+    return s && s.candidat ? { candidat: s.candidat, categorie: s.categorie || '' } : null;
   }
 
   /**
    * Noms des candidats (1 à 4) ; un nom vide reprend le nom par défaut.
-   * Les chansons d'un candidat retiré passent au candidat 1.
+   * Si le candidat en jeu est retiré, le candidat 1 le remplace.
    */
   function definirCandidats(em, noms) {
     const liste = (noms || []).slice(0, 4).map((nom, i) => String(nom || '').trim() || 'Candidat ' + (i + 1));
     em.candidats = liste.length ? liste : ['Candidat 1'];
-    Object.keys(em.suivi).forEach((id) => {
-      if (em.suivi[id].candidat > em.candidats.length) em.suivi[id].candidat = 1;
-    });
+    if (enJeu(em).candidat > em.candidats.length) definirEnJeu(em, { candidat: 1 });
   }
 
   /** Remplace une chanson modifiée dans l'éditeur, au même endroit, en gardant son état. */
@@ -92,24 +139,43 @@
     return true;
   }
 
-  /** Monte (delta = -1) ou descend (delta = +1) une chanson. Renvoie false si impossible. */
+  /**
+   * Monte (delta = -1) ou descend (delta = +1) une chanson dans son thème.
+   * Renvoie false si elle est déjà la première (ou la dernière) de son thème.
+   */
+  function voisinDansLeTheme(em, id, delta) {
+    const i = index(em, id);
+    if (i < 0) return -1;
+    const theme = themeDe(em.chansons[i]);
+    let j = i + delta;
+    while (j >= 0 && j < em.chansons.length && themeDe(em.chansons[j]) !== theme) j += delta;
+    return j >= 0 && j < em.chansons.length ? j : -1;
+  }
+
+  /** Vrai si la chanson peut monter (-1) ou descendre (+1) dans son thème. */
+  function peutDeplacer(em, id, delta) {
+    return voisinDansLeTheme(em, id, delta) >= 0;
+  }
+
   function deplacer(em, id, delta) {
     const i = index(em, id);
-    const j = i + delta;
-    if (i < 0 || j < 0 || j >= em.chansons.length) return false;
-    const [chanson] = em.chansons.splice(i, 1);
-    em.chansons.splice(j, 0, chanson);
+    const j = voisinDansLeTheme(em, id, delta);
+    if (i < 0 || j < 0) return false;
+    const echange = em.chansons[i];
+    em.chansons[i] = em.chansons[j];
+    em.chansons[j] = echange;
     return true;
   }
 
   /**
-   * Chanson précédente (delta = -1) ou suivante (delta = +1) dans la conduite.
-   * Sans chanson de départ, la suivante est la première.
+   * Chanson précédente (delta = -1) ou suivante (delta = +1) dans l'ordre
+   * affiché (et le filtre de thème). Sans chanson de départ : la première.
    */
-  function voisine(em, id, delta) {
-    if (id == null) return em.chansons.length ? em.chansons[delta > 0 ? 0 : em.chansons.length - 1].id : null;
-    const j = index(em, id) + delta;
-    return j >= 0 && j < em.chansons.length ? em.chansons[j].id : null;
+  function voisine(em, id, delta, filtre) {
+    const ordre = ordreAffiche(em, filtre);
+    if (id == null || ordre.indexOf(id) < 0) return ordre.length ? ordre[delta > 0 ? 0 : ordre.length - 1] : null;
+    const j = ordre.indexOf(id) + delta;
+    return j >= 0 && j < ordre.length ? ordre[j] : null;
   }
 
   /** État d'une chanson : 'a_venir', 'en_cours' ou 'jouee'. */
@@ -139,21 +205,27 @@
 
   Paroles.emission = {
     SCHEMA,
+    SANS_THEME,
     LIBELLES_ETAT,
     creer,
     index,
     trouver,
+    themes,
+    ordreAffiche,
     ajouterChanson,
     remplacerChanson,
     supprimerChanson,
     deplacer,
+    peutDeplacer,
     voisine,
     etat,
     definirEtat,
     definirResultat,
     resultat,
+    enJeu,
+    definirEnJeu,
+    noterJeu,
     attribution,
-    definirAttribution,
     definirCandidats,
     nomCandidat
   };

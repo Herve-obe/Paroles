@@ -4,11 +4,14 @@
  *
  * Format (UTF-8, éditable dans le Bloc-notes) :
  *   # titre: Titre de la chanson        (obligatoire)
- *   # artiste: ...   # candidat: 1   # categorie: 20   # theme: ...
- *   # mode: ORCHESTRE   # note: ...   # faux1: ...   # faux2: ...
+ *   # artiste: ...   # theme: ...   # note: ...   # faux1: ...   # faux2: ...
  *
  *   Une ligne de paroles par ligne affichée
  *   Et je chante [ces mots à trouver]
+ *
+ * Les anciennes lignes « candidat », « categorie » et « mode » sont ignorées
+ * sans message : le candidat et les points se choisissent au moment de
+ * jouer, et le mode ORCHESTRE / PLAYBACK n'existe plus (retour d'essai 0.4.1).
  *
  * Toute erreur est signalée avec le nom du fichier et le numéro de ligne.
  */
@@ -22,14 +25,8 @@
     return String(cle).trim().toLowerCase().normalize('NFD').replace(/\p{M}/gu, '');
   }
 
-  /** Reconnaît une valeur de catégorie : 10 à 50, « meme » / « même », « finale ». */
-  function lireCategorie(valeur) {
-    const v = normaliserCle(valeur).replace(/\s+/g, ' ');
-    if (['10', '20', '30', '40', '50'].indexOf(v) >= 0) return v;
-    if (v === 'meme' || v === 'la meme chanson') return 'meme';
-    if (v === 'finale') return 'finale';
-    return null;
-  }
+  /* Informations des anciennes versions, ignorées sans message. */
+  const ANCIENNES_CLES = ['candidat', 'categorie', 'mode'];
 
   /**
    * Lit le contenu texte d'un fichier .txt.
@@ -85,35 +82,8 @@
         case 'faux2':
           champs[cle] = valeur;
           break;
-        case 'candidat':
-          if (!valeur) break;
-          if (!/^\d+$/.test(valeur) || +valeur < 1 || +valeur > chanson.CANDIDAT_MAX) {
-            ajouter(erreurs, numero, 'numéro de candidat invalide « ' + valeur + ' » : un nombre de 1 à ' + chanson.CANDIDAT_MAX + ' est attendu');
-          } else {
-            champs.candidat = +valeur;
-          }
-          break;
-        case 'categorie': {
-          if (!valeur) break;
-          const code = lireCategorie(valeur);
-          if (code === null) {
-            ajouter(erreurs, numero, 'catégorie inconnue « ' + valeur + ' » : valeurs possibles 10, 20, 30, 40, 50, meme, finale');
-          } else {
-            champs.categorie = code;
-          }
-          break;
-        }
-        case 'mode': {
-          if (!valeur) break;
-          const mode = valeur.toUpperCase();
-          if (chanson.MODES.indexOf(mode) < 0) {
-            ajouter(erreurs, numero, 'mode inconnu « ' + valeur + ' » : ORCHESTRE ou PLAYBACK attendu');
-          } else {
-            champs.mode = mode;
-          }
-          break;
-        }
         default:
+          if (ANCIENNES_CLES.indexOf(cle) >= 0) break; // ancienne information : ignorée sans message
           ajouter(avertissements, numero, 'information inconnue « ' + corps.slice(0, deuxPoints).trim() + ' », ignorée');
       }
     });
@@ -158,10 +128,7 @@
     const facultatif = (cle, valeur) => { if (surUneLigne(valeur)) lignes.push('# ' + cle + ': ' + surUneLigne(valeur)); };
 
     facultatif('artiste', chanson.artiste);
-    lignes.push('# candidat: ' + chanson.candidat);
-    facultatif('categorie', chanson.categorie);
     facultatif('theme', chanson.theme);
-    lignes.push('# mode: ' + chanson.mode);
     facultatif('note', chanson.note);
     facultatif('faux1', chanson.faux1);
     facultatif('faux2', chanson.faux2);

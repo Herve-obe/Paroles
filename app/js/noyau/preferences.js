@@ -21,7 +21,6 @@
       fondIncrustation: '#000000',  // couleur du fond autour du bandeau
       fondBandeau: '#14213d',       // fond opaque du bandeau d'incrustation (bleu nuit)
       accents: 'tolerant',          // comparaison des accents : 'tolerant' ou 'strict'
-      textesStatut: { bonne: 'Bonne réponse', mauvaise: 'Mauvaise réponse' },
       fonduTitre: 0.6,              // durée du fondu du titre, en secondes
       defilement: 0.35              // durée du défilement des lignes, en secondes (0 = affichage sec)
     };

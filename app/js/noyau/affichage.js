@@ -20,7 +20,8 @@
  *   'normal' (hors trou), 'vide' (case vide : « _ »), 'propose' (jaune,
  *   proposition validée), 'bloque' (bleu), 'juste' (vert, le bon mot),
  *   'faux' (rouge, le mot proposé), 'corrige' (vert, le bon mot à la place
- *   d'un mot faux). Une fois le résultat révélé : statut { type, texte }.
+ *   d'un mot faux). Aucun statut « Bonne / Mauvaise réponse » n'est affiché :
+ *   les couleurs des mots suffisent (retour d'essai 0.4.1).
  */
 (function (racine) {
   'use strict';
@@ -74,12 +75,7 @@
       lignes.push({ index, role: 'trou', masquer: true, mots });
     }
 
-    let statut;
-    if (revele) {
-      const textes = p.textesStatut || { bonne: 'Bonne réponse', mauvaise: 'Mauvaise réponse' };
-      statut = { type: evaluation.statut, texte: textes[evaluation.statut] };
-    }
-    return { lignes, statut };
+    return lignes;
   }
 
   /**
@@ -90,7 +86,6 @@
    * @param {boolean} p.noir          bouton « Noir » enfoncé
    * @param {boolean} [p.ligneSuivante] false pour ne pas montrer la ligne suivante
    * @param {string} [p.accents]       'tolerant' ou 'strict' (lot 4)
-   * @param {object} [p.textesStatut]  { bonne, mauvaise }
    */
   function calculer(p) {
     const noir = !!p.noir;
@@ -107,10 +102,7 @@
     const surLeTrou = jeu.phase === 'saisie' || jeu.phase === 'bloque' ||
       (Paroles.jeu.estRevele(jeu) && jeu.trouAffiche);
     if (surLeTrou) {
-      const t = lignesDuTrou(chanson, jeu, p);
-      const resultat = { noir, type: 'paroles', lignes: t.lignes };
-      if (t.statut) resultat.statut = t.statut;
-      return resultat;
+      return { noir, type: 'paroles', lignes: lignesDuTrou(chanson, jeu, p) };
     }
 
     const nombre = p.ligneSuivante === false ? 1 : p.nbLignes || 2;
