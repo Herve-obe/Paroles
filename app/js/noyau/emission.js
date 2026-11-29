@@ -31,6 +31,7 @@
   const Paroles = (racine.Paroles = racine.Paroles || {});
 
   const SCHEMA = 1;
+  const CATEGORIE_DEFAUT = '10'; // points en jeu au départ
   const LIBELLES_ETAT = { a_venir: 'à venir', en_cours: 'en cours', jouee: 'jouée' };
 
   /** Crée une émission vide. */
@@ -39,7 +40,7 @@
       schema: SCHEMA,
       nom: 'Paroles',
       candidats: ['Candidat 1', 'Candidat 2'],
-      enJeu: { candidat: 1, categorie: '', points: 0 },
+      enJeu: { candidat: 1, categorie: CATEGORIE_DEFAUT, points: 0 },
       chansons: [],
       suivi: {},
       ajustements: {}
@@ -107,22 +108,26 @@
 
   /** Candidat et points choisis pour la chanson qui va être jouée. */
   function enJeu(em) {
-    return Object.assign({ candidat: 1, categorie: '', points: 0 }, em.enJeu || {});
+    const e = Object.assign({ candidat: 1, categorie: CATEGORIE_DEFAUT, points: 0 }, em.enJeu || {});
+    // Toujours des points en jeu (retour d'essai 0.4.3 : plus de « Non précisés »).
+    if (!Paroles.chanson.categorie(e.categorie)) e.categorie = CATEGORIE_DEFAUT;
+    return e;
   }
 
   function definirEnJeu(em, valeurs) {
     const actuel = enJeu(em);
     em.enJeu = {
       candidat: valeurs.candidat !== undefined ? Number(valeurs.candidat) || 1 : actuel.candidat,
-      categorie: valeurs.categorie !== undefined ? valeurs.categorie : actuel.categorie,
+      categorie: valeurs.categorie !== undefined && Paroles.chanson.categorie(valeurs.categorie) ? valeurs.categorie : actuel.categorie,
       points: valeurs.points !== undefined ? nombrePositif(valeurs.points) : actuel.points
     };
   }
 
   /**
    * Points de la chanson à jouer : ceux de la catégorie (10 à 50), ou la
-   * valeur saisie à la main pour « La même chanson » et « Finale » ; 0 si
-   * les points ne sont pas précisés.
+   * valeur saisie à la main pour « La même chanson » et « Finale » (vide : 0).
+   * Il y a toujours des points en jeu : « Non précisés » n'existe plus
+   * (retour d'essai 0.4.3), pour ne jamais jouer pour 0 point par oubli.
    */
   function pointsEnJeu(em) {
     const e = enJeu(em);

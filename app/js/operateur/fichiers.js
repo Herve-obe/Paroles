@@ -146,62 +146,82 @@
   }
 
   const estTxt = (nom) => /\.txt$/i.test(nom);
-
-  /** Lit toutes les entrées d'un dossier (le navigateur les donne par paquets). */
-  function lireDossier(dossier) {
-    return new Promise((resoudre, rejeter) => {
-      const lecteur = dossier.createReader();
-      const toutes = [];
-      const suite = () => lecteur.readEntries((paquet) => {
-        if (!paquet.length) { resoudre(toutes); return; }
-        toutes.push(...paquet);
-        suite();
-      }, rejeter);
-      suite();
-    });
-  }
+  const parNom = (a, b) => a.name.localeCompare(b.name, 'fr', { numeric: true });
 
   /**
-   * Fichiers à importer à partir d'éléments déposés (fichiers ou dossiers).
+   * Fichiers à importer à partir de poignées déposées (fichiers ou dossiers).
    * Un dossier donne tous ses fichiers .txt, sous-dossiers compris (les
    * autres fichiers sont ignorés, comme avec « Importer un dossier ») ; un
    * fichier déposé seul est gardé tel quel (refusé ensuite s'il n'est pas en .txt).
-   * @param {Array} entrees  entrées du glisser-déposer (webkitGetAsEntry)
+   *
+   * Les poignées viennent de getAsFileSystemHandle() : sur une page ouverte
+   * par double-clic (file://), Chrome et Edge refusent de lire les éléments
+   * déposés par l'ancienne méthode (webkitGetAsEntry, erreur « EncodingError »),
+   * mais acceptent celle-ci (retour d'essai 0.4.3).
+   * @param {Array} poignees  FileSystemFileHandle ou FileSystemDirectoryHandle
    * @returns {Promise<{fichiers: File[], dossiers: number}>}
    */
-  async function fichiersDesEntrees(entrees) {
+  async function fichiersDesPoignees(poignees) {
     const fichiers = [];
     let dossiers = 0;
-    const fichierDe = (entree) => new Promise((resoudre, rejeter) => entree.file(resoudre, rejeter));
-    async function parcourir(entree, dansUnDossier) {
-      if (!entree) return;
-      if (entree.isDirectory) {
+    async function parcourir(poignee, dansUnDossier) {
+      if (!poignee) return;
+      if (poignee.kind === 'directory') {
         if (!dansUnDossier) dossiers += 1;
-        const contenu = await lireDossier(entree);
-        contenu.sort((a, b) => a.name.localeCompare(b.name, 'fr', { numeric: true }));
-        for (const e of contenu) await parcourir(e, true);
-      } else if (entree.isFile && (!dansUnDossier || estTxt(entree.name))) {
-        fichiers.push(await fichierDe(entree));
+        const contenu = [];
+        for await (const enfant of poignee.values()) contenu.push(enfant);
+        contenu.sort(parNom);
+        for (const enfant of contenu) await parcourir(enfant, true);
+      } else if (poignee.kind === 'file' && (!dansUnDossier || estTxt(poignee.name))) {
+        fichiers.push(await poignee.getFile());
       }
     }
-    for (const e of entrees) await parcourir(e, false);
+    for (const p of poignees) await parcourir(p, false);
     return { fichiers, dossiers };
   }
 
   /**
-   * Glisser-déposer : fichiers et dossiers. Les entrées doivent être lues
-   * pendant l'événement « drop » (le navigateur les retire ensuite).
+   * Glisser-déposer : fichiers et dossiers. Tout ce qui vient du dépôt doit
+   * être demandé pendant l'événement « drop » (le navigateur le retire
+   * ensuite) ; la lecture, elle, peut se faire après.
+   * Toute difficulté est signalée à l'opérateur : jamais d'échec silencieux.
    */
-  async function importerDepot(app, transfert) {
+  function importerDepot(app, transfert) {
     const items = Array.from(transfert.items || []).filter((i) => i.kind === 'file');
-    const entrees = items.map((i) => (typeof i.webkitGetAsEntry === 'function' ? i.webkitGetAsEntry() : null));
-    if (!entrees.length || entrees.some((e) => !e)) {
-      importer(app, transfert.files); // navigateur sans lecture des dossiers : fichiers seulement
-      return;
-    }
-    const { fichiers, dossiers } = await fichiersDesEntrees(entrees);
-    if (fichiers.length) importer(app, fichiers);
-    else if (dossiers) Paroles.dialogues.notifier('Aucun fichier .txt dans ' + (dossiers > 1 ? 'ces dossiers.' : 'ce dossier.'), 'erreur');
+    const fichiersDirects = Array.from(transfert.files || []);
+    const avecPoignees = items.length > 0 && items.every((i) => typeof i.getAsFileSystemHandle === 'function');
+    const demandes = avecPoignees ? items.map((i) => i.getAsFileSystemHandle()) : null;
+
+    return (async () => {
+      if (demandes) {
+        try {
+          const poignees = await Promise.all(demandes);
+          if (poignees.every(Boolean)) {
+            const { fichiers, dossiers } = await fichiersDesPoignees(poignees);
+            if (fichiers.length) await importer(app, fichiers);
+            else if (dossiers) Paroles.dialogues.notifier('Aucun fichier .txt dans ' + (dossiers > 1 ? 'ces dossiers.' : 'ce dossier.'), 'erreur');
+            return;
+          }
+        } catch (erreur) {
+          // Repli ci-dessous : les fichiers simples restent lisibles.
+        }
+      }
+      // Repli (navigateur sans poignées) : fichiers seulement. Un dossier ne
+      // peut pas être lu ainsi : on le dit, avec la solution.
+      const nonLus = [];
+      for (const f of fichiersDirects) {
+        try { await f.slice(0, 1).arrayBuffer(); } catch (e) { nonLus.push(f.name); }
+      }
+      const lisibles = fichiersDirects.filter((f) => nonLus.indexOf(f.name) < 0);
+      if (lisibles.length) await importer(app, lisibles);
+      if (nonLus.length) {
+        Paroles.dialogues.informer('Dépôt impossible à lire', 'Le navigateur n\'a pas pu lire : ' + nonLus.join(', ') +
+          '. Pour un dossier, utilisez le bouton « Importer un dossier ».');
+      }
+    })().catch((erreur) => {
+      Paroles.dialogues.informer('Import impossible', 'Le dépôt n\'a pas pu être lu (' + (erreur && erreur.message ? erreur.message : erreur) +
+        '). Utilisez « Importer .txt » ou « Importer un dossier ».');
+    });
   }
 
   /** Branche le bouton « Importer », le glisser-déposer et l'export. */
@@ -250,5 +270,5 @@
     });
   }
 
-  Paroles.fichiers = { installer, importer, importerDepot, fichiersDesEntrees, exporter, nomDeFichier, enregistrerFichier };
+  Paroles.fichiers = { installer, importer, importerDepot, fichiersDesPoignees, exporter, nomDeFichier, enregistrerFichier };
 })(typeof globalThis !== 'undefined' ? globalThis : window);

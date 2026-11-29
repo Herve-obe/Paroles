@@ -38,6 +38,13 @@ if (typeof require === 'function') require('../charger-noyau.js');
       egal(totaux(emission()), ['Alice 0', 'Bruno 0']);
     });
 
+    test('au départ, 10 points sont en jeu ; une ancienne émission sans points en jeu reçoit 10', () => {
+      egal(E.pointsEnJeu(E.creer()), 10);
+      const ancienne = E.creer();
+      ancienne.enJeu = { candidat: 2, categorie: '' };
+      egal(E.enJeu(ancienne).categorie, '10');
+    });
+
     test('tout ou rien : une bonne réponse rapporte les points en jeu, une mauvaise 0', () => {
       const em = emission();
       jouer(em, 'A', 1, '20', 'bonne');
@@ -60,7 +67,7 @@ if (typeof require === 'function') require('../charger-noyau.js');
       egal(totaux(em), ['Alice 25', 'Bruno 100']);
     });
 
-    test('points en jeu : catégorie, valeur saisie, ou 0 si non précisés', () => {
+    test('points en jeu : catégorie ou valeur saisie ; jamais « non précisés »', () => {
       const em = emission();
       E.definirEnJeu(em, { categorie: '30' });
       egal(E.pointsEnJeu(em), 30);
@@ -68,8 +75,10 @@ if (typeof require === 'function') require('../charger-noyau.js');
       egal(E.pointsEnJeu(em), 80);
       E.definirEnJeu(em, { categorie: 'meme', points: '' });
       egal(E.pointsEnJeu(em), 0);
-      E.definirEnJeu(em, { categorie: '' });
-      egal(E.pointsEnJeu(em), 0);
+      E.definirEnJeu(em, { categorie: '' }); // valeur inconnue : refusée, les points en jeu ne changent pas
+      egal(E.enJeu(em).categorie, 'meme');
+      E.definirEnJeu(em, { categorie: '40' });
+      egal(E.pointsEnJeu(em), 40);
     });
 
     test('une valeur saisie négative ou invalide compte pour 0', () => {

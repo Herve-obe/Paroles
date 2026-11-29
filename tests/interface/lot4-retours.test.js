@@ -1,6 +1,6 @@
 /*
  * Tests de l'interface, retours d'essai de la 0.4.2 (version 0.4.3) :
- * - glisser-déposer d'un dossier ;
+ * - glisser-déposer de fichiers et d'un dossier, avec de vrais fichiers du disque ;
  * - import d'une chanson sans mots à trouver : alerte et pastille « sans trou » ;
  * - comptage des points par candidat, « Finale » à valeur saisie, ajustement,
  *   remise à zéro ;
@@ -12,6 +12,8 @@
 const { test, describe, before, after } = require('node:test');
 const assert = require('node:assert/strict');
 const path = require('node:path');
+const fs = require('node:fs');
+const os = require('node:os');
 const { chromium } = require('playwright');
 
 const PAGE = 'file://' + path.join(__dirname, '..', '..', 'app', 'index.html');
@@ -73,56 +75,74 @@ before(async () => {
   prompteur = await ouvrirEcran();
   incrustation = await ouvrirEcran();
 });
-after(async () => { await navigateur.close(); });
+after(async () => {
+  await navigateur.close();
+  fs.rmSync(DOSSIER_DEPOT, { recursive: true, force: true });
+});
 
-describe('Glisser-déposer d\'un dossier (retour d\'essai 0.4.2)', () => {
-  test('un dossier déposé donne ses fichiers .txt, sous-dossiers compris ; les autres sont ignorés', async () => {
-    const noms = await operateur.evaluate(async () => {
-      // Entrées comme celles que donne Chrome pour un dossier déposé.
-      const fichier = (nom) => ({ isFile: true, isDirectory: false, name: nom, file: (ok) => ok(new File(['# titre: ' + nom], nom)) });
-      const dossier = (nom, contenu) => ({
-        isFile: false, isDirectory: true, name: nom,
-        createReader: () => {
-          let lu = false; // le navigateur rend les entrées par paquets, puis un paquet vide
-          return { readEntries: (ok) => { const paquet = lu ? [] : contenu; lu = true; ok(paquet); } };
-        }
-      });
-      const r = await Paroles.fichiers.fichiersDesEntrees([
-        dossier('Émission', [fichier('b.txt'), fichier('photo.jpg'), fichier('a.TXT'), dossier('Réserve', [fichier('c.txt')])])
-      ]);
-      return { noms: r.fichiers.map((f) => f.name), dossiers: r.dossiers };
-    });
-    assert.deepEqual(noms, { noms: ['a.TXT', 'b.txt', 'c.txt'], dossiers: 1 });
+/*
+ * Dépôt réel, comme depuis l'Explorateur Windows : le navigateur reçoit de
+ * vrais fichiers et dossiers du disque (commande Input.dispatchDragEvent de
+ * Chromium). C'est ce dépôt-là qui échouait en silence dans la 0.4.3 sur une
+ * page ouverte par double-clic (retour d'essai 0.4.3).
+ */
+const DOSSIER_DEPOT = fs.mkdtempSync(path.join(os.tmpdir(), 'paroles-depot-'));
+function preparerDossierDepot() {
+  const chanson = (titre) => ['# titre: ' + titre, '# theme: Essais', 'Première ligne du couplet', 'Et moi [tous les soirs]', 'La ligne après'].join('\n');
+  fs.mkdirSync(path.join(DOSSIER_DEPOT, 'Emission', 'Reserve'), { recursive: true });
+  fs.writeFileSync(path.join(DOSSIER_DEPOT, 'Emission', '1.txt'), chanson('Essai A'));
+  fs.writeFileSync(path.join(DOSSIER_DEPOT, 'Emission', 'notes.docx'), 'pas une chanson');
+  fs.writeFileSync(path.join(DOSSIER_DEPOT, 'Emission', 'Reserve', '2.txt'), chanson('Essai B'));
+  fs.writeFileSync(path.join(DOSSIER_DEPOT, 'seul.txt'), chanson('Fichier seul'));
+}
+
+/** Glisse et dépose de vrais fichiers ou dossiers sur l'écran opérateur. */
+async function deposer(chemins) {
+  const cdp = await operateur.context().newCDPSession(operateur);
+  const data = { items: [], files: chemins, dragOperationsMask: 1 };
+  for (const type of ['dragEnter', 'dragOver', 'drop']) await cdp.send('Input.dispatchDragEvent', { type, x: 900, y: 500, data });
+  await cdp.detach();
+}
+
+const nbChansons = () => operateur.evaluate(() => Paroles.app.emission.chansons.length);
+
+describe('Glisser-déposer de fichiers et de dossiers (retours d\'essai 0.4.2 et 0.4.3)', () => {
+  test('un fichier .txt déposé est importé', async () => {
+    preparerDossierDepot();
+    await deposer([path.join(DOSSIER_DEPOT, 'seul.txt')]);
+    await operateur.waitForSelector('#dialogue:not([hidden])'); // compte rendu (fausses propositions absentes)
+    assert.match(await operateur.textContent('#dialogue'), /1 chanson importée/);
+    await operateur.click('#dialogue button:has-text("OK")');
+    assert.equal(await nbChansons(), 1);
   });
 
-  test('le dépôt du dossier importe ses chansons (sans message d\'erreur)', async () => {
-    await operateur.evaluate(() => {
-      const contenu = (titre, ligne) => '# titre: ' + titre + '\n# theme: Essais\nPremière ligne du couplet\n' + ligne + '\nLa ligne après';
-      const fichier = (nom, texte) => ({ isFile: true, isDirectory: false, name: nom, file: (ok) => ok(new File([texte], nom)) });
-      const dossier = {
-        isFile: false, isDirectory: true, name: 'Émission',
-        createReader: () => {
-          let lu = false;
-          return { readEntries: (ok) => {
-            const paquet = lu ? [] : [
-              fichier('1.txt', contenu('Essai A', 'Et moi [tous les soirs]')),
-              fichier('2.txt', contenu('Essai B', 'Et moi [tous les soirs]')),
-              fichier('notes.docx', 'pas une chanson')
-            ];
-            lu = true;
-            ok(paquet);
-          } };
-        }
-      };
-      Paroles.fichiers.importerDepot(Paroles.app, { items: [{ kind: 'file', webkitGetAsEntry: () => dossier }], files: [] });
-    });
-    await operateur.waitForFunction(() => document.querySelectorAll('#liste-conduite li[data-id]').length === 2);
-    // Compte rendu (fausses propositions absentes) : aucun fichier refusé.
+  test('un dossier déposé donne ses fichiers .txt, sous-dossiers compris ; les autres sont ignorés', async () => {
+    await deposer([path.join(DOSSIER_DEPOT, 'Emission')]);
     await operateur.waitForSelector('#dialogue:not([hidden])');
     const compteRendu = await operateur.textContent('#dialogue');
     assert.match(compteRendu, /2 chansons importées\./);
     assert.doesNotMatch(compteRendu, /refusé|ce n'est pas un fichier/);
     await operateur.click('#dialogue button:has-text("OK")');
+    assert.deepEqual(await operateur.evaluate(() => Paroles.app.emission.chansons.map((c) => c.titre)), ['Fichier seul', 'Essai A', 'Essai B']);
+  });
+
+  test('si le dépôt ne peut pas être lu, l\'opérateur est prévenu (jamais d\'échec silencieux)', async () => {
+    await operateur.evaluate(() => {
+      const casse = { kind: 'file', getAsFileSystemHandle: () => Promise.reject(new Error('lecture refusée')) };
+      const illisible = { name: 'Dossier', slice: () => ({ arrayBuffer: () => Promise.reject(new Error('NotFoundError')) }) };
+      Paroles.fichiers.importerDepot(Paroles.app, { items: [casse], files: [illisible] });
+    });
+    await operateur.waitForSelector('#dialogue:not([hidden])');
+    assert.match(await operateur.textContent('#dialogue'), /Importer un dossier/);
+    await operateur.click('#dialogue button:has-text("OK")');
+  });
+
+  test('on retire la chanson « Fichier seul » pour la suite', async () => {
+    await operateur.evaluate(() => {
+      Paroles.emission.supprimerChanson(Paroles.app.emission, Paroles.app.emission.chansons[0].id);
+      Paroles.app.rafraichir();
+    });
+    assert.equal(await nbChansons(), 2);
   });
 });
 
@@ -159,6 +179,12 @@ describe('Chanson sans mots à trouver (retour d\'essai 0.4.2)', () => {
 describe('Scores de l\'émission (retour d\'essai 0.4.2)', () => {
   test('au départ, 0 point pour chaque candidat', async () => {
     assert.deepEqual(await scores(), ['Candidat 1 0', 'Candidat 2 0']);
+  });
+
+  test('le menu « Points » démarre sur 10 points, sans « Non précisés » (retour d\'essai 0.4.3)', async () => {
+    const options = await operateur.$$eval('#en-jeu-points option', (o) => o.map((x) => x.textContent));
+    assert.deepEqual(options, ['10 points', '20 points', '30 points', '40 points', '50 points', 'La même chanson', 'Finale']);
+    assert.equal(await operateur.inputValue('#en-jeu-points'), '10');
   });
 
   test('bonne réponse : le candidat gagne les points en jeu', async () => {

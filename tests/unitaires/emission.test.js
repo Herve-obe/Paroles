@@ -144,8 +144,8 @@ if (typeof require === 'function') require('../charger-noyau.js');
   });
 
   groupe('Candidat et points en jeu', () => {
-    test('par défaut : candidat 1, points non précisés', () => {
-      egal(emission.enJeu(emission.creer()), { candidat: 1, categorie: '', points: 0 });
+    test('par défaut : candidat 1, 10 points (plus de « Non précisés », retour d\'essai 0.4.3)', () => {
+      egal(emission.enJeu(emission.creer()), { candidat: 1, categorie: '10', points: 0 });
     });
 
     test('on choisit d\'abord le candidat et les points, puis la chanson', () => {

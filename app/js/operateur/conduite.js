@@ -7,7 +7,7 @@
 
   const Paroles = (racine.Paroles = racine.Paroles || {});
 
-  /** Libellé des points : « 20 points », « Finale (80 points) »… ou '' si non précisés. */
+  /** Libellé des points : « 20 points », « Finale (80 points) »… ('' pour une ancienne chanson sans points notés). */
   function libellePoints(code, points) {
     const c = Paroles.chanson.categorie(code);
     if (!c) return '';
@@ -116,7 +116,6 @@
     selectCandidat.textContent = '';
     em.candidats.forEach((nom, i) => selectCandidat.add(new Option(nom, String(i + 1))));
     if (!selectPoints.options.length) {
-      selectPoints.add(new Option('Non précisés', ''));
       P.chanson.CATEGORIES.forEach((c) => selectPoints.add(new Option(c.libelle, c.code)));
     }
     const enJeu = P.emission.enJeu(em);
