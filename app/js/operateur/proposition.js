@@ -11,6 +11,9 @@
  * - Une case modifiée mais pas encore validée est repérée (bordure orange).
  * - Une fois bloquée : la suggestion « Juste » / « Faux » de chaque mot, que
  *   l'opérateur peut basculer d'un clic (faute de frappe, mot bien chanté).
+ * - Joker « 2 mots » (lot 5) : les cases révélées montrent le bon mot, en
+ *   vert, et sont verrouillées. Joker « 3 propositions » : tant que les 3
+ *   versions sont à l'écran, un bouton par version (A, B, C) remplit les cases.
  */
 (function (racine) {
   'use strict';
@@ -22,6 +25,11 @@
   /** Construit les lignes de la zone (une par mot à trouver). */
   function construire(zone, nombre) {
     zone.textContent = '';
+    const versions = document.createElement('div');
+    versions.className = 'choix-versions';
+    versions.id = 'choix-versions';
+    versions.hidden = true;
+    zone.appendChild(versions);
     const liste = document.createElement('ol');
     liste.className = 'liste-cases';
     for (let k = 0; k < nombre; k += 1) {
@@ -68,14 +76,18 @@
 
     const evaluation = P.jeu.evaluation(jeu, chanson, app.preferences.accents);
     const enSaisie = jeu.phase === 'saisie';
+    const joker = jeu.joker || [];
     zone.querySelectorAll('.case-mot').forEach((champ) => {
       const k = Number(champ.dataset.index);
-      // Hors saisie, les cases montrent la proposition retenue.
-      if (!enSaisie && champ.value !== jeu.proposition[k]) champ.value = jeu.proposition[k];
-      champ.disabled = !enSaisie;
+      const verrou = joker.indexOf(k) >= 0; // révélé par le joker « 2 mots »
+      // Hors saisie (et pour un mot du joker), les cases montrent la proposition retenue.
+      if ((!enSaisie || verrou) && champ.value !== jeu.proposition[k]) champ.value = jeu.proposition[k];
+      champ.disabled = !enSaisie || verrou;
+      champ.classList.toggle('joker', verrou);
       champ.classList.toggle('revele', P.jeu.estRevele(jeu));
       marquerNonValide(champ, jeu);
     });
+    afficherVersions(zone, app, chanson);
     zone.querySelectorAll('.bascule-mot').forEach((bouton) => {
       const k = Number(bouton.dataset.index);
       const m = evaluation.mots[k];
@@ -87,10 +99,45 @@
     });
   }
 
+  /** Joker « 3 propositions » : un bouton par version tant qu'elles sont à l'écran. */
+  function afficherVersions(zone, app, chanson) {
+    const P = Paroles;
+    const bloc = zone.querySelector('#choix-versions');
+    const t = P.jeu.jokersDe(app.jeu).troisPropositions;
+    const visibles = app.jeu.phase === 'saisie' && t && t.visible;
+    bloc.hidden = !visibles;
+    if (!visibles) { bloc.textContent = ''; return; }
+    const cle = JSON.stringify(t.ordre) + JSON.stringify(app.jeu.joker || []);
+    if (bloc.dataset.cle === cle) return;
+    bloc.dataset.cle = cle;
+    bloc.textContent = '';
+    const titre = document.createElement('p');
+    titre.className = 'choix-versions-titre';
+    titre.textContent = 'Joker 3 propositions : cliquez sur la version choisie par le candidat.';
+    bloc.appendChild(titre);
+    P.jeu.versions(app.jeu, chanson).forEach((v, i) => {
+      const bouton = document.createElement('button');
+      bouton.type = 'button';
+      bouton.className = 'version';
+      bouton.dataset.version = String(i);
+      const lettre = document.createElement('strong');
+      lettre.textContent = v.lettre;
+      bouton.append(lettre, document.createTextNode(' ' + v.mots.map((m) => m.texte).join(' ')));
+      // Repère pour l'opérateur seulement (les écrans de sortie ne le montrent pas).
+      if (t.ordre[i] === 0) {
+        const bonne = document.createElement('span');
+        bonne.className = 'version-bonne';
+        bonne.textContent = 'bonne';
+        bouton.appendChild(bonne);
+      }
+      bloc.appendChild(bouton);
+    });
+  }
+
   /** Repère une case dont le contenu n'est pas encore validé (Entrée). */
   function marquerNonValide(champ, jeu) {
     const k = Number(champ.dataset.index);
-    const nonValide = jeu.phase === 'saisie' && champ.value.trim() !== (jeu.proposition[k] || '');
+    const nonValide = jeu.phase === 'saisie' && !champ.disabled && champ.value.trim() !== (jeu.proposition[k] || '');
     champ.classList.toggle('non-valide', nonValide);
     champ.title = nonValide ? 'Pas encore validé : Entrée pour afficher la proposition' : '';
   }
@@ -100,11 +147,31 @@
     return Array.from(document.querySelectorAll('.case-mot')).map((champ) => champ.value);
   }
 
-  /** Remet dans les cases la proposition retenue (après une annulation, par exemple). */
-  function remplirCases(jeu) {
+  /**
+   * Remet dans les cases la proposition retenue (après une annulation, par exemple).
+   * @param {number[]} [seulement]  index des seules cases à remettre
+   */
+  function remplirCases(jeu, seulement) {
     document.querySelectorAll('.case-mot').forEach((champ) => {
-      champ.value = jeu.proposition[Number(champ.dataset.index)] || '';
+      const k = Number(champ.dataset.index);
+      if (seulement && seulement.indexOf(k) < 0) return;
+      champ.value = jeu.proposition[k] || '';
     });
+  }
+
+  /** Première case modifiable (pas verrouillée par un joker), vide de préférence. */
+  function premiereCaseLibre() {
+    const cases = Array.from(document.querySelectorAll('.case-mot')).filter((c) => !c.disabled);
+    const vide = cases.find((c) => !c.value.trim());
+    return Number(((vide || cases[0]) || { dataset: { index: 0 } }).dataset.index);
+  }
+
+  /** Case suivante (pas = 1) ou précédente (-1), en sautant les cases verrouillées par un joker. */
+  function allerA(k, pas) {
+    for (let i = k + pas; document.querySelector('.case-mot[data-index="' + i + '"]'); i += pas) {
+      const champ = document.querySelector('.case-mot[data-index="' + i + '"]');
+      if (!champ.disabled) { donnerFocus(i); return; }
+    }
   }
 
   /** Donne le curseur à une case (après « Saisir la proposition »). */
@@ -136,10 +203,10 @@
         app.action({ type: 'validerProposition', mots: lireCases() });
       } else if (e.key === ' ' || (e.key === 'Tab' && !e.shiftKey)) {
         e.preventDefault(); // un mot ne contient pas d'espace : Espace passe à la case suivante
-        donnerFocus(k + 1);
+        allerA(k, 1);
       } else if (e.key === 'Tab' && e.shiftKey) {
         e.preventDefault();
-        donnerFocus(k - 1);
+        allerA(k, -1);
       } else if (e.key === 'Escape') {
         e.target.blur();
       }
@@ -148,8 +215,14 @@
     zone.addEventListener('click', (e) => {
       const bouton = e.target.closest('.bascule-mot');
       if (bouton) app.action({ type: 'basculer', index: Number(bouton.dataset.index) });
+      const version = e.target.closest('button.version');
+      if (version && app.action({ type: 'choisirVersion', version: Number(version.dataset.version) })) {
+        remplirCases(app.jeu); // les cases reprennent la version choisie (corrigibles avant le blocage)
+        app.rafraichir();
+        donnerFocus(premiereCaseLibre());
+      }
     });
   }
 
-  Paroles.proposition = { afficher, installer, donnerFocus, lireCases, remplirCases };
+  Paroles.proposition = { afficher, installer, donnerFocus, lireCases, remplirCases, premiereCaseLibre };
 })(typeof globalThis !== 'undefined' ? globalThis : window);

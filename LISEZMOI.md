@@ -11,7 +11,7 @@ Version 0.4.4 · Édition du 29 novembre 2026. Le numéro de version est affich�
 ## Lancer l'application
 
 1. Copiez le dossier `app` où vous voulez (clé USB, bureau). Aucune installation, aucun réseau.
-2. Double-cliquez sur `app/index.html`. Il s'ouvre dans le navigateur par défaut ; s'il ne s'agit pas de Chrome ou d'Edge : clic droit sur `index.html`, « Ouvrir avec », « Google Chrome » ou « Microsoft Edge ».
+2. Double-cliquez sur `app/Paroles-app.html`. Il s'ouvre dans le navigateur par défaut ; s'il ne s'agit pas de Chrome ou d'Edge : clic droit sur `Paroles-app.html`, « Ouvrir avec », « Google Chrome » ou « Microsoft Edge ». (Jusqu'à la version 0.4.4, ce fichier s'appelait `index.html` : un ancien raccourci vers lui ne fonctionne plus.)
 3. Mettez la fenêtre en plein écran avec F11 si vous le souhaitez.
 
 ## Ouvrir les écrans de sortie
@@ -115,7 +115,7 @@ Mais le ferry s'en va, et je reste là
 | Dossier ou fichier | Rôle |
 |:---|:---|
 | `app/` | L'application, à copier sur la clé USB |
-| `app/index.html` | Écran opérateur |
+| `app/Paroles-app.html` | Écran opérateur (le fichier à lancer) |
 | `app/sortie.html` | Écran de sortie (ouvert par l'écran opérateur, ne pas ouvrir directement) |
 | `app/exemples/` | 2 chansons d'exemple aux paroles inventées |
 | `app/polices/` | Police Atkinson Hyperlegible et sa licence (SIL OFL 1.1) |

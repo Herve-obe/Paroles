@@ -21,7 +21,7 @@ Application web locale et hors ligne qui pilote l'affichage des paroles du jeu �
 | Manuel PDF | `LISEZMOI.md` (mis à jour à chaque changement visible) |
 | `npm run lint && typecheck && test && build` | `npm run verifier` (tests des règles puis tests de l'interface) |
 | Workflow `CI`, jobs check / native / windows-installer / macos | workflow `CI`, job `check` (Ubuntu) : tests des règles, tests de l'interface dans Chromium, artefact |
-| Artefact `AV-Diagram-Windows-test` | artefact `Paroles-app-test` : dossier `Paroles` (`app/` + `LISEZMOI.md`), à extraire puis double-cliquer sur `app/index.html` ; pas d'installation |
+| Artefact `AV-Diagram-Windows-test` | artefact `Paroles-app-test` : dossier `Paroles` (`app/` + `LISEZMOI.md`), à extraire puis double-cliquer sur `app/Paroles-app.html` ; pas d'installation |
 | Vérifier la version dans le logiciel | version affichée en haut à gauche de l'écran opérateur (« version X.Y.Z ») |
 | Ce qui ne se vérifie que sur le poste | Windows, Chrome et Edge réels, deux moniteurs, plein écran sur le second écran, touche F1, mise à l'échelle Windows |
 

@@ -8,7 +8,7 @@ Rédaction : Hervé Obejero, formateur. Date : 27 novembre 2026. Mise à jour du
 
 ## 0. Consignes pour le développement (à lire en premier)
 
-- Tu développes une application web **100 % locale et hors ligne**, livrée comme un dossier statique qui s'ouvre par double-clic sur `index.html` : pas de serveur, pas d'installation, pas de CDN, pas d'appel réseau.
+- Tu développes une application web **100 % locale et hors ligne**, livrée comme un dossier statique qui s'ouvre par double-clic sur `Paroles-app.html` (nom demandé par le formateur au lot 5, à la place de `index.html`) : pas de serveur, pas d'installation, pas de CDN, pas d'appel réseau.
 - Stack conseillée : HTML, CSS et JavaScript (ou TypeScript compilé) sans framework lourd. Une étape de build est acceptée pendant le développement si le livrable final reste un dossier statique autonome.
 - Code commenté en français, structuré en modules (paroles et éditeur, déroulé du jeu, comparaison, écran opérateur, écrans de sortie, sauvegarde).
 - **Chaque action de l'opérateur a un bouton visible à l'écran.** Les raccourcis clavier sont un plus, jamais le seul moyen d'agir.
@@ -373,7 +373,7 @@ Dans les préférences, un onglet « Raccourcis » permet de les modifier :
 
 ## 15. Livrables
 
-- Le dossier de l'application (`index.html` et ses ressources), prêt à copier.
+- Le dossier de l'application (`Paroles-app.html` et ses ressources), prêt à copier.
 - Un fichier `LISEZMOI.md` : lancement, ouverture des écrans de sortie, déroulé d'une chanson, jokers, raccourcis, format des fichiers `.txt`.
 - 2 chansons d'exemple aux paroles inventées (aucune parole protégée dans le dépôt).
 - Les tests automatisés et la commande pour les lancer.

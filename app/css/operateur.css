@@ -181,9 +181,10 @@ body.operateur { display: flex; flex-direction: column; height: 100vh; overflow:
 .etat.resultat-bonne { color: var(--juste); border-color: var(--juste); }
 .etat.resultat-mauvaise { color: var(--faux); border-color: var(--faux); }
 
-.cadre-a-venir { margin-top: 14px; padding: 10px 12px; border: 1px dashed var(--bord); border-radius: var(--rayon); color: var(--texte-3); }
-.cadre-a-venir h3 { font-size: 14px; color: var(--texte-2); }
-.cadre-a-venir p { margin: 4px 0 0; font-size: 13px; }
+/* Jokers restants du candidat en jeu (lot 5) */
+.bloc-jokers { margin-top: 14px; padding: 10px 12px; border: 1px solid var(--bord); border-radius: var(--rayon); }
+.bloc-jokers h3 { font-size: 14px; color: var(--texte-2); }
+.bloc-jokers p { margin: 4px 0 0; font-size: 14px; color: var(--texte); }
 /* Aperçus des écrans de sortie, côte à côte sous la chanson en cours
    (même rendu que les fenêtres de sortie) */
 .apercus { flex: 0 0 auto; display: grid; grid-template-columns: 1fr 1fr; gap: 12px; padding: 8px 18px 12px; background: var(--panneau); }
@@ -287,10 +288,28 @@ body.operateur { display: flex; flex-direction: column; height: 100vh; overflow:
 .scores button.actif { background: var(--antenne); border-color: var(--antenne); color: #1b1405; }
 .badge-scores { font-size: 13px; font-weight: 700; padding: 3px 10px; border-radius: 6px; background: var(--antenne); color: #1b1405; white-space: nowrap; align-self: center; }
 /* Dialogue « Candidats et scores » : nom, score, ajustement */
-.liste-candidats .ligne-candidat { display: grid; grid-template-columns: 90px 1fr 90px 80px; align-items: center; gap: 8px; color: var(--texte); }
+.liste-candidats .ligne-candidat { display: grid; grid-template-columns: 90px 1fr 60px 80px 150px; align-items: center; gap: 8px; color: var(--texte); }
 .liste-candidats .ligne-candidat.entete { color: var(--texte-2); font-size: 12px; }
 .liste-candidats .ligne-candidat input[type="number"] { width: 80px; }
 .liste-candidats .score-actuel { text-align: right; font-weight: 700; }
 .liste-candidats .remise-a-zero { justify-self: start; margin-top: 6px; }
 /* Chanson sans mots à trouver : pastille dans la conduite et la chanson en cours */
 .pastille-sans-trou { display: inline-block; font-size: 11px; font-weight: 700; padding: 0 7px; margin-right: 6px; border-radius: 99px; background: var(--avertissement); color: #1f1405; vertical-align: 1px; }
+
+/* ---------- Lot 5 : jokers, sélection de plusieurs chansons ---------- */
+/* Case révélée par le joker « 2 mots » : le bon mot, en vert, verrouillé */
+.case-mot.joker, .case-mot.joker:disabled { color: var(--juste); border-color: var(--juste); opacity: 1; }
+/* Joker « 3 propositions » : un bouton par version, à cliquer selon le choix du candidat */
+.choix-versions { display: grid; gap: 6px; margin-bottom: 10px; }
+.choix-versions[hidden] { display: none; }
+.choix-versions-titre { margin: 0; font-size: 13px; color: var(--texte-2); }
+.choix-versions .version { display: flex; align-items: center; gap: 8px; text-align: left; padding: 8px 10px; font-size: 16px; }
+.choix-versions .version strong { color: var(--antenne); }
+.choix-versions .version-bonne { margin-left: auto; font-size: 11px; font-weight: 700; padding: 0 7px; border-radius: 99px; background: var(--juste); color: #062b12; }
+/* Dialogue du joker « 2 mots » */
+.choix-joker { display: grid; gap: 6px; }
+.choix-joker p { margin: 0 0 4px; }
+.choix-joker label { display: flex; align-items: center; gap: 8px; color: var(--texte); }
+/* Jokers dans le dialogue « Candidats et scores » */
+.liste-candidats .jokers-candidat { font-size: 12px; color: var(--texte-2); white-space: nowrap; }
+.boite-dialogue:has(.liste-candidats) { width: min(760px, 100%); }

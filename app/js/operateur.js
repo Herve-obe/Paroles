@@ -12,7 +12,9 @@
 
   const app = {
     emission: P.emission.creer(),
-    selection: null,     // chanson sélectionnée dans la conduite (pour Modifier, Monter...)
+    selection: null,     // chanson active dans la conduite (pour Modifier, Monter...)
+    selections: [],      // chansons sélectionnées (Maj+clic, Ctrl+clic) : pour Supprimer et Exporter
+    ancre: null,         // point de départ d'un Maj+clic
     filtreTheme: '',     // filtre de thème de la conduite ('' : tous les thèmes)
     courante: null,      // chanson chargée pour le direct
     jeu: null,           // état du déroulé de la chanson chargée (module jeu)
@@ -37,8 +39,20 @@
       if (!chanson) return false;
       // Précisions ajoutées automatiquement : mots des cases, réglage des accents.
       const action = typeof nom === 'string' ? { type: nom } : Object.assign({}, nom);
-      if ((action.type === 'bloquer' || action.type === 'validerProposition') && !action.mots) action.mots = P.proposition.lireCases();
+      if ((action.type === 'bloquer' || action.type === 'validerProposition' || action.type === 'jokerDeuxMots') && !action.mots) {
+        action.mots = P.proposition.lireCases();
+      }
       if (action.type === 'basculer') action.accents = app.preferences.accents;
+      // Jokers (lot 5) : décomptés au candidat en jeu, dans la limite de ses jokers.
+      if (action.type === 'jokerDeuxMots' || action.type === 'jokerTroisPropositions') {
+        const type = action.type === 'jokerDeuxMots' ? 'deuxMots' : 'troisPropositions';
+        if (app.jokersRestants()[type] <= 0) {
+          P.dialogues.notifier('Plus de joker de ce type pour ce candidat.', 'erreur');
+          return false;
+        }
+        action.candidat = P.emission.enJeu(app.emission).candidat;
+        if (action.type === 'jokerTroisPropositions' && !action.ordre) action.ordre = P.jeu.tirerOrdre();
+      }
       const nouvelEtat = P.jeu.appliquer(app.jeu, chanson, action);
       if (nouvelEtat === app.jeu) return false; // action impossible à cette étape
       // Au moment où le résultat est révélé, la chanson garde le candidat et
@@ -53,12 +67,101 @@
       // Après « Saisir la proposition », le curseur est dans la première case ;
       // après « Bloquer », il quitte les cases (les raccourcis R et Maj+R redeviennent actifs).
       if (action.type === 'saisir') P.proposition.donnerFocus(0);
+      if (action.type === 'jokerDeuxMots') P.proposition.donnerFocus(P.proposition.premiereCaseLibre());
       if (action.type === 'bloquer' && document.activeElement && document.activeElement.classList.contains('case-mot')) {
         document.activeElement.blur();
       }
       // Les cases reprennent ce qui est retenu (utile après « Débloquer »).
       if (action.type === 'debloquer') P.proposition.remplirCases(app.jeu);
       return true;
+    },
+
+    /** Jokers restants du candidat en jeu (section 7.3). */
+    jokersRestants() {
+      return P.emission.jokersRestants(app.emission, P.emission.enJeu(app.emission).candidat, app.preferences.jokers);
+    },
+
+    /**
+     * Joker « 2 mots » (section 7.1) : les 2 mots proposés par défaut sont
+     * cochés ; l'opérateur peut en choisir d'autres avant de confirmer.
+     */
+    async jokerDeuxMots() {
+      const chanson = app.chansonCourante();
+      if (!chanson || !P.jeu.possible(app.jeu, chanson, 'jokerDeuxMots')) return;
+      const mots = P.proposition.lireCases();
+      const defaut = P.jeu.casesDeuxMots(app.jeu, chanson, mots);
+      const bons = P.chanson.motsATrouver(chanson);
+      const contenu = document.createElement('div');
+      contenu.className = 'choix-joker';
+      const aide = document.createElement('p');
+      aide.textContent = 'Les 2 mots cochés vont s\'afficher en vert et leurs cases seront verrouillées. Cochez-en exactement 2.';
+      contenu.appendChild(aide);
+      bons.forEach((m, k) => {
+        const label = document.createElement('label');
+        const coche = document.createElement('input');
+        coche.type = 'checkbox';
+        coche.dataset.index = String(k);
+        coche.checked = defaut.indexOf(k) >= 0;
+        coche.disabled = (app.jeu.joker || []).indexOf(k) >= 0;
+        const texte = String(mots[k] || '').trim();
+        label.append(coche, document.createTextNode(' Mot ' + (k + 1) + ' : « ' + m.mot + ' »' + (texte ? ' (case : ' + texte + ')' : ' (case vide)')));
+        contenu.appendChild(label);
+      });
+      const coches = () => Array.from(contenu.querySelectorAll('input:checked:not(:disabled)')).map((c) => Number(c.dataset.index));
+      const attente = P.dialogues.ouvrir({
+        titre: 'Joker 2 mots',
+        message: contenu,
+        boutons: [{ libelle: 'Annuler', valeur: false }, { libelle: 'Révéler ces 2 mots', valeur: true, style: 'principal' }],
+        defaut: true,
+        annuler: false
+      });
+      // Le bouton de confirmation n'est actif qu'avec exactement 2 mots cochés.
+      const confirmer = document.querySelector('#dialogue .actions button.principal');
+      contenu.addEventListener('change', () => { confirmer.disabled = coches().length !== 2; });
+      if (!(await attente)) return;
+      const cases = coches();
+      if (cases.length === 2) app.action({ type: 'jokerDeuxMots', mots, cases });
+    },
+
+    /**
+     * « Rejouer la chanson » (section 10) : la chanson repart du début, sans
+     * proposition. Avant, on choisit quoi faire des jokers qu'elle a utilisés.
+     */
+    async rejouer() {
+      const chanson = app.chansonCourante();
+      if (!chanson || !app.jeu) return;
+      const jokers = P.jeu.jokersDe(app.jeu);
+      const utilises = [jokers.deuxMots && '« 2 mots »', jokers.troisPropositions && '« 3 propositions »'].filter(Boolean);
+      let choix = 'rendre';
+      if (utilises.length) {
+        const defaut = app.preferences.rejouerJokers === 'garder' ? 'garder' : 'rendre';
+        choix = await P.dialogues.ouvrir({
+          titre: 'Rejouer la chanson ?',
+          message: '« ' + chanson.titre + ' » va repartir du début, sans proposition. Jokers utilisés sur cette chanson : ' +
+            utilises.join(' et ') + '. Que faire de ces jokers ?',
+          boutons: [
+            { libelle: 'Annuler', valeur: null },
+            { libelle: 'Garder les jokers consommés', valeur: 'garder', style: defaut === 'garder' ? 'principal' : '' },
+            { libelle: 'Rendre les jokers', valeur: 'rendre', style: defaut === 'rendre' ? 'principal' : '' }
+          ],
+          defaut,
+          annuler: null
+        });
+      } else {
+        const ok = await P.dialogues.confirmer('Rejouer la chanson ?',
+          '« ' + chanson.titre + ' » va repartir du début, sans proposition. Aucun joker n\'a été utilisé.', 'Rejouer');
+        choix = ok ? 'rendre' : null;
+      }
+      if (!choix) return;
+      P.emission.rejouerJokers(app.emission, chanson.id, choix);
+      // Le résultat (et ses points) s'efface jusqu'à la nouvelle révélation.
+      P.emission.definirEtat(app.emission, chanson.id, 'en_cours');
+      P.emission.definirResultat(app.emission, chanson.id, null);
+      app.jeu = P.jeu.creer();
+      app.historique.vider();
+      app.scoresAffiches = false;
+      app.rafraichir();
+      P.dialogues.notifier('Chanson remise au début' + (utilises.length ? (choix === 'garder' ? ' : jokers gardés comme consommés.' : ' : jokers rendus.') : '.'));
     },
 
     /** « Débloquer » : réservé aux erreurs de manipulation, avec confirmation (section 8). */
@@ -85,6 +188,8 @@
       // Une chanson déjà jouée, seulement rechargée, garde son résultat (et
       // ses points) tant qu'elle n'a pas recommencé.
       if (app.jeu.phase === 'chargee' && P.emission.etat(app.emission, chanson.id) === 'jouee') return;
+      // Jokers utilisés sur la chanson : « Annuler » un joker le rend aussitôt.
+      P.emission.noterJokers(app.emission, chanson.id, app.jeu);
       if (P.jeu.estRevele(app.jeu)) {
         P.emission.definirEtat(app.emission, chanson.id, 'jouee');
         P.emission.definirResultat(app.emission, chanson.id, P.jeu.statut(app.jeu, chanson, app.preferences.accents));
@@ -103,7 +208,11 @@
       app.rafraichir();
       // Retour du blocage à la saisie : les cases gardent ce qui était bloqué
       // (y compris ce qui n'avait pas été validé), repéré comme non validé.
+      const jokerAnnule = app.jeu.phase === 'saisie' && avant.phase === 'saisie' &&
+        (avant.joker || []).length > (app.jeu.joker || []).length;
       if (app.jeu.phase === 'saisie' && avant.phase === 'bloque') P.proposition.remplirCases(avant);
+      // Joker « 2 mots » annulé : seules ses cases sont rendues, la frappe des autres reste.
+      else if (jokerAnnule) P.proposition.remplirCases(app.jeu, (avant.joker || []).filter((k) => (app.jeu.joker || []).indexOf(k) < 0));
       else if (app.jeu.proposition) P.proposition.remplirCases(app.jeu);
       app.rafraichir();
     },
@@ -244,7 +353,16 @@
       boutonNoir.classList.toggle('actif', app.noir);
       boutonNoir.title = app.noir ? 'Écrans de sortie au noir : cliquez pour réafficher' : 'Vider tous les écrans de sortie';
       P.conduite.afficherScores(app);
+      app.afficherJokers();
       P.sorties.diffuser(app);
+    },
+
+    /** Jokers restants du candidat en jeu, à droite de l'écran opérateur. */
+    afficherJokers() {
+      const r = app.jokersRestants();
+      const candidat = P.emission.nomCandidat(app.emission, P.emission.enJeu(app.emission).candidat);
+      document.getElementById('titre-jokers').textContent = 'Jokers de ' + candidat;
+      document.getElementById('jokers-restants').textContent = '« 2 mots » : ' + r.deuxMots + ' · « 3 propositions » : ' + r.troisPropositions;
     }
   };
 

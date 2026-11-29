@@ -1,6 +1,6 @@
 /*
  * Tests de l'interface, lot 2 : écran opérateur, conduite, éditeur,
- * défilement des lignes. Ils ouvrent app/index.html dans Chromium comme
+ * défilement des lignes. Ils ouvrent app/Paroles-app.html dans Chromium comme
  * un double-clic (adresse file://), puis cliquent et tapent au clavier.
  *
  * Critère de validation du lot 2 : « Une chanson tapée dans l'éditeur se
@@ -15,7 +15,7 @@ const path = require('node:path');
 const { chromium } = require('playwright');
 
 const RACINE = path.join(__dirname, '..', '..');
-const PAGE = 'file://' + path.join(RACINE, 'app', 'index.html');
+const PAGE = 'file://' + path.join(RACINE, 'app', 'Paroles-app.html');
 const EXEMPLES = path.join(RACINE, 'app', 'exemples');
 
 let navigateur;

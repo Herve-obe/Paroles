@@ -16,7 +16,7 @@ const fs = require('node:fs');
 const os = require('node:os');
 const { chromium } = require('playwright');
 
-const PAGE = 'file://' + path.join(__dirname, '..', '..', 'app', 'index.html');
+const PAGE = 'file://' + path.join(__dirname, '..', '..', 'app', 'Paroles-app.html');
 
 /* Chanson d'essai (paroles inventées) : trou de 3 mots, puis une ligne. */
 function fichier(titre, avecTrou) {

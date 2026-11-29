@@ -68,7 +68,8 @@
 .scene .mot.etat-propose { color: var(--propose); }
 .scene .mot.etat-bloque { color: var(--bloque); }
 .scene .mot.etat-juste,
-.scene .mot.etat-corrige { color: var(--juste); }
+.scene .mot.etat-corrige,
+.scene .mot.etat-joker { color: var(--juste); } /* joker « 2 mots » : le bon mot, en vert */
 .scene .mot.etat-faux { color: var(--faux); }
 
 /* Statut « Bonne réponse » / « Mauvaise réponse » (section 9.3). */
@@ -142,6 +143,13 @@
 /* Incrustation : tous les candidats sur une ligne du bandeau. */
 .scene[data-mode="incrustation"] .scores-sortie { gap: 90px; font-size: 60px; overflow: hidden; }
 .scene[data-mode="incrustation"] .score-ligne { display: flex; gap: 24px; }
+
+/* ---------- Joker « 3 propositions » : 3 versions A, B, C (lot 5) ---------- */
+.scene .versions-sortie { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: center; align-items: stretch; }
+.scene .version-ligne { white-space: nowrap; overflow: hidden; text-align: left; }
+.scene .version-lettre { display: inline-block; min-width: 1.5em; margin-right: .35em; padding: 0 .3em; border-radius: .2em; text-align: center; background: var(--propose); color: #1b1405; }
+.scene[data-mode="prompteur"] .versions-sortie { gap: 44px; font-size: 84px; padding: 0 40px; }
+.scene[data-mode="incrustation"] .versions-sortie { gap: 12px; font-size: 54px; }
 
 /* ---------- Fenêtre de sortie ---------- */
 body.sortie {
