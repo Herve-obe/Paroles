@@ -2,7 +2,23 @@
 
 Journal des versions livrées, la plus récente en tête (protocole de livraison, étape 3). Chaque version est construite et testée par la CI ; elle n'est « validée » qu'une fois essayée par Hervé.
 
-## Situation actuelle : 0.5.0
+## Situation actuelle : 0.5.1
+
+Livrée le 29 novembre 2026. Correctif du lot 5 après l'essai de la 0.5.0.
+
+**Ce qui change**
+
+- Joker « 2 mots » : dans la fenêtre de choix, cocher un 3e mot décoche automatiquement le plus ancien des deux ; il n'y a jamais plus de 2 mots cochés.
+
+**Pourquoi** : retour d'Hervé après l'essai de la 0.5.0 (tous les autres points validés).
+
+**Ce qui reste ouvert**
+
+- Essai de la 0.5.1 par Hervé, puis validation du lot 5.
+- Lot 6 : préférences (dont le nombre de jokers), raccourcis modifiables, sauvegarde automatique, fichier d'émission, journal. Lot 7 : « La même chanson ».
+- Sortie key et fill : réponse du collègue attendue (logiciel OBS ou vMix), puis essai en régie.
+
+## Version 0.5.0
 
 Livrée le 29 novembre 2026. Lot 5 : jokers, compteurs par candidat, « Rejouer la chanson », et les demandes d'Hervé à la validation du lot 4.
 

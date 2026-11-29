@@ -46,6 +46,13 @@ if (typeof require === 'function') require('../charger-noyau.js');
       egal(etat(SAISIE.concat([deuxMots(['', '', '', ''], [3, 0])])).joker, [0, 3]);
     });
 
+    test('fenêtre du joker : cocher un 3e mot décoche le plus ancien (retour d\'essai 0.5.0)', () => {
+      egal(J.cocherDeuxMots([1, 2], 0), [2, 0]);
+      egal(J.cocherDeuxMots([2, 0], 3), [0, 3]);
+      egal(J.cocherDeuxMots([1, 2], 2), [1], 'décocher retire le mot');
+      egal(J.cocherDeuxMots([1], 3), [1, 3]);
+    });
+
     test('un choix invalide reprend le choix par défaut', () => {
       egal(etat(SAISIE.concat([deuxMots(['', '', '', ''], [1, 1])])).joker, [0, 1]);
       egal(etat(SAISIE.concat([deuxMots(['', '', '', ''], [0, 9])])).joker, [0, 1]);

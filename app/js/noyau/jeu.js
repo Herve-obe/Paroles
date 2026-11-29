@@ -59,6 +59,19 @@
     return choix.slice(0, 2).sort((a, b) => a - b);
   }
 
+  /**
+   * Choix des 2 mots dans la fenêtre du joker (retour d'essai 0.5.0) :
+   * cocher un 3e mot décoche le plus ancien, pour qu'il n'y en ait jamais
+   * plus de 2 ; décocher un mot le retire.
+   * @param {number[]} choix  mots cochés, du plus ancien au plus récent
+   * @param {number} k        mot cliqué
+   * @returns {number[]} nouveau choix, du plus ancien au plus récent
+   */
+  function cocherDeuxMots(choix, k) {
+    if (choix.indexOf(k) >= 0) return choix.filter((x) => x !== k);
+    return choix.concat([k]).slice(-2);
+  }
+
   /** Les 2 cases choisies par l'opérateur, si elles sont valables ; sinon le choix par défaut. */
   function casesChoisies(etat, chanson, a) {
     const n = nbMots(chanson);
@@ -403,6 +416,7 @@
     creerHistorique,
     jokersDe,
     casesDeuxMots,
+    cocherDeuxMots,
     versions,
     tirerOrdre
   };

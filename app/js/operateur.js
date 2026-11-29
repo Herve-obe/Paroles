@@ -94,7 +94,8 @@
       const contenu = document.createElement('div');
       contenu.className = 'choix-joker';
       const aide = document.createElement('p');
-      aide.textContent = 'Les 2 mots cochés vont s\'afficher en vert et leurs cases seront verrouillées. Cochez-en exactement 2.';
+      aide.textContent = 'Les 2 mots cochés vont s\'afficher en vert et leurs cases seront verrouillées. ' +
+        'Cocher un autre mot décoche le plus ancien des deux.';
       contenu.appendChild(aide);
       bons.forEach((m, k) => {
         const label = document.createElement('label');
@@ -107,7 +108,9 @@
         label.append(coche, document.createTextNode(' Mot ' + (k + 1) + ' : « ' + m.mot + ' »' + (texte ? ' (case : ' + texte + ')' : ' (case vide)')));
         contenu.appendChild(label);
       });
-      const coches = () => Array.from(contenu.querySelectorAll('input:checked:not(:disabled)')).map((c) => Number(c.dataset.index));
+      // Mots cochés, du plus ancien au plus récent : jamais plus de 2 (retour d'essai 0.5.0).
+      let choix = defaut.slice();
+      const coches = () => choix.slice().sort((a, b) => a - b);
       const attente = P.dialogues.ouvrir({
         titre: 'Joker 2 mots',
         message: contenu,
@@ -117,7 +120,14 @@
       });
       // Le bouton de confirmation n'est actif qu'avec exactement 2 mots cochés.
       const confirmer = document.querySelector('#dialogue .actions button.principal');
-      contenu.addEventListener('change', () => { confirmer.disabled = coches().length !== 2; });
+      contenu.addEventListener('change', (e) => {
+        if (!e.target.dataset || e.target.dataset.index === undefined) return;
+        choix = P.jeu.cocherDeuxMots(choix, Number(e.target.dataset.index));
+        contenu.querySelectorAll('input[type="checkbox"]').forEach((c) => {
+          if (!c.disabled) c.checked = choix.indexOf(Number(c.dataset.index)) >= 0;
+        });
+        confirmer.disabled = choix.length !== 2;
+      });
       if (!(await attente)) return;
       const cases = coches();
       if (cases.length === 2) app.action({ type: 'jokerDeuxMots', mots, cases });

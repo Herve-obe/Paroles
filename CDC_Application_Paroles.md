@@ -189,7 +189,7 @@ Une ligne après le trou (facultative)
 ### 7.1 Joker « 2 mots »
 
 - Révèle **2 mots** du passage à trou : ils s'affichent en **vert** à la place de leurs `_` et leurs cases de saisie sont remplies et verrouillées.
-- Par défaut, ce sont les 2 premiers mots encore vides ; s'il reste moins de 2 cases vides, le joker complète avec les premières cases remplies non verrouillées, en écrasant le mot du candidat. L'opérateur peut en choisir d'autres avant de confirmer : le bouton ouvre une fenêtre dans la page qui liste les mots, les 2 proposés déjà cochés ; il faut en cocher exactement 2.
+- Par défaut, ce sont les 2 premiers mots encore vides ; s'il reste moins de 2 cases vides, le joker complète avec les premières cases remplies non verrouillées, en écrasant le mot du candidat. L'opérateur peut en choisir d'autres avant de confirmer : le bouton ouvre une fenêtre dans la page qui liste les mots, les 2 proposés déjà cochés. Il n'y a jamais plus de 2 mots cochés : cocher un autre mot décoche le plus ancien des deux (retour d'essai 0.5.0) ; la confirmation demande exactement 2 mots.
 - Les autres cases gardent ce qui y est tapé : seuls les 2 mots révélés s'ajoutent à l'affichage. Annuler le joker rend ses 2 cases sans effacer la frappe des autres.
 - Si le passage à trou compte 2 mots ou moins, le joker est indisponible pour cette chanson.
 
@@ -423,6 +423,11 @@ Réponses du formateur aux questions de l'étape 1, déjà reportées dans les s
 | 27 | Livraison | Une pull request par lot, fusionnée par le formateur, puis test sur son PC (0) |
 
 Précision ajoutée pendant le lot 1 : un signe de ponctuation isolé entre deux espaces n'est pas un mot (4.3).
+
+Retour du formateur après l'essai de la version 0.5.0 (29 novembre 2026), traité dans la 0.5.1 :
+
+- joker « 2 mots » : cocher un 3e mot décoche automatiquement le plus ancien, pour n'avoir jamais plus de 2 mots cochés (7.1) ;
+- validés : version, joker « 3 propositions », « Annuler » d'un joker, « Rejouer la chanson », jokers par candidat, « Réinitialiser les jokers », sélection, suppression et export de plusieurs chansons.
 
 Lot 4 validé par le formateur le 29 novembre 2026 (version 0.4.4), avec ces décisions pour le lot 5 :
 

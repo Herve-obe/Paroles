@@ -4,7 +4,7 @@ Application locale qui pilote l'affichage des paroles et du jeu depuis la régie
 
 La référence est le cahier des charges : [CDC_Application_Paroles.md](CDC_Application_Paroles.md).
 
-Version 0.5.0 · Édition du 29 novembre 2026. Le numéro de version est affiché en haut à gauche de l'écran opérateur ; l'historique est dans [docs/etat-avancement.md](docs/etat-avancement.md).
+Version 0.5.1 · Édition du 29 novembre 2026. Le numéro de version est affiché en haut à gauche de l'écran opérateur ; l'historique est dans [docs/etat-avancement.md](docs/etat-avancement.md).
 
 > **Version provisoire (lot 5 sur 7).** Disponible : la conduite, l'éditeur de chansons, l'import et l'export `.txt`, le défilement des lignes, les 2 écrans de sortie (prompteur et incrustation), « Noir », la saisie de la proposition, le blocage, la révélation, la correction, les scores des candidats, les jokers et « Rejouer la chanson ». À venir : préférences et sauvegarde (lot 6), « La même chanson » (lot 7). **Rien n'est encore sauvegardé** : un rechargement de la page vide la conduite et les scores (la sauvegarde arrive au lot 6). Gardez vos chansons en fichiers `.txt` avec « Exporter la chanson ».
 
@@ -71,7 +71,7 @@ Changer de chanson pendant qu'une chanson est en cours demande une confirmation.
 
 Chaque candidat a, pour toute l'émission, 1 joker « 2 mots » et 1 joker « 3 propositions » (réglable au lot 6). Le bloc **« Jokers de … »**, à droite, montre ce qui reste au candidat en jeu. Les boutons des jokers apparaissent à l'étape « Saisie de la proposition », avec le nombre restant ; ils sont grisés quand il ne reste rien, quand le joker a déjà servi sur la chanson, ou quand il est indisponible (l'info-bulle dit pourquoi). Les deux jokers peuvent servir sur la même chanson.
 
-- **Joker « 2 mots »** : une fenêtre propose les 2 premiers mots encore vides, déjà cochés ; cochez-en d'autres si besoin (exactement 2), puis « Révéler ces 2 mots ». Ils s'affichent en vert sur les écrans, leurs cases sont verrouillées, et ils comptent toujours justes. Indisponible si le passage à trou compte 2 mots ou moins.
+- **Joker « 2 mots »** : une fenêtre propose les 2 premiers mots encore vides, déjà cochés ; cliquez sur d'autres mots si besoin (il n'y en a jamais plus de 2 : cocher un 3e mot décoche le plus ancien), puis « Révéler ces 2 mots ». Ils s'affichent en vert sur les écrans, leurs cases sont verrouillées, et ils comptent toujours justes. Indisponible si le passage à trou compte 2 mots ou moins.
 - **Joker « 3 propositions »** : les écrans montrent 3 versions A, B, C (la bonne et les deux fausses propositions du fichier, dans un ordre tiré au hasard). Sous « Proposition du candidat », un bouton par version (la bonne est repérée « bonne », pour vous seulement) : cliquez sur celle que choisit le candidat. Les cases se remplissent (en jaune) et les versions disparaissent ; vous pouvez encore corriger avant de bloquer. Indisponible si la chanson n'a pas ses deux fausses propositions (`faux1`, `faux2`) avec le bon nombre de mots.
 - **Erreur de clic** : « Annuler la dernière action » rend le joker (la frappe des autres cases reste).
 - **« Rejouer la chanson »** (après le résultat) : la chanson repart au début, sans proposition, et son résultat s'efface. Si elle a utilisé des jokers, choisissez **« Rendre les jokers »** (le candidat les récupère) ou **« Garder les jokers consommés »**.

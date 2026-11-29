@@ -106,6 +106,17 @@ describe('Joker « 2 mots » (section 7.1)', () => {
     await operateur.uncheck('#dialogue input[data-index="2"]');
     assert.equal(await operateur.isDisabled('#dialogue button:has-text("Révéler ces 2 mots")'), true, 'exactement 2 mots');
     await operateur.check('#dialogue input[data-index="3"]');
+    assert.deepEqual(await coches(), [1, 3]);
+    // Retour d'essai 0.5.0 : un 3e mot coché décoche le plus ancien.
+    await operateur.click('#dialogue input[data-index="0"]');
+    assert.deepEqual(await coches(), [0, 3], 'le mot 2, coché en premier, est décoché');
+    await operateur.click('#dialogue input[data-index="2"]');
+    assert.deepEqual(await coches(), [0, 2], 'puis le mot 4');
+    await operateur.click('#dialogue input[data-index="3"]');
+    assert.deepEqual(await coches(), [2, 3], 'puis le mot 1');
+    assert.equal(await operateur.isDisabled('#dialogue button:has-text("Révéler ces 2 mots")'), false);
+    await operateur.click('#dialogue input[data-index="1"]');
+    assert.deepEqual(await coches(), [1, 3], 'le mot 3 est décoché : mots 2 et 4, attendus par la suite du test');
     await operateur.click('#dialogue button:has-text("Révéler ces 2 mots")');
   });
 
