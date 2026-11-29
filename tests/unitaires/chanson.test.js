@@ -105,8 +105,9 @@ if (typeof require === 'function') require('../charger-noyau.js');
   groupe('Modèle de chanson', () => {
     test('les valeurs par défaut sont posées', () => {
       const c = chanson.creer({ titre: 'A' });
-      egal(c.candidat, 1);
-      egal(c.mode, 'ORCHESTRE');
+      egal(c.theme, '');
+      egal(c.candidat, undefined, 'le candidat se choisit au moment de jouer');
+      egal(c.mode, undefined, 'plus de mode ORCHESTRE / PLAYBACK');
       egal(c.lignes, []);
       vrai(typeof c.id === 'string' && c.id.length > 0);
     });

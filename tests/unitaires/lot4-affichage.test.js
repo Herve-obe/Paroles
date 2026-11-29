@@ -82,18 +82,10 @@ if (typeof require === 'function') require('../charger-noyau.js');
       ]);
     });
 
-    test('statut « Bonne réponse » dès le résultat quand tout est juste', () => {
-      const a = calculer(SAISIE.concat([bloquer(['tous', 'les', 'soirs', 'ete']), 'reveler']));
-      egal(a.statut, { type: 'bonne', texte: 'Bonne réponse' });
-    });
-
-    test('statut « Mauvaise réponse » dès le résultat, et pendant la correction', () => {
-      egal(calculer(SAISIE.concat([bloquer(['tous', '', '', '']), 'reveler'])).statut, { type: 'mauvaise', texte: 'Mauvaise réponse' });
-      egal(calculer(SAISIE.concat([bloquer(['tous', '', '', '']), 'reveler', 'corriger'])).statut.type, 'mauvaise');
-    });
-
-    test('pas de statut avant le résultat', () => {
-      egal(calculer(SAISIE.concat([bloquer(['tous', '', '', ''])])).statut, undefined);
+    test('jamais de statut à l\'écran : les couleurs des mots suffisent (retour d\'essai 0.4.1)', () => {
+      egal(calculer(SAISIE.concat([bloquer(['tous', 'les', 'soirs', 'ete']), 'reveler'])).statut, undefined, 'tout juste');
+      egal(calculer(SAISIE.concat([bloquer(['tous', '', '', '']), 'reveler'])).statut, undefined, 'un mot faux');
+      egal(calculer(SAISIE.concat([bloquer(['tous', '', '', '']), 'reveler', 'corriger'])).statut, undefined, 'correction');
     });
 
     test('après la révélation, « Ligne suivante » reprend les paroles normales', () => {
@@ -105,11 +97,11 @@ if (typeof require === 'function') require('../charger-noyau.js');
   });
 
   groupe('Préférences du lot 4', () => {
-    test('accents tolérants, textes du statut, plus de délai de correction', () => {
+    test('accents tolérants, plus de délai de correction ni de textes de statut', () => {
       const p = P.preferences.creer();
       egal(p.accents, 'tolerant');
-      egal(p.textesStatut, { bonne: 'Bonne réponse', mauvaise: 'Mauvaise réponse' });
       egal(p.delaiCorrection, undefined);
+      egal(p.textesStatut, undefined);
     });
 
     test('fonds d\'incrustation proposés : noir, vert, bleu, magenta (découpe OBS / vMix)', () => {

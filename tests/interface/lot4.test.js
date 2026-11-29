@@ -150,16 +150,15 @@ describe('Lot 4, scénario « tout juste » (au clavier)', () => {
     ]);
   });
 
-  test('R révèle tout le résultat : tout en vert, puis « Bonne réponse »', async () => {
+  test('R révèle tout le résultat : tout en vert, sans statut à l\'écran', async () => {
     await operateur.keyboard.press('r');
     assert.equal(await etape(), 'Étape : Résultat révélé');
     await attendreMots(incrustation, [
       { texte: 'tous', etat: 'juste' }, { texte: 'les', etat: 'juste' }, { texte: 'soirs', etat: 'juste' }, { texte: 'été', etat: 'juste' }
     ]);
-    await prompteur.waitForFunction(() => !!document.querySelector('.statut-sortie.visible'));
-    assert.equal(await statutEcran(prompteur), 'Bonne réponse');
-    assert.equal(await statutEcran(incrustation), 'Bonne réponse');
-    assert.match(await operateur.textContent('#liste-conduite li:nth-child(1)'), /jouée · bonne réponse/);
+    assert.equal(await statutEcran(prompteur), '', 'jamais de « Bonne réponse » à l\'écran (retour d\'essai 0.4.1)');
+    assert.equal(await statutEcran(incrustation), '');
+    assert.match(await operateur.textContent('#liste-conduite li[data-id] >> nth=0'), /jouée · bonne réponse/, 'le résultat reste noté pour l\'opérateur');
   });
 
   test('Maj+R : correction (rien à corriger, tout reste vert)', async () => {
@@ -231,7 +230,7 @@ describe('Lot 4, scénario « partiellement faux, case vide » (à la souris)', 
     ]);
     await operateur.waitForTimeout(2000);
     assert.equal((await motsEcran(prompteur))[2].etat, 'faux', 'pas de correction automatique');
-    assert.equal(await statutEcran(prompteur), 'Mauvaise réponse');
+    assert.equal(await statutEcran(prompteur), '', 'jamais de « Mauvaise réponse » : les mots en rouge suffisent');
   });
 
   test('« Afficher la correction » : les faux sont remplacés par le bon mot, en vert', async () => {
@@ -244,7 +243,7 @@ describe('Lot 4, scénario « partiellement faux, case vide » (à la souris)', 
       return { juste: c('.mot.etat-juste'), corrige: c('.mot.etat-corrige') };
     });
     assert.equal(couleurs.corrige, couleurs.juste, 'la correction est verte, comme les mots justes');
-    assert.equal(await statutEcran(incrustation), 'Mauvaise réponse');
+    assert.equal(await statutEcran(incrustation), '');
   });
 
   test('une bascule manuelle (faute de frappe) passe le mot en juste', async () => {
@@ -252,7 +251,7 @@ describe('Lot 4, scénario « partiellement faux, case vide » (à la souris)', 
     await attendreMots(prompteur, [
       { texte: 'tous', etat: 'juste' }, { texte: 'les', etat: 'corrige' }, { texte: 'soirs', etat: 'juste' }, { texte: 'été', etat: 'juste' }
     ]);
-    assert.match(await operateur.textContent('#liste-conduite li:nth-child(2)'), /jouée · mauvaise réponse/);
+    assert.match(await operateur.textContent('#liste-conduite li[data-id] >> nth=1'), /jouée · mauvaise réponse/);
   });
 
   test('« Rejouer la chanson » est visible (il arrive au lot 5)', async () => {
@@ -260,12 +259,27 @@ describe('Lot 4, scénario « partiellement faux, case vide » (à la souris)', 
   });
 });
 
-describe('Candidat et points choisis dans la conduite (retour d\'essai 0.4.0)', () => {
-  test('pour la chanson sélectionnée : menus « Candidat » et « Points »', async () => {
-    await operateur.click('#liste-conduite li:nth-child(1)');
-    await operateur.selectOption('#attribution-candidat', '2');
-    await operateur.selectOption('#attribution-categorie', '40');
-    assert.match(await operateur.textContent('#liste-conduite li:nth-child(1)'), /Candidat 2 · 40 points/);
+describe('Candidat et points en jeu, choisis d\'abord (retour d\'essai 0.4.1)', () => {
+  test('les chansons jouées gardent le candidat et les points avec lesquels elles ont été jouées', async () => {
+    assert.match(await operateur.textContent('#liste-conduite li[data-id] >> nth=0'), /Candidat 1/);
+  });
+
+  test('en haut de la conduite : « Candidat » et « Points » en jeu, indépendants des chansons', async () => {
+    await operateur.selectOption('#en-jeu-candidat', '2');
+    await operateur.selectOption('#en-jeu-points', '40');
+    assert.match(await operateur.textContent('#entete-chanson'), /En jeu : Candidat 2 · 40 points/);
+    assert.match(await operateur.textContent('#liste-conduite li[data-id] >> nth=0'), /Candidat 1/, 'les chansons déjà jouées ne changent pas');
+  });
+
+  test('la chanson jouée ensuite est notée avec le candidat et les points en jeu', async () => {
+    await operateur.click('#liste-conduite li[data-id] >> nth=0');
+    await operateur.click('#btn-charger');
+    await operateur.click('button[data-action="commencer"]');
+    await operateur.click('button[data-action="ligneSuivante"]');
+    await operateur.click('button[data-action="saisir"]');
+    await operateur.click('button[data-action="bloquer"]');
+    await operateur.click('button[data-action="reveler"]');
+    assert.match(await operateur.textContent('#liste-conduite li[data-id] >> nth=0'), /Candidat 2 · 40 points/);
   });
 
   test('« Candidats » : les noms se modifient', async () => {
@@ -274,14 +288,16 @@ describe('Candidat et points choisis dans la conduite (retour d\'essai 0.4.0)', 
     await operateur.fill('#dialogue input[data-candidat="1"]', 'Léa');
     await operateur.fill('#dialogue input[data-candidat="2"]', 'Tom');
     await operateur.click('#dialogue button:has-text("Enregistrer")');
-    assert.match(await operateur.textContent('#liste-conduite li:nth-child(1)'), /Tom · 40 points/);
-    assert.match(await operateur.textContent('#attribution-candidat'), /Léa/);
+    assert.match(await operateur.textContent('#liste-conduite li[data-id] >> nth=0'), /Tom · 40 points/);
+    assert.match(await operateur.textContent('#en-jeu-candidat'), /Léa/);
+    assert.match(await operateur.textContent('#entete-chanson'), /En jeu : Tom · 40 points/);
   });
 
-  test('l\'éditeur de chanson n\'a plus les champs candidat et catégorie', async () => {
+  test('l\'éditeur de chanson n\'a plus les champs candidat, catégorie ni mode', async () => {
     await operateur.click('#btn-modifier');
     assert.equal(await operateur.locator('#editeur select[name="candidat"]').count(), 0);
     assert.equal(await operateur.locator('#editeur select[name="categorie"]').count(), 0);
+    assert.equal(await operateur.locator('#editeur input[name="mode"]').count(), 0);
     await operateur.keyboard.press('Escape');
   });
 });

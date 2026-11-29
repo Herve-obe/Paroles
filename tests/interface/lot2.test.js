@@ -186,16 +186,20 @@ describe('Lot 2 : une chanson tapée dans l\'éditeur se déroule à l\'écran',
 describe('Lot 2 : conduite, import et export', () => {
   let page;
   before(async () => { page = await ouvrir(); });
+  /** Ligne n (à partir de 1) de la conduite, en ne comptant que les chansons. */
+  const ligne = (n) => '#liste-conduite li[data-id] >> nth=' + (n - 1);
 
-  test('import de 2 fichiers .txt par le bouton « Importer »', async () => {
+  test('import de 2 fichiers .txt : conduite classée par thème (ordre alphabétique)', async () => {
     await page.setInputFiles('#fichier-import', [
       path.join(EXEMPLES, 'exemple-1-le-cafe-du-port.txt'),
       path.join(EXEMPLES, 'exemple-2-neons-de-minuit.txt')
     ]);
     await page.waitForFunction(() => document.querySelectorAll('#liste-conduite li[data-id]').length === 2);
-    assert.match(await page.textContent('#liste-conduite'), /Le café du port/);
-    assert.match(await page.textContent('#liste-conduite'), /Néons de minuit/);
-    assert.match(await page.textContent('#liste-conduite'), /Candidat 2 · 40 points · PLAYBACK/);
+    const groupes = await page.$$eval('#liste-conduite .groupe-theme', (g) => g.map((x) => x.textContent));
+    assert.deepEqual(groupes, ['Années 80', 'Chansons de bord de mer']);
+    assert.match(await page.textContent(ligne(1)), /Néons de minuit/);
+    assert.match(await page.textContent(ligne(2)), /Le café du port/);
+    assert.doesNotMatch(await page.textContent('#liste-conduite'), /PLAYBACK|ORCHESTRE/);
   });
 
   test('un fichier invalide est refusé avec le nom du fichier et la ligne', async () => {
@@ -206,49 +210,67 @@ describe('Lot 2 : conduite, import et export', () => {
     assert.equal(await page.locator('#liste-conduite li[data-id]').count(), 2);
   });
 
-  test('flèche bas charge la première chanson, puis la suivante', async () => {
-    await page.keyboard.press('ArrowDown');
-    assert.match(await page.textContent('#titre-chanson'), /Le café du port/);
+  test('flèche bas charge la première chanson affichée, puis la suivante', async () => {
     await page.keyboard.press('ArrowDown');
     assert.match(await page.textContent('#titre-chanson'), /Néons de minuit/);
-    await page.keyboard.press('ArrowUp');
+    await page.keyboard.press('ArrowDown');
     assert.match(await page.textContent('#titre-chanson'), /Le café du port/);
+    await page.keyboard.press('ArrowUp');
+    assert.match(await page.textContent('#titre-chanson'), /Néons de minuit/);
   });
 
   test('pendant une chanson, les flèches haut et bas ne changent pas de chanson', async () => {
     await page.keyboard.press('Enter'); // Commencer
     assert.equal(await ligneAntenne(page), 0);
     await page.keyboard.press('ArrowDown');
-    assert.match(await page.textContent('#titre-chanson'), /Le café du port/);
+    assert.match(await page.textContent('#titre-chanson'), /Néons de minuit/);
   });
 
   test('charger une autre chanson pendant une chanson demande une confirmation dans la page', async () => {
-    await page.dblclick('#liste-conduite li:nth-child(2)');
+    await page.dblclick(ligne(2));
     await page.waitForSelector('#dialogue:not([hidden])');
     assert.match(await page.textContent('#dialogue'), /Changer de chanson \?/);
     await page.click('#dialogue button:has-text("Annuler")');
-    assert.match(await page.textContent('#titre-chanson'), /Le café du port/);
-
-    await page.dblclick('#liste-conduite li:nth-child(2)');
-    await page.click('#dialogue button:has-text("Changer de chanson")');
     assert.match(await page.textContent('#titre-chanson'), /Néons de minuit/);
-    assert.match(await page.textContent('#liste-conduite li:nth-child(1)'), /à venir/);
+
+    await page.dblclick(ligne(2));
+    await page.click('#dialogue button:has-text("Changer de chanson")');
+    assert.match(await page.textContent('#titre-chanson'), /Le café du port/);
+    assert.match(await page.textContent(ligne(1)), /à venir/);
   });
 
-  test('« Monter » et « Descendre »', async () => {
-    await page.click('#liste-conduite li:nth-child(2)');
+  test('« Monter » et « Descendre » : l\'ordre se choisit à la main dans un thème', async () => {
+    await page.setInputFiles('#fichier-import', {
+      name: 'reves.txt', mimeType: 'text/plain', buffer: Buffer.from('# titre: Rêves de néon\n# theme: Années 80\nla [suite] du rêve')
+    });
+    await page.waitForFunction(() => document.querySelectorAll('#liste-conduite li[data-id]').length === 3);
+    // Pas de fausses propositions dans ce fichier : compte rendu avec avertissement, à fermer.
+    await page.waitForSelector('#dialogue:not([hidden])');
+    await page.click('#dialogue button:has-text("OK")');
+    assert.match(await page.textContent(ligne(2)), /Rêves de néon/, 'rangée dans son thème, après Néons de minuit');
+    await page.click(ligne(2));
     await page.click('#btn-monter');
-    assert.match(await page.textContent('#liste-conduite li:nth-child(1)'), /Néons de minuit/);
-    assert.equal(await page.isDisabled('#btn-monter'), true);
+    assert.match(await page.textContent(ligne(1)), /Rêves de néon/);
+    assert.equal(await page.isDisabled('#btn-monter'), true, 'première de son thème');
     await page.click('#btn-descendre');
-    assert.match(await page.textContent('#liste-conduite li:nth-child(2)'), /Néons de minuit/);
+    assert.match(await page.textContent(ligne(2)), /Rêves de néon/);
+    assert.equal(await page.isDisabled('#btn-descendre'), true, 'dernière de son thème');
+  });
+
+  test('filtre par thème', async () => {
+    await page.selectOption('#filtre-theme', 'Chansons de bord de mer');
+    assert.equal(await page.locator('#liste-conduite li[data-id]').count(), 1);
+    assert.match(await page.textContent(ligne(1)), /Le café du port/);
+    await page.selectOption('#filtre-theme', '');
+    assert.equal(await page.locator('#liste-conduite li[data-id]').count(), 3);
   });
 
   test('« Modifier » rouvre la chanson avec ses crochets', async () => {
-    await page.click('#liste-conduite li:nth-child(1)');
+    await page.click(ligne(3));
     await page.click('#btn-modifier');
     assert.match(await page.inputValue('textarea[name="paroles"]'), /\[tous les soirs d'été\]/);
     assert.equal(await page.inputValue('input[name="faux2"]'), 'toutes les nuits d\'automne que le petit navire');
+    assert.equal(await page.locator('#editeur input[name="mode"]').count(), 0, 'plus de mode ORCHESTRE / PLAYBACK');
     await page.keyboard.press('Escape'); // pas de modification : fermeture directe
     assert.equal(await page.isHidden('#editeur'), true);
   });
@@ -273,6 +295,8 @@ describe('Lot 2 : conduite, import et export', () => {
     const exp = await page.evaluate(() => window.exportTest);
     assert.equal(exp.nom, 'Le café du port.txt');
     assert.ok(exp.contenu.includes('# titre: Le café du port'));
+    assert.ok(exp.contenu.includes('# theme: Chansons de bord de mer'));
+    assert.ok(!/# (candidat|categorie|mode):/.test(exp.contenu), 'plus de candidat, catégorie ni mode');
     assert.ok(exp.contenu.includes('Moi j\'attends sur le banc [tous les soirs d\'été]'));
   });
 
@@ -286,12 +310,22 @@ describe('Lot 2 : conduite, import et export', () => {
     await page.click('#btn-supprimer');
     await page.waitForSelector('#dialogue:not([hidden])');
     await page.click('#dialogue button:has-text("Supprimer")');
-    assert.equal(await page.locator('#liste-conduite li[data-id]').count(), 1);
+    assert.equal(await page.locator('#liste-conduite li[data-id]').count(), 2);
   });
 
   test('aucune erreur JavaScript et aucun appel réseau', () => {
     assert.deepEqual(page.erreurs, []);
     assert.deepEqual(page.requetesExternes, []);
+  });
+});
+
+describe('Lot 2 : importer un dossier (toutes les chansons de l\'émission)', () => {
+  test('« Importer un dossier » charge tous les fichiers .txt du dossier', async () => {
+    const page = await ouvrir();
+    await page.setInputFiles('#dossier-import', EXEMPLES);
+    await page.waitForFunction(() => document.querySelectorAll('#liste-conduite li[data-id]').length === 2);
+    assert.deepEqual(page.erreurs, []);
+    await page.close();
   });
 });
 
@@ -327,7 +361,7 @@ describe('Lot 2 : contrôles de l\'éditeur', () => {
   });
 
   test('pendant la saisie dans l\'éditeur, Espace tape un espace et ne fait pas défiler', async () => {
-    await page.click('#liste-conduite li:nth-child(1)');
+    await page.click('#liste-conduite li[data-id] >> nth=0');
     await page.click('#btn-charger');
     await page.click('button[data-action="commencer"]');
     await page.click('#btn-modifier');

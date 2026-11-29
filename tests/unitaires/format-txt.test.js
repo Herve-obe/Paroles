@@ -52,11 +52,14 @@ if (typeof require === 'function') require('../charger-noyau.js');
     test('les informations sont lues', () => {
       egal(chanson.titre, 'Le café du port');
       egal(chanson.artiste, 'Les Marées Basses');
-      egal(chanson.candidat, 2);
-      egal(chanson.categorie, '20');
       egal(chanson.theme, 'Bord de mer');
-      egal(chanson.mode, 'PLAYBACK');
       egal(chanson.note, 'Prévoir le micro HF 3');
+    });
+
+    test('candidat, catégorie et mode ne font plus partie de la chanson (retour d\'essai 0.4.1)', () => {
+      egal(chanson.candidat, undefined);
+      egal(chanson.categorie, undefined);
+      egal(chanson.mode, undefined);
     });
 
     test('les lignes vides sont ignorées : 4 lignes de paroles', () => {
@@ -85,26 +88,24 @@ if (typeof require === 'function') require('../charger-noyau.js');
   });
 
   groupe('Import .txt : variantes acceptées', () => {
-    test('les clés ignorent majuscules et accents (Catégorie = categorie)', () => {
-      const r = lire(['# Titre: A', '# Catégorie: 50', '# Thème: X', '# MODE: orchestre', 'la [suite]']);
+    test('les clés ignorent majuscules et accents (Thème = theme)', () => {
+      const r = lire(['# Titre: A', '# Thème: X', '# ARTISTE: Y', 'la [suite]']);
       vrai(r.ok);
-      egal(r.chanson.categorie, '50');
       egal(r.chanson.theme, 'X');
-      egal(r.chanson.mode, 'ORCHESTRE');
+      egal(r.chanson.artiste, 'Y');
     });
 
-    test('« meme » et « même » donnent la catégorie La même chanson ; « finale » est acceptée', () => {
-      egal(lire(['# titre: A', '# categorie: même', 'la [suite]']).chanson.categorie, 'meme');
-      egal(lire(['# titre: A', '# categorie: meme', 'la [suite]']).chanson.categorie, 'meme');
-      egal(lire(['# titre: A', '# categorie: Finale', 'la [suite]']).chanson.categorie, 'finale');
+    test('les anciennes lignes candidat, catégorie et mode sont ignorées, sans erreur ni avertissement', () => {
+      const r = lire(['# titre: A', '# candidat: 5', '# Catégorie: 25', '# mode: KARAOKE', 'la [suite] et la fin']);
+      vrai(r.ok, JSON.stringify(r.erreurs));
+      vrai(r.avertissements.every((a) => !/candidat|catégorie|categorie|mode/i.test(a.message.replace(/joker.*$/, ''))), JSON.stringify(r.avertissements));
     });
 
-    test('valeurs par défaut : candidat 1, mode ORCHESTRE, champs vides', () => {
+    test('valeurs par défaut : champs vides', () => {
       const c = lire(['# titre: A', 'la [suite]']).chanson;
-      egal(c.candidat, 1);
-      egal(c.mode, 'ORCHESTRE');
       egal(c.artiste, '');
-      egal(c.categorie, '');
+      egal(c.theme, '');
+      egal(c.note, '');
     });
 
     test('des mots non marqués au milieu du trou restent en clair (décision 2)', () => {
@@ -204,19 +205,6 @@ if (typeof require === 'function') require('../charger-noyau.js');
 
     test('deux passages à trou séparés par une ligne sans crochet (décision 2)', () => {
       refuse(['# titre: A', 'une [première] ligne', 'une ligne normale', 'une [autre] ligne'], 4, 'passage');
-    });
-
-    test('catégorie inconnue', () => {
-      refuse(['# titre: A', '# categorie: 25', 'la [suite]'], 2, 'catégorie');
-    });
-
-    test('mode inconnu', () => {
-      refuse(['# titre: A', '# mode: KARAOKE', 'la [suite]'], 2, 'mode');
-    });
-
-    test('numéro de candidat invalide (décision 16 : de 1 à 4)', () => {
-      refuse(['# titre: A', '# candidat: 5', 'la [suite]'], 2, 'candidat');
-      refuse(['# titre: A', '# candidat: Paul', 'la [suite]'], 2, 'candidat');
     });
 
     test('ligne d\'information sans « : »', () => {
