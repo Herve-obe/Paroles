@@ -120,7 +120,7 @@ if (typeof require === 'function') require('../charger-noyau.js');
     test('les catégories donnent les points', () => {
       egal(chanson.categorie('30').points, 30);
       egal(chanson.categorie('meme').libelle, 'La même chanson');
-      egal(chanson.categorie('finale').libelle, 'Finale');
+      egal(chanson.categorie('finale'), null, '« Finale » retirée au lot 5');
       egal(chanson.categorie('xx'), null);
     });
 

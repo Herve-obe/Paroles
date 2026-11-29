@@ -1,7 +1,7 @@
 /*
  * Tests de la 0.4.3 (retours d'essai de la 0.4.2) :
  * - comptage des points par candidat pour toute l'émission (tout ou rien),
- *   « La même chanson » et « Finale » à valeur saisie à la main ;
+ *   « La même chanson » à valeur saisie à la main (« Finale » retirée au lot 5) ;
  * - affichage des scores à l'antenne sur demande ;
  * - chansons sans mots à trouver : importées et modifiables, signalées ;
  * - au résultat, chaque mot faux garde la place de son bon mot : rien ne
@@ -60,10 +60,10 @@ if (typeof require === 'function') require('../charger-noyau.js');
       egal(totaux(em), ['Alice 20', 'Bruno 0']);
     });
 
-    test('« La même chanson » et « Finale » : la valeur saisie à la main', () => {
+    test('« La même chanson » : la valeur saisie à la main', () => {
       const em = emission();
       jouer(em, 'A', 1, 'meme', 'bonne', 25);
-      jouer(em, 'B', 2, 'finale', 'bonne', '100');
+      jouer(em, 'B', 2, 'meme', 'bonne', '100');
       egal(totaux(em), ['Alice 25', 'Bruno 100']);
     });
 
@@ -71,7 +71,7 @@ if (typeof require === 'function') require('../charger-noyau.js');
       const em = emission();
       E.definirEnJeu(em, { categorie: '30' });
       egal(E.pointsEnJeu(em), 30);
-      E.definirEnJeu(em, { categorie: 'finale', points: 80 });
+      E.definirEnJeu(em, { categorie: 'meme', points: 80 });
       egal(E.pointsEnJeu(em), 80);
       E.definirEnJeu(em, { categorie: 'meme', points: '' });
       egal(E.pointsEnJeu(em), 0);

@@ -29,6 +29,11 @@
  *
  * Scores à l'antenne, sur demande de l'opérateur (retour d'essai 0.4.2) :
  *   { noir: bool, type: 'scores', scores: [ { nom, points } ] }
+ *
+ * Jokers (lot 5) : les mots révélés par « 2 mots » ont l'état 'joker'
+ * (vert) pendant la saisie et le blocage. Pendant « 3 propositions », les
+ * écrans montrent les 3 versions à la place du trou :
+ *   { noir: bool, type: 'propositions', versions: [ { lettre, mots: [ { texte, joker } ] } ] }
  */
 (function (racine) {
   'use strict';
@@ -69,7 +74,9 @@
         }
         const propose = jeu.proposition && jeu.proposition[k] ? jeu.proposition[k] : '';
         const masque = Paroles.mots.masquer(aTrouver[k].texte);
-        if (revele) {
+        if (!revele && (jeu.joker || []).indexOf(k) >= 0) {
+          mots.push({ texte: aTrouver[k].mot, masque: false, etat: 'joker' }); // joker « 2 mots » : en vert
+        } else if (revele) {
           // Le mot faux et son bon mot occupent la même place (la plus large des deux).
           const faux = { texte: propose || masque, masque: !propose };
           const bon = { texte: aTrouver[k].mot, masque: false };
@@ -112,6 +119,12 @@
       return jeu.titre ? { noir, type: 'titre', titre: chanson.titre, artiste: chanson.artiste } : { noir, type: 'vide' };
     }
     if (jeu.phase === 'intro') return { noir, type: 'vide' }; // écran sans paroles entre titre et ligne 1
+
+    // Joker « 3 propositions » : les 3 versions à la place du trou, jusqu'au choix.
+    const trois = Paroles.jeu.jokersDe(jeu).troisPropositions;
+    if (jeu.phase === 'saisie' && trois && trois.visible) {
+      return { noir, type: 'propositions', versions: Paroles.jeu.versions(jeu, chanson) };
+    }
 
     // De la saisie à la révélation : toutes les lignes du trou ensemble (décision 4).
     const surLeTrou = jeu.phase === 'saisie' || jeu.phase === 'bloque' ||
