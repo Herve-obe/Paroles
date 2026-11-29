@@ -24,6 +24,7 @@
     { action: 'chansonSuivante', libelle: 'Chanson suivante', touches: ['Flèche bas'] },
     { action: 'annuler', libelle: 'Annuler la dernière action', touches: ['Ctrl+Z'] },
     { action: 'noir', libelle: 'Noir (second appui : réaffiche)', touches: ['F1'] },
+    { action: 'scores', libelle: 'Afficher les scores à l\'antenne (second appui : les retire)', touches: ['S'] },
     { action: 'ouvrirEcran', libelle: 'Ouvrir un écran de sortie', touches: ['F2'] }
   ];
 

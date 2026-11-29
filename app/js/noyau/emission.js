@@ -187,7 +187,7 @@
   /** Candidat et points notés pour une chanson jouée, ou null. */
   function attribution(em, id) {
     const s = em.suivi[id];
-    return s && s.candidat ? { candidat: s.candidat, categorie: s.categorie || '' } : null;
+    return s && s.candidat ? { candidat: s.candidat, categorie: s.categorie || '', points: nombrePositif(s.points) } : null;
   }
 
   /**

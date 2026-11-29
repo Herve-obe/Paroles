@@ -47,7 +47,14 @@
   overflow: hidden;
   text-align: center;
 }
-.scene .mot.masque { letter-spacing: .16em; margin: 0 .2em; }
+.scene .masque { letter-spacing: .16em; margin: 0 .2em; }
+
+/* Mot faux au résultat (et bon mot à la correction) : superposé au mot qui le
+   remplacera, invisible, pour garder la place du plus large des deux. Rien ne
+   bouge quand la correction s'affiche (retour d'essai 0.4.2). */
+.scene .mot.avec-reserve { display: inline-grid; justify-items: center; }
+.scene .mot.avec-reserve > span { grid-area: 1 / 1; }
+.scene .mot-reserve { visibility: hidden; }
 
 /* Couleurs du jeu (section 11, réglables au lot 6) : proposé, bloqué, juste, faux.
    La correction (bon mot à la place d'un mot faux) est verte, comme un mot juste
@@ -114,6 +121,27 @@
 .scene[data-mode="incrustation"] .titre-sortie { gap: 6px; }
 .scene[data-mode="incrustation"] .titre { font-size: 64px; }
 .scene[data-mode="incrustation"] .artiste { font-size: 40px; color: #c9d2dc; font-weight: 400; }
+
+/* ---------- Scores à l'antenne (sur demande de l'opérateur) ---------- */
+.scene .scores-sortie { position: absolute; inset: 0; display: flex; justify-content: center; align-items: center; white-space: nowrap; }
+.scene .score-points { color: var(--propose); }
+/* Prompteur : un candidat par ligne, le nom à gauche, les points à droite. */
+.scene[data-mode="prompteur"] .scores-sortie {
+  flex-direction: column;
+  gap: 34px;
+  font-size: 96px;
+}
+.scene[data-mode="prompteur"] .score-ligne {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  column-gap: 80px;
+  width: 1400px;
+  max-width: 100%;
+}
+.scene[data-mode="prompteur"] .score-nom { overflow: hidden; text-overflow: ellipsis; }
+/* Incrustation : tous les candidats sur une ligne du bandeau. */
+.scene[data-mode="incrustation"] .scores-sortie { gap: 90px; font-size: 60px; overflow: hidden; }
+.scene[data-mode="incrustation"] .score-ligne { display: flex; gap: 24px; }
 
 /* ---------- Fenêtre de sortie ---------- */
 body.sortie {

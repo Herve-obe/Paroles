@@ -50,13 +50,20 @@
         <span class="en-jeu-titre">En jeu</span>
         <label>Candidat <select id="en-jeu-candidat"></select></label>
         <label>Points <select id="en-jeu-points"></select></label>
-        <button type="button" id="btn-candidats" title="Modifier les noms des candidats">Candidats…</button>
+        <label id="en-jeu-valeur-champ" hidden>Valeur <input type="number" id="en-jeu-valeur" min="0" step="1" inputmode="numeric" title="Points en jeu pour « La même chanson » ou « Finale »"></label>
+        <button type="button" id="btn-candidats" title="Noms des candidats, ajustement et remise à zéro des scores">Candidats et scores…</button>
+      </div>
+      <!-- Scores de toute l'émission (tout ou rien), affichables à l'antenne -->
+      <div class="scores" id="scores">
+        <span class="en-jeu-titre">Scores</span>
+        <span class="scores-liste" id="scores-liste"></span>
+        <button type="button" id="btn-scores" title="Afficher les scores sur les écrans de sortie">Afficher les scores <kbd>S</kbd></button>
       </div>
       <div class="filtre">
         <label>Thème <select id="filtre-theme"></select></label>
       </div>
       <ol class="liste-conduite" id="liste-conduite"></ol>
-      <p class="aide-depot">Glissez-déposez des fichiers .txt n'importe où dans cette fenêtre pour les importer.</p>
+      <p class="aide-depot">Glissez-déposez des fichiers .txt, ou un dossier entier, n'importe où dans cette fenêtre pour les importer.</p>
     </section>
 
     <!-- ============ Au centre : la chanson en cours ============ -->
@@ -112,7 +119,7 @@
   <div id="editeur" class="voile" hidden></div>
   <div id="dialogue" class="voile voile-dialogue" hidden></div>
   <div id="notifications" class="notifications" aria-live="polite"></div>
-  <div id="depot" class="depot" hidden>Déposez les fichiers .txt pour les importer</div>
+  <div id="depot" class="depot" hidden>Déposez les fichiers .txt (ou le dossier) pour les importer</div>
 
   <!-- Scripts classiques (les modules JavaScript sont bloqués par le navigateur
        pour une page ouverte par double-clic). L'ordre compte. -->

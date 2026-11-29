@@ -153,7 +153,7 @@ if (typeof require === 'function') require('../charger-noyau.js');
       emission.definirEnJeu(em, { candidat: 2, categorie: '40' });
       egal(emission.enJeu(em), { candidat: 2, categorie: '40', points: 0 });
       emission.noterJeu(em, 'A');
-      egal(emission.attribution(em, 'A'), { candidat: 2, categorie: '40' }, 'notés avec la chanson jouée');
+      egal(emission.attribution(em, 'A'), { candidat: 2, categorie: '40', points: 40 }, 'notés avec la chanson jouée');
       egal(emission.attribution(em, 'B'), null, 'rien pour une chanson pas encore jouée');
     });
 

@@ -22,13 +22,22 @@
     const pointsEnJeu = P.chanson.categorie(enJeu.categorie);
     const badgeJeu = document.createElement('span');
     badgeJeu.className = 'badge-en-jeu';
-    badgeJeu.textContent = 'En jeu : ' + [P.emission.nomCandidat(app.emission, enJeu.candidat), pointsEnJeu && pointsEnJeu.libelle].filter(Boolean).join(' · ');
+    badgeJeu.textContent = 'En jeu : ' + [P.emission.nomCandidat(app.emission, enJeu.candidat), pointsEnJeu && pointsEnJeu.libelle].filter(Boolean).join(' · ') +
+      (pointsEnJeu && pointsEnJeu.points === null ? ' (' + P.emission.pointsEnJeu(app.emission) + ' points)' : '');
+    // Rappel quand les scores remplacent les paroles à l'antenne.
+    const badges = [badgeJeu];
+    if (app.scoresAffiches) {
+      const badgeScores = document.createElement('span');
+      badgeScores.className = 'badge-scores';
+      badgeScores.textContent = 'Scores à l\'antenne';
+      badges.unshift(badgeScores);
+    }
 
     if (!chanson) {
       const h2 = document.createElement('h2');
       h2.id = 'titre-chanson';
       h2.textContent = 'Aucune chanson chargée';
-      entete.append(h2, badgeJeu);
+      entete.append(h2, ...badges);
       const message = document.createElement('p');
       message.className = 'message-centre';
       message.textContent = 'Sélectionnez une chanson dans la conduite puis cliquez sur « Charger » (ou double-cliquez dessus).';
@@ -51,8 +60,10 @@
         s.textContent = texte;
         details.appendChild(s);
       });
+    // Chanson sans mots à trouver : signalée (elle se déroule, sans saisie possible).
+    if (P.chanson.sansTrou(chanson)) details.prepend(P.conduite.pastilleSansTrou());
     infos.append(h2, details);
-    entete.append(infos, badgeJeu);
+    entete.append(infos, ...badges);
 
     // Titre affiché à l'antenne (étape « Chanson chargée »).
     if (app.jeu.titre) {

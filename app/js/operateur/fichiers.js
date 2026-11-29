@@ -1,6 +1,7 @@
 /*
- * Module « fichiers » : import de fichiers .txt (bouton ou glisser-déposer)
- * et export de la chanson sélectionnée (section 4.2).
+ * Module « fichiers » : import de fichiers .txt (bouton, dossier ou
+ * glisser-déposer de fichiers ou d'un dossier) et export de la chanson
+ * sélectionnée (section 4.2).
  */
 (function (racine) {
   'use strict';
@@ -26,6 +27,7 @@
     const importes = [];
     const refuses = [];     // { nom, erreurs: [texte] }
     const avertissements = [];
+    const sansTrou = [];    // chansons importées sans mots à trouver (retour d'essai 0.4.2)
 
     for (const fichier of Array.from(fichiers)) {
       if (!/\.txt$/i.test(fichier.name)) {
@@ -37,7 +39,11 @@
         if (resultat.ok) {
           P.emission.ajouterChanson(app.emission, resultat.chanson);
           importes.push(resultat.chanson);
-          resultat.avertissements.forEach((a) => avertissements.push(a.texte));
+          if (P.chanson.sansTrou(resultat.chanson)) sansTrou.push(fichier.name + ' (« ' + resultat.chanson.titre + ' »)');
+          // L'absence de trou fait l'objet de sa propre alerte, plus bas.
+          resultat.avertissements
+            .filter((a) => !P.chanson.sansTrou(resultat.chanson) || a.texte.indexOf('aucun mot à trouver') < 0)
+            .forEach((a) => avertissements.push(a.texte));
         } else {
           refuses.push({ nom: fichier.name, erreurs: resultat.erreurs.map((e) => e.texte) });
         }
@@ -52,7 +58,7 @@
     }
 
     const bilan = importes.length + ' chanson' + (importes.length > 1 ? 's importées' : ' importée');
-    if (!refuses.length && !avertissements.length) {
+    if (!refuses.length && !avertissements.length && !sansTrou.length) {
       if (importes.length) P.dialogues.notifier(bilan + '.');
       return;
     }
@@ -67,6 +73,17 @@
       t.textContent = 'Erreurs (fichiers non importés) :';
       contenu.appendChild(t);
       contenu.appendChild(P.dialogues.liste(refuses.flatMap((r) => r.erreurs), 'erreur-texte'));
+    }
+    if (sansTrou.length) {
+      const t = document.createElement('p');
+      t.className = 'avertissement-texte';
+      t.textContent = sansTrou.length > 1
+        ? 'Attention : ' + sansTrou.length + ' chansons n\'ont aucun mot à trouver. Elles sont importées et repérées « sans trou » dans la conduite : ' +
+          'marquez les mots à trouver avec « Modifier » avant de les jouer.'
+        : 'Attention : 1 chanson n\'a aucun mot à trouver. Elle est importée et repérée « sans trou » dans la conduite : ' +
+          'marquez les mots à trouver avec « Modifier » avant de la jouer.';
+      contenu.appendChild(t);
+      contenu.appendChild(P.dialogues.liste(sansTrou, 'avertissement-texte'));
     }
     if (avertissements.length) {
       const t = document.createElement('p');
@@ -128,6 +145,65 @@
     if (r.ok) P.dialogues.notifier('Exportée : ' + r.nom + (r.telecharge ? ' (dossier Téléchargements).' : '.'));
   }
 
+  const estTxt = (nom) => /\.txt$/i.test(nom);
+
+  /** Lit toutes les entrées d'un dossier (le navigateur les donne par paquets). */
+  function lireDossier(dossier) {
+    return new Promise((resoudre, rejeter) => {
+      const lecteur = dossier.createReader();
+      const toutes = [];
+      const suite = () => lecteur.readEntries((paquet) => {
+        if (!paquet.length) { resoudre(toutes); return; }
+        toutes.push(...paquet);
+        suite();
+      }, rejeter);
+      suite();
+    });
+  }
+
+  /**
+   * Fichiers à importer à partir d'éléments déposés (fichiers ou dossiers).
+   * Un dossier donne tous ses fichiers .txt, sous-dossiers compris (les
+   * autres fichiers sont ignorés, comme avec « Importer un dossier ») ; un
+   * fichier déposé seul est gardé tel quel (refusé ensuite s'il n'est pas en .txt).
+   * @param {Array} entrees  entrées du glisser-déposer (webkitGetAsEntry)
+   * @returns {Promise<{fichiers: File[], dossiers: number}>}
+   */
+  async function fichiersDesEntrees(entrees) {
+    const fichiers = [];
+    let dossiers = 0;
+    const fichierDe = (entree) => new Promise((resoudre, rejeter) => entree.file(resoudre, rejeter));
+    async function parcourir(entree, dansUnDossier) {
+      if (!entree) return;
+      if (entree.isDirectory) {
+        if (!dansUnDossier) dossiers += 1;
+        const contenu = await lireDossier(entree);
+        contenu.sort((a, b) => a.name.localeCompare(b.name, 'fr', { numeric: true }));
+        for (const e of contenu) await parcourir(e, true);
+      } else if (entree.isFile && (!dansUnDossier || estTxt(entree.name))) {
+        fichiers.push(await fichierDe(entree));
+      }
+    }
+    for (const e of entrees) await parcourir(e, false);
+    return { fichiers, dossiers };
+  }
+
+  /**
+   * Glisser-déposer : fichiers et dossiers. Les entrées doivent être lues
+   * pendant l'événement « drop » (le navigateur les retire ensuite).
+   */
+  async function importerDepot(app, transfert) {
+    const items = Array.from(transfert.items || []).filter((i) => i.kind === 'file');
+    const entrees = items.map((i) => (typeof i.webkitGetAsEntry === 'function' ? i.webkitGetAsEntry() : null));
+    if (!entrees.length || entrees.some((e) => !e)) {
+      importer(app, transfert.files); // navigateur sans lecture des dossiers : fichiers seulement
+      return;
+    }
+    const { fichiers, dossiers } = await fichiersDesEntrees(entrees);
+    if (fichiers.length) importer(app, fichiers);
+    else if (dossiers) Paroles.dialogues.notifier('Aucun fichier .txt dans ' + (dossiers > 1 ? 'ces dossiers.' : 'ce dossier.'), 'erreur');
+  }
+
   /** Branche le bouton « Importer », le glisser-déposer et l'export. */
   function installer(app) {
     const champ = document.getElementById('fichier-import');
@@ -170,9 +246,9 @@
       e.preventDefault(); // sinon le navigateur ouvrirait le fichier à la place de l'application
       compteur = 0;
       depot.hidden = true;
-      importer(app, e.dataTransfer.files);
+      importerDepot(app, e.dataTransfer);
     });
   }
 
-  Paroles.fichiers = { installer, importer, exporter, nomDeFichier, enregistrerFichier };
+  Paroles.fichiers = { installer, importer, importerDepot, fichiersDesEntrees, exporter, nomDeFichier, enregistrerFichier };
 })(typeof globalThis !== 'undefined' ? globalThis : window);

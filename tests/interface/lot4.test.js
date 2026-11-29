@@ -50,13 +50,14 @@ async function ouvrirEcran() {
   return fenetre;
 }
 
-/** Mots du trou sur un écran de sortie : texte et état (classe etat-…), dans l'ordre. */
+/** Mots du trou sur un écran de sortie : texte visible et état (classe etat-…), dans l'ordre. */
 function motsEcran(fenetre) {
   return fenetre.evaluate(() => Array.from(document.querySelectorAll('.ligne-sortie'))
     .sort((a, b) => Number(a.dataset.index) - Number(b.dataset.index))
     .flatMap((l) => Array.from(l.querySelectorAll('.mot')))
     .filter((m) => !m.classList.contains('etat-normal'))
-    .map((m) => ({ texte: m.textContent, etat: (m.className.match(/etat-(\w+)/) || [])[1] || '' })));
+    // Le mot invisible qui réserve la place (mot faux, bon mot) n'est pas lu.
+    .map((m) => ({ texte: (m.querySelector('.mot-texte') || m).textContent, etat: (m.className.match(/etat-(\w+)/) || [])[1] || '' })));
 }
 
 /** Attend que les mots du trou d'un écran correspondent à ce qui est attendu. */

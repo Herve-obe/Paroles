@@ -13,7 +13,8 @@
  *   Chaque ligne garde son élément d'un affichage à l'autre et glisse vers
  *   sa nouvelle place (le mouvement démarre immédiatement) ; la ligne qui
  *   vient d'être chantée disparaît aussitôt ;
- * - « Noir » coupe tout, sans fondu.
+ * - « Noir » coupe tout, sans fondu ;
+ * - les scores (sur demande de l'opérateur) apparaissent en fondu, comme le titre.
  */
 (function (racine) {
   'use strict';
@@ -63,20 +64,47 @@
 
   /** Signature d'une ligne : sert à ne la redessiner que si elle change. */
   function signature(ligneAffichee) {
-    return JSON.stringify(ligneAffichee.mots.map((m) => [m.texte, m.masque, m.etat || '']));
+    return JSON.stringify(ligneAffichee.mots.map((m) => [m.texte, m.masque, m.etat || '', m.reserve || null]));
   }
 
-  /** Remplit l'élément d'une ligne avec ses mots (masqués ou non, colorés selon leur état). */
+  function span(classe, texte) {
+    const s = document.createElement('span');
+    s.className = classe;
+    s.textContent = texte;
+    return s;
+  }
+
+  /**
+   * Remplit l'élément d'une ligne avec ses mots (masqués ou non, colorés selon leur état).
+   * Un mot qui porte une « reserve » (mot faux au résultat, bon mot à la
+   * correction) est superposé à ce mot invisible : il prend la place du plus
+   * large des deux, et rien ne bouge quand la correction remplace le mot faux.
+   */
   function remplirLigne(element, ligneAffichee) {
     element.textContent = '';
     ligneAffichee.mots.forEach((mot) => {
       if (element.firstChild) element.appendChild(document.createTextNode(' '));
-      const span = document.createElement('span');
-      span.className = 'mot' + (mot.masque ? ' masque' : '') + (mot.etat ? ' etat-' + mot.etat : '');
-      span.textContent = mot.texte;
-      element.appendChild(span);
+      const etat = mot.etat ? ' etat-' + mot.etat : '';
+      if (mot.reserve) {
+        const bloc = span('mot avec-reserve' + etat, '');
+        bloc.append(
+          span('mot-texte' + (mot.masque ? ' masque' : ''), mot.texte),
+          span('mot-reserve' + (mot.reserve.masque ? ' masque' : ''), mot.reserve.texte)
+        );
+        bloc.lastChild.setAttribute('aria-hidden', 'true');
+        element.appendChild(bloc);
+      } else {
+        element.appendChild(span('mot' + (mot.masque ? ' masque' : '') + etat, mot.texte));
+      }
     });
     element.dataset.signature = signature(ligneAffichee);
+  }
+
+  /** Texte visible d'un élément, sans les mots invisibles qui réservent une place. */
+  function texteSansReserve(element) {
+    const copie = element.cloneNode(true);
+    copie.querySelectorAll('.mot-reserve').forEach((r) => r.remove());
+    return copie.textContent;
   }
 
   /**
@@ -126,23 +154,49 @@
     return scene.etatRendu;
   }
 
-  /** Titre et artiste, en fondu. */
+  /** Texte des points : « 1 point », « 120 points ». */
+  function libellePoints(n) {
+    return n + (Math.abs(n) > 1 ? ' points' : ' point');
+  }
+
+  /**
+   * Scores (sur demande de l'opérateur) : sur le prompteur, un candidat par
+   * ligne ; dans l'incrustation, tous les candidats sur une ligne du bandeau.
+   */
+  function blocScores(a) {
+    const bloc = div('scores-sortie');
+    a.scores.forEach((s) => {
+      if (bloc.firstChild) bloc.appendChild(document.createTextNode(' ')); // sans effet sur la mise en page
+      const ligne = div('score-ligne');
+      ligne.append(span('score-nom', s.nom), document.createTextNode(' '), span('score-points', libellePoints(s.points)));
+      bloc.appendChild(ligne);
+    });
+    return bloc;
+  }
+
+  /** Titre et artiste (ou scores), en fondu. */
   function dessinerTitre(r, a, fondu) {
-    if (a.type === 'titre') {
+    if (a.type === 'titre' || a.type === 'scores') {
       clearTimeout(r.minuteurTitre);
-      const cle = a.titre + '\n' + (a.artiste || '');
+      const cle = a.type === 'scores' ? 'scores\n' + JSON.stringify(a.scores) : a.titre + '\n' + (a.artiste || '');
       if (r.cleTitre !== cle) {
         r.titre.textContent = '';
-        const bloc = div('titre-sortie');
-        const titre = div('titre ajustable');
-        titre.textContent = a.titre;
-        bloc.appendChild(titre);
-        if (a.artiste) {
-          const artiste = div('artiste ajustable');
-          artiste.textContent = a.artiste;
-          bloc.appendChild(artiste);
+        if (a.type === 'scores') {
+          const bloc = blocScores(a);
+          r.titre.appendChild(bloc);
+          if (r.mode === 'incrustation') bloc.classList.add('ajustable');
+        } else {
+          const bloc = div('titre-sortie');
+          const titre = div('titre ajustable');
+          titre.textContent = a.titre;
+          bloc.appendChild(titre);
+          if (a.artiste) {
+            const artiste = div('artiste ajustable');
+            artiste.textContent = a.artiste;
+            bloc.appendChild(artiste);
+          }
+          r.titre.appendChild(bloc);
         }
-        r.titre.appendChild(bloc);
         r.cleTitre = cle;
         ajusterTailles(r.titre);
       }
@@ -322,7 +376,7 @@
     // « Noir » : coupure franche, sans fondu.
     scene.classList.toggle('noir', !!a.noir);
     // Le bandeau d'incrustation disparaît en fondu quand il n'y a rien à montrer.
-    r.cadre.classList.toggle('visible', a.type === 'titre' || a.type === 'paroles');
+    r.cadre.classList.toggle('visible', a.type === 'titre' || a.type === 'paroles' || a.type === 'scores');
 
     dessinerTitre(r, a, fondu);
     dessinerParoles(r, a, mode, duree, nombre);
@@ -338,7 +392,7 @@
       // Ordre de la chanson (l'ordre dans la page peut différer après un retour en arrière).
       Array.from(r.paroles.querySelectorAll('.ligne-sortie'))
         .sort((x, y) => Number(x.dataset.index) - Number(y.dataset.index))
-        .forEach((l) => morceaux.push(l.textContent));
+        .forEach((l) => morceaux.push(texteSansReserve(l)));
       if (r.statut.classList.contains('visible')) morceaux.push(r.statut.textContent);
     }
     return morceaux.join(' ').replace(/\s+/g, ' ').trim();

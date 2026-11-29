@@ -52,6 +52,9 @@
         ligneSuivante: prefs.ligneSuivante,
         noir: app.noir,
         accents: prefs.accents,
+        // Scores à l'antenne, sur demande de l'opérateur (retour d'essai 0.4.2).
+        afficherScores: app.scoresAffiches,
+        scores: Paroles.emission.scores(app.emission),
         textesStatut: prefs.textesStatut
       }),
       preferences: {

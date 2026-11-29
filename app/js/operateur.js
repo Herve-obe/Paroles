@@ -19,6 +19,7 @@
     historique: P.jeu.creerHistorique(),
     preferences: P.preferences.creer(),  // modifiables au lot 6
     noir: false,         // bouton « Noir » enfoncé
+    scoresAffiches: false, // scores à l'antenne à la place des paroles (bouton « Afficher les scores »)
 
     /** La chanson chargée, ou null. */
     chansonCourante() {
@@ -45,6 +46,9 @@
       if (!P.jeu.estRevele(app.jeu) && P.jeu.estRevele(nouvelEtat)) P.emission.noterJeu(app.emission, chanson.id);
       app.historique.memoriser(app.jeu);
       app.jeu = nouvelEtat;
+      // Une action de jeu ramène les paroles à l'antenne : les scores ne
+      // peuvent pas rester affichés par oubli pendant une chanson.
+      app.scoresAffiches = false;
       app.rafraichir();
       // Après « Saisir la proposition », le curseur est dans la première case ;
       // après « Bloquer », il quitte les cases (les raccourcis R et Maj+R redeviennent actifs).
@@ -78,6 +82,9 @@
     synchroniserConduite() {
       const chanson = app.chansonCourante();
       if (!chanson || !app.jeu) return;
+      // Une chanson déjà jouée, seulement rechargée, garde son résultat (et
+      // ses points) tant qu'elle n'a pas recommencé.
+      if (app.jeu.phase === 'chargee' && P.emission.etat(app.emission, chanson.id) === 'jouee') return;
       if (P.jeu.estRevele(app.jeu)) {
         P.emission.definirEtat(app.emission, chanson.id, 'jouee');
         P.emission.definirResultat(app.emission, chanson.id, P.jeu.statut(app.jeu, chanson, app.preferences.accents));
@@ -122,9 +129,10 @@
       }
       app.courante = id;
       app.selection = id;
+      app.scoresAffiches = false;
       app.jeu = P.jeu.creer();
       app.historique.vider();
-      P.emission.definirEtat(app.emission, id, 'en_cours');
+      if (P.emission.etat(app.emission, id) !== 'jouee') P.emission.definirEtat(app.emission, id, 'en_cours');
       app.rafraichir();
     },
 
@@ -169,6 +177,12 @@
       app.rafraichir();
     },
 
+    /** « Afficher les scores » : les scores remplacent les paroles à l'antenne ; un second appui les retire. */
+    basculerScores() {
+      app.scoresAffiches = !app.scoresAffiches;
+      app.rafraichir();
+    },
+
     /** Raccourcis clavier : même effet que les boutons. */
     executer(action) {
       const chanson = app.chansonCourante();
@@ -204,6 +218,9 @@
         case 'noir':
           app.basculerNoir();
           break;
+        case 'scores':
+          app.basculerScores();
+          break;
         case 'ouvrirEcran':
           P.sorties.ouvrir();
           break;
@@ -226,6 +243,7 @@
       const boutonNoir = document.getElementById('btn-noir');
       boutonNoir.classList.toggle('actif', app.noir);
       boutonNoir.title = app.noir ? 'Écrans de sortie au noir : cliquez pour réafficher' : 'Vider tous les écrans de sortie';
+      P.conduite.afficherScores(app);
       P.sorties.diffuser(app);
     }
   };
