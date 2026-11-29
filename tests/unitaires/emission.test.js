@@ -145,13 +145,13 @@ if (typeof require === 'function') require('../charger-noyau.js');
 
   groupe('Candidat et points en jeu', () => {
     test('par défaut : candidat 1, points non précisés', () => {
-      egal(emission.enJeu(emission.creer()), { candidat: 1, categorie: '' });
+      egal(emission.enJeu(emission.creer()), { candidat: 1, categorie: '', points: 0 });
     });
 
     test('on choisit d\'abord le candidat et les points, puis la chanson', () => {
       const em = melangee();
       emission.definirEnJeu(em, { candidat: 2, categorie: '40' });
-      egal(emission.enJeu(em), { candidat: 2, categorie: '40' });
+      egal(emission.enJeu(em), { candidat: 2, categorie: '40', points: 0 });
       emission.noterJeu(em, 'A');
       egal(emission.attribution(em, 'A'), { candidat: 2, categorie: '40' }, 'notés avec la chanson jouée');
       egal(emission.attribution(em, 'B'), null, 'rien pour une chanson pas encore jouée');

@@ -97,9 +97,8 @@
     champs.lignes = analyse.lignes;
     const resultat = chanson.creer(champs);
 
-    if (analyse.erreurs.length === 0 && chanson.motsATrouver(resultat).length === 0) {
-      ajouter(erreurs, null, 'aucun mot à trouver : entourez les mots à trouver de crochets [ ]');
-    }
+    // Un fichier sans crochets est accepté (retour d'essai 0.4.2) : la chanson
+    // se complète ensuite dans l'éditeur ; l'avertissement vient de valider().
 
     /* Avertissements de l'éditeur (fausses propositions, joker « 2 mots ») */
     if (erreurs.length === 0) {

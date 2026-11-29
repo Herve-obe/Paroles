@@ -169,10 +169,6 @@ if (typeof require === 'function') require('../charger-noyau.js');
       refuse(['# titre:   ', 'la [suite]'], 1, 'titre');
     });
 
-    test('aucun mot à trouver', () => {
-      refuse(['# titre: A', 'pas de crochets ici'], null, 'aucun mot');
-    });
-
     test('crochet non fermé sur la même ligne (décision 3)', () => {
       refuse(['# titre: A', 'intro', 'la [suite', 'du trou]'], 3, 'non fermé');
     });

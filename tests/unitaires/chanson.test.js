@@ -75,9 +75,10 @@ if (typeof require === 'function') require('../charger-noyau.js');
       vrai(v.erreurs.some((e) => e.toLowerCase().indexOf('titre') >= 0));
     });
 
-    test('aucun mot à trouver : erreur', () => {
+    test('aucun mot à trouver : avertissement seulement (retour d\'essai 0.4.2)', () => {
       const v = chanson.valider(creer('Pas de trou ici'));
-      vrai(v.erreurs.some((e) => e.toLowerCase().indexOf('aucun mot') >= 0));
+      egal(v.erreurs, []);
+      vrai(v.avertissements.some((e) => e.toLowerCase().indexOf('aucun mot') >= 0));
     });
 
     test('deux passages à trou séparés : erreur dans l\'analyse du texte', () => {

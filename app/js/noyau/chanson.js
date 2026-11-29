@@ -355,6 +355,11 @@
       verifierFausseProposition(chanson.faux2, nb).valide;
   }
 
+  /** Vrai si la chanson n'a aucun mot à trouver (signalée « sans trou » dans la conduite). */
+  function sansTrou(chanson) {
+    return motsATrouver(chanson).length === 0;
+  }
+
   /** Le joker « 2 mots » demande un passage à trou de plus de 2 mots. */
   function deuxMotsDisponible(chanson) {
     return motsATrouver(chanson).length > 2;
@@ -373,7 +378,9 @@
     if (!texte(chanson.titre)) erreurs.push('Le titre est obligatoire.');
 
     if (nb === 0) {
-      erreurs.push('Aucun mot à trouver : il faut marquer les mots à trouver.');
+      // Permis (retour d'essai 0.4.2) : la chanson est importée ou enregistrée
+      // pour être complétée plus tard ; la conduite la signale « sans trou ».
+      avertissements.push('Aucun mot à trouver : la chanson n\'a pas de passage à trou pour le jeu. Marquez les mots à trouver avec « Modifier ».');
     } else {
       const indices = lignesAvecTrou(chanson);
       if (indices[indices.length - 1] - indices[0] !== indices.length - 1) {
@@ -411,6 +418,7 @@
     texteParoles,
     motsATrouver,
     passage,
+    sansTrou,
     verifierFausseProposition,
     troisPropositionsDisponible,
     deuxMotsDisponible,

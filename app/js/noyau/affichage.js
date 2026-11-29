@@ -22,6 +22,13 @@
  *   'faux' (rouge, le mot proposé), 'corrige' (vert, le bon mot à la place
  *   d'un mot faux). Aucun statut « Bonne / Mauvaise réponse » n'est affiché :
  *   les couleurs des mots suffisent (retour d'essai 0.4.1).
+ * Au résultat et à la correction, un mot faux porte aussi « reserve » :
+ *   { texte, masque } du mot qui le remplacera (ou qu'il remplace). L'écran
+ *   de sortie lui garde la place de ce mot, invisible : rien ne bouge quand
+ *   la correction s'affiche (retour d'essai 0.4.2).
+ *
+ * Scores à l'antenne, sur demande de l'opérateur (retour d'essai 0.4.2) :
+ *   { noir: bool, type: 'scores', scores: [ { nom, points } ] }
  */
 (function (racine) {
   'use strict';
@@ -63,9 +70,12 @@
         const propose = jeu.proposition && jeu.proposition[k] ? jeu.proposition[k] : '';
         const masque = Paroles.mots.masquer(aTrouver[k].texte);
         if (revele) {
-          if (evaluation.mots[k].juste) mots.push({ texte: aTrouver[k].mot, masque: false, etat: 'juste' });
-          else if (jeu.phase === 'corrige') mots.push({ texte: aTrouver[k].mot, masque: false, etat: 'corrige' });
-          else mots.push({ texte: propose || masque, masque: !propose, etat: 'faux' });
+          // Le mot faux et son bon mot occupent la même place (la plus large des deux).
+          const faux = { texte: propose || masque, masque: !propose };
+          const bon = { texte: aTrouver[k].mot, masque: false };
+          if (evaluation.mots[k].juste) mots.push({ texte: bon.texte, masque: false, etat: 'juste' });
+          else if (jeu.phase === 'corrige') mots.push({ texte: bon.texte, masque: false, etat: 'corrige', reserve: faux });
+          else mots.push({ texte: faux.texte, masque: faux.masque, etat: 'faux', reserve: bon });
         } else if (propose) {
           mots.push({ texte: propose, masque: false, etat: jeu.phase === 'saisie' ? 'propose' : 'bloque' });
         } else {
@@ -86,11 +96,16 @@
    * @param {boolean} p.noir          bouton « Noir » enfoncé
    * @param {boolean} [p.ligneSuivante] false pour ne pas montrer la ligne suivante
    * @param {string} [p.accents]       'tolerant' ou 'strict' (lot 4)
+   * @param {boolean} [p.afficherScores] scores à l'antenne à la place des paroles
+   * @param {Array<{nom: string, points: number}>} [p.scores]
    */
   function calculer(p) {
     const noir = !!p.noir;
     const chanson = p.chanson;
     const jeu = p.jeu;
+    if (p.afficherScores) {
+      return { noir, type: 'scores', scores: (p.scores || []).map((s) => ({ nom: s.nom, points: s.points })) };
+    }
     if (!chanson || !jeu) return { noir, type: 'vide' };
 
     if (jeu.phase === 'chargee') {

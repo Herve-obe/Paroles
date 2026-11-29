@@ -60,14 +60,19 @@ if (typeof require === 'function') require('../charger-noyau.js');
       const a = calculer(SAISIE.concat([bloquer(['TOUS', '', 'matins', 'ete']), 'reveler']));
       egal(motsDuTrou(a), [
         { texte: 'tous', masque: false, etat: 'juste' },
-        { texte: '___', masque: true, etat: 'faux' },
-        { texte: 'matins', masque: false, etat: 'faux' },
+        { texte: '___', masque: true, etat: 'faux', reserve: { texte: 'les', masque: false } },
+        { texte: 'matins', masque: false, etat: 'faux', reserve: { texte: 'soirs', masque: false } },
         { texte: 'été', masque: false, etat: 'juste' }
       ]);
     });
 
-    test('au résultat, le bon mot d\'un mot faux n\'est pas encore envoyé', () => {
-      const texte = JSON.stringify(calculer(SAISIE.concat([bloquer(['tous', '', 'matins', '']), 'reveler'])));
+    test('au résultat, le bon mot d\'un mot faux n\'est pas affiché : il réserve seulement sa place', () => {
+      const mots = motsDuTrou(calculer(SAISIE.concat([bloquer(['tous', '', 'matins', '']), 'reveler'])));
+      egal(mots.map((m) => m.texte), ['tous', '___', 'matins', '_'.repeat(3)]);
+    });
+
+    test('avant le résultat, le bon mot n\'est jamais envoyé', () => {
+      const texte = JSON.stringify(calculer(SAISIE.concat([bloquer(['tous', '', 'matins', ''])])));
       faux(texte.indexOf('soirs') >= 0, 'soirs');
       faux(texte.indexOf('"les"') >= 0, 'les');
     });
@@ -76,8 +81,8 @@ if (typeof require === 'function') require('../charger-noyau.js');
       const a = calculer(SAISIE.concat([bloquer(['tous', '', 'matins', 'été']), 'reveler', 'corriger']));
       egal(motsDuTrou(a), [
         { texte: 'tous', masque: false, etat: 'juste' },
-        { texte: 'les', masque: false, etat: 'corrige' },
-        { texte: 'soirs', masque: false, etat: 'corrige' },
+        { texte: 'les', masque: false, etat: 'corrige', reserve: { texte: '___', masque: true } },
+        { texte: 'soirs', masque: false, etat: 'corrige', reserve: { texte: 'matins', masque: false } },
         { texte: 'été', masque: false, etat: 'juste' }
       ]);
     });
