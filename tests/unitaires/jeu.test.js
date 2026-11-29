@@ -88,9 +88,9 @@ if (typeof require === 'function') require('../charger-noyau.js');
       egal(jeu.etape(apres(['commencer', 'ligneSuivante', 'ligneSuivante', 'ligneSuivante']), chanson), 'trou');
     });
 
-    test('avant la révélation, le défilement s\'arrête à la dernière ligne du trou (décision 1)', () => {
-      const etat = apres(['commencer', 'ligneSuivante', 'ligneSuivante', 'ligneSuivante', 'ligneSuivante', 'ligneSuivante']);
-      egal(etat.ligne, 3);
+    test('le défilement continue après le trou, jusqu\'à la dernière ligne (retour d\'essai 0.4.0)', () => {
+      const etat = apres(['commencer', 'ligneSuivante', 'ligneSuivante', 'ligneSuivante', 'ligneSuivante', 'ligneSuivante', 'ligneSuivante']);
+      egal(etat.ligne, 5);
       faux(jeu.possible(etat, chanson, 'ligneSuivante'));
     });
 
@@ -117,8 +117,8 @@ if (typeof require === 'function') require('../charger-noyau.js');
       egal(jeu.lignesVisibles(apres(['commencer']), chanson, 3), [0, 1, 2]);
     });
 
-    test('la ligne qui suit le trou n\'est pas montrée avant la révélation', () => {
-      egal(jeu.lignesVisibles(apres(['commencer', 'ligneSuivante', 'ligneSuivante', 'ligneSuivante']), chanson, 3), [3]);
+    test('la ligne qui suit le trou est montrée comme ligne suivante', () => {
+      egal(jeu.lignesVisibles(apres(['commencer', 'ligneSuivante', 'ligneSuivante', 'ligneSuivante']), chanson, 3), [3, 4, 5]);
     });
 
     test('aucune ligne visible tant que la chanson n\'a pas commencé', () => {
@@ -127,7 +127,8 @@ if (typeof require === 'function') require('../charger-noyau.js');
 
     test('ligneSuivanteIndex donne la ligne repérée comme suivante, ou null', () => {
       egal(jeu.ligneSuivanteIndex(apres(['commencer']), chanson), 1);
-      egal(jeu.ligneSuivanteIndex(apres(['commencer', 'ligneSuivante', 'ligneSuivante', 'ligneSuivante']), chanson), null);
+      egal(jeu.ligneSuivanteIndex(apres(['commencer', 'ligneSuivante', 'ligneSuivante', 'ligneSuivante']), chanson), 4);
+      egal(jeu.ligneSuivanteIndex(apres(['commencer', 'ligneSuivante', 'ligneSuivante', 'ligneSuivante', 'ligneSuivante', 'ligneSuivante']), chanson), null);
     });
   });
 

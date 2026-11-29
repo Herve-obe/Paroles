@@ -17,11 +17,27 @@
     entete.textContent = '';
     zone.textContent = '';
 
+    // Candidat et points en jeu (choisis dans la conduite, indépendamment des chansons).
+    const enJeu = P.emission.enJeu(app.emission);
+    const pointsEnJeu = P.chanson.categorie(enJeu.categorie);
+    const badgeJeu = document.createElement('span');
+    badgeJeu.className = 'badge-en-jeu';
+    badgeJeu.textContent = 'En jeu : ' + [P.emission.nomCandidat(app.emission, enJeu.candidat), pointsEnJeu && pointsEnJeu.libelle].filter(Boolean).join(' · ') +
+      (pointsEnJeu && pointsEnJeu.points === null ? ' (' + P.emission.pointsEnJeu(app.emission) + ' points)' : '');
+    // Rappel quand les scores remplacent les paroles à l'antenne.
+    const badges = [badgeJeu];
+    if (app.scoresAffiches) {
+      const badgeScores = document.createElement('span');
+      badgeScores.className = 'badge-scores';
+      badgeScores.textContent = 'Scores à l\'antenne';
+      badges.unshift(badgeScores);
+    }
+
     if (!chanson) {
       const h2 = document.createElement('h2');
       h2.id = 'titre-chanson';
       h2.textContent = 'Aucune chanson chargée';
-      entete.appendChild(h2);
+      entete.append(h2, ...badges);
       const message = document.createElement('p');
       message.className = 'message-centre';
       message.textContent = 'Sélectionnez une chanson dans la conduite puis cliquez sur « Charger » (ou double-cliquez dessus).';
@@ -29,7 +45,7 @@
       return;
     }
 
-    // En-tête : titre, artiste, candidat, catégorie, mode.
+    // En-tête : titre, artiste, thème ; à droite, le candidat et les points en jeu.
     const infos = document.createElement('div');
     infos.className = 'entete-infos';
     const h2 = document.createElement('h2');
@@ -37,19 +53,17 @@
     h2.textContent = chanson.titre;
     const details = document.createElement('div');
     details.className = 'discret';
-    const categorie = P.chanson.categorie(chanson.categorie);
-    [chanson.artiste, P.emission.nomCandidat(app.emission, chanson.candidat), categorie && categorie.libelle, chanson.theme]
+    [chanson.artiste, chanson.theme]
       .filter(Boolean)
       .forEach((texte) => {
         const s = document.createElement('span');
         s.textContent = texte;
         details.appendChild(s);
       });
+    // Chanson sans mots à trouver : signalée (elle se déroule, sans saisie possible).
+    if (P.chanson.sansTrou(chanson)) details.prepend(P.conduite.pastilleSansTrou());
     infos.append(h2, details);
-    const mode = document.createElement('span');
-    mode.className = 'badge-mode';
-    mode.textContent = chanson.mode;
-    entete.append(infos, mode);
+    entete.append(infos, ...badges);
 
     // Titre affiché à l'antenne (étape « Chanson chargée »).
     if (app.jeu.titre) {

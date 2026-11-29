@@ -47,7 +47,50 @@
   overflow: hidden;
   text-align: center;
 }
-.scene .mot.masque { letter-spacing: .16em; margin: 0 .2em; }
+.scene .masque { letter-spacing: .16em; margin: 0 .2em; }
+
+/* Mot faux au résultat (et bon mot à la correction) : superposé au mot qui le
+   remplacera, invisible, pour garder la place du plus large des deux. Rien ne
+   bouge quand la correction s'affiche (retour d'essai 0.4.2). */
+.scene .mot.avec-reserve { display: inline-grid; justify-items: center; }
+.scene .mot.avec-reserve > span { grid-area: 1 / 1; }
+.scene .mot-reserve { visibility: hidden; }
+
+/* Couleurs du jeu (section 11, réglables au lot 6) : proposé, bloqué, juste, faux.
+   La correction (bon mot à la place d'un mot faux) est verte, comme un mot juste
+   (retour d'essai 0.4.0). */
+.scene {
+  --propose: #ffd60a;
+  --bloque: #3a8dff;
+  --juste: #2fbf5b;
+  --faux: #ef3b36;
+}
+.scene .mot.etat-propose { color: var(--propose); }
+.scene .mot.etat-bloque { color: var(--bloque); }
+.scene .mot.etat-juste,
+.scene .mot.etat-corrige { color: var(--juste); }
+.scene .mot.etat-faux { color: var(--faux); }
+
+/* Statut « Bonne réponse » / « Mauvaise réponse » (section 9.3). */
+.scene .statut-sortie {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  margin-top: -.62em;
+  white-space: nowrap;
+  font-size: 72px;
+  line-height: 1.24;
+  padding: 0 .5em;
+  border-radius: .3em;
+  color: #ffffff;
+  opacity: 0;
+  translate: -50% 0;
+  transition: opacity .3s ease;
+}
+.scene .statut-sortie.visible { opacity: 1; }
+.scene .statut-sortie.bonne { background: var(--juste); }
+.scene .statut-sortie.mauvaise { background: var(--faux); }
+.scene[data-mode="incrustation"] .statut-sortie { font-size: 48px; }
 .scene .titre-sortie { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: center; }
 
 /* ---------- Prompteur : fond sombre, gros caractères, pour le candidat ---------- */
@@ -69,7 +112,7 @@
   border-radius: 22px;
   overflow: hidden;
   opacity: 0;
-  transition: opacity var(--fondu-titre, .6s) ease;
+  transition: opacity var(--fondu-titre, .6s) ease, height .35s ease-out;
 }
 .scene .bandeau-incrustation.visible { opacity: 1; }
 .scene[data-mode="incrustation"] .calque { left: 56px; right: 56px; }
@@ -78,6 +121,27 @@
 .scene[data-mode="incrustation"] .titre-sortie { gap: 6px; }
 .scene[data-mode="incrustation"] .titre { font-size: 64px; }
 .scene[data-mode="incrustation"] .artiste { font-size: 40px; color: #c9d2dc; font-weight: 400; }
+
+/* ---------- Scores à l'antenne (sur demande de l'opérateur) ---------- */
+.scene .scores-sortie { position: absolute; inset: 0; display: flex; justify-content: center; align-items: center; white-space: nowrap; }
+.scene .score-points { color: var(--propose); }
+/* Prompteur : un candidat par ligne, le nom à gauche, les points à droite. */
+.scene[data-mode="prompteur"] .scores-sortie {
+  flex-direction: column;
+  gap: 34px;
+  font-size: 96px;
+}
+.scene[data-mode="prompteur"] .score-ligne {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  column-gap: 80px;
+  width: 1400px;
+  max-width: 100%;
+}
+.scene[data-mode="prompteur"] .score-nom { overflow: hidden; text-overflow: ellipsis; }
+/* Incrustation : tous les candidats sur une ligne du bandeau. */
+.scene[data-mode="incrustation"] .scores-sortie { gap: 90px; font-size: 60px; overflow: hidden; }
+.scene[data-mode="incrustation"] .score-ligne { display: flex; gap: 24px; }
 
 /* ---------- Fenêtre de sortie ---------- */
 body.sortie {

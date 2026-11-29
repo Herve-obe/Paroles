@@ -75,9 +75,10 @@ if (typeof require === 'function') require('../charger-noyau.js');
       vrai(v.erreurs.some((e) => e.toLowerCase().indexOf('titre') >= 0));
     });
 
-    test('aucun mot à trouver : erreur', () => {
+    test('aucun mot à trouver : avertissement seulement (retour d\'essai 0.4.2)', () => {
       const v = chanson.valider(creer('Pas de trou ici'));
-      vrai(v.erreurs.some((e) => e.toLowerCase().indexOf('aucun mot') >= 0));
+      egal(v.erreurs, []);
+      vrai(v.avertissements.some((e) => e.toLowerCase().indexOf('aucun mot') >= 0));
     });
 
     test('deux passages à trou séparés : erreur dans l\'analyse du texte', () => {
@@ -105,8 +106,9 @@ if (typeof require === 'function') require('../charger-noyau.js');
   groupe('Modèle de chanson', () => {
     test('les valeurs par défaut sont posées', () => {
       const c = chanson.creer({ titre: 'A' });
-      egal(c.candidat, 1);
-      egal(c.mode, 'ORCHESTRE');
+      egal(c.theme, '');
+      egal(c.candidat, undefined, 'le candidat se choisit au moment de jouer');
+      egal(c.mode, undefined, 'plus de mode ORCHESTRE / PLAYBACK');
       egal(c.lignes, []);
       vrai(typeof c.id === 'string' && c.id.length > 0);
     });

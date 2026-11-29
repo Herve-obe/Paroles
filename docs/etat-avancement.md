@@ -2,7 +2,117 @@
 
 Journal des versions livrées, la plus récente en tête (protocole de livraison, étape 3). Chaque version est construite et testée par la CI ; elle n'est « validée » qu'une fois essayée par Hervé.
 
-## Situation actuelle : 0.3.2
+## Situation actuelle : 0.4.4
+
+Livrée le 29 novembre 2026. Correctif du lot 4 après l'essai de la 0.4.3.
+
+**Ce qui change**
+
+- Glisser-déposer réparé : dans la 0.4.3, déposer un fichier `.txt` ou un dossier sur la fenêtre n'importait rien, sans message. Cause : sur une page ouverte par double-clic, Chrome et Edge refusent l'ancienne méthode de lecture des éléments déposés (erreur « EncodingError »), et l'erreur n'était pas affichée. Paroles utilise maintenant la méthode récente (poignées de fichiers), qui fonctionne pour les fichiers comme pour les dossiers ; s'il reste un problème de lecture, un message le dit et propose « Importer un dossier ».
+- Nouveau test de l'interface avec un vrai dépôt de fichiers et de dossier du disque : il reproduisait la panne de la 0.4.3.
+- Menu « Points » d'« En jeu » : « Non précisés » supprimé, il démarre sur 10 points.
+
+**Pourquoi** : retours d'Hervé après l'essai de la 0.4.3 (le comptage des points, signalé d'abord, fonctionne : erreur de manipulation).
+
+**Ce qui reste ouvert**
+
+- Essai de la 0.4.4 par Hervé (glisser-déposer depuis l'Explorateur Windows), puis validation du lot 4.
+- Les scores ne survivent pas encore à un rechargement de la page (sauvegarde automatique : lot 6).
+- Sortie key et fill : réponse du collègue attendue (logiciel OBS ou vMix), puis essai en régie.
+- Lots 5 à 7 : jokers et « Rejouer la chanson » ; préférences, raccourcis modifiables, sauvegarde et journal ; « La même chanson ».
+
+## Version 0.4.3
+
+Livrée le 29 novembre 2026. Correctif du lot 4 après l'essai de la 0.4.2, avec une fonction nouvelle demandée par Hervé : le comptage des points.
+
+**Ce qui change**
+
+- Glisser-déposer d'un dossier entier : ses fichiers `.txt` sont importés (sous-dossiers compris, autres fichiers ignorés), sans message d'erreur.
+- Un `.txt` sans mots à trouver est importé pour être complété dans Paroles : alerte dans le compte rendu d'import, pastille « sans trou » dans la conduite et dans la chanson en cours ; la chanson se déroule mais n'ouvre aucune saisie. L'éditeur l'enregistre aussi (avertissement).
+- Scores de toute l'émission, tout ou rien : une bonne réponse rapporte les points en jeu, une mauvaise 0. « La même chanson » et « Finale » : valeur saisie à la main dans « En jeu ». Bloc « Scores » sous « En jeu ». « Candidats et scores… » : ajustement à la main, « Remettre les scores à zéro ».
+- « Afficher les scores » (touche S) : les deux écrans de sortie montrent les scores à la place des paroles ; second appui, action de jeu ou chargement d'une chanson : retour aux paroles.
+- Correction sans décalage : dès la révélation, chaque mot faux occupe la place du plus long des deux (mot proposé ou bon mot) ; le bon mot le remplace sans faire bouger la ligne.
+- Corrigé : recharger une chanson déjà jouée effaçait aussitôt son résultat (et ses points) ; elle le garde maintenant tant qu'elle n'a pas recommencé.
+
+**Pourquoi** : retours d'Hervé après l'essai de la 0.4.2.
+
+**Ce qui reste ouvert**
+
+- Essai de la 0.4.3 par Hervé, puis validation du lot 4.
+- Les scores ne survivent pas encore à un rechargement de la page (sauvegarde automatique : lot 6).
+- Sortie key et fill : réponse du collègue attendue (logiciel OBS ou vMix), puis essai en régie.
+- Lots 5 à 7 : jokers et « Rejouer la chanson » ; préférences, raccourcis modifiables, sauvegarde et journal ; « La même chanson ».
+- Non vérifiable hors du PC d'exploitation : glisser-déposer d'un vrai dossier de l'Explorateur Windows, plein écran sur un second moniteur, rendu au mélangeur.
+
+## Version 0.4.2
+
+Livrée le 29 novembre 2026. Correctif du lot 4 après l'essai de la 0.4.1.
+
+**Ce qui change**
+
+- Plus aucun statut à l'écran (ni « Bonne réponse », ni « Mauvaise réponse ») : les couleurs des mots suffisent. Le résultat reste noté dans la conduite pour l'opérateur.
+- « En jeu » en haut de la conduite : le candidat et les points se choisissent d'abord, indépendamment des chansons ; la chanson jouée garde ceux en jeu au moment où le résultat est révélé.
+- Conduite classée automatiquement par thème (ordre alphabétique, sans thème à la fin), ordre choisi à la main à l'intérieur d'un thème, filtre par thème ; flèches haut et bas et « Chanson suivante » suivent cet ordre et le filtre.
+- « Importer un dossier » : tous les fichiers `.txt` d'un dossier d'un coup.
+- Plus de mode ORCHESTRE / PLAYBACK ; plus de `candidat`, `categorie` ni `mode` dans le `.txt` (les anciennes lignes sont ignorées sans message) ; exemples mis à jour.
+
+**Pourquoi** : retours d'Hervé après l'essai de la 0.4.1.
+
+**Ce qui reste ouvert**
+
+- Essai de la 0.4.2 par Hervé, puis validation du lot 4.
+- Sortie key et fill : logiciel retenu (OBS ou vMix), essai de capture et de détourage en régie.
+- Lots 5 à 7 : jokers et « Rejouer la chanson » ; préférences, raccourcis modifiables, sauvegarde et journal ; « La même chanson ».
+- Non vérifiable hors du PC d'exploitation : plein écran sur un second moniteur, rendu au mélangeur.
+
+## Version 0.4.1
+
+Livrée le 28 novembre 2026. Correctif du lot 4 après l'essai de la 0.4.0.
+
+**Ce qui change**
+
+- Candidat et points choisis dans la conduite, à part de la chanson (menus « Candidat » et « Points » de la chanson sélectionnée) ; « Candidats… » modifie les noms et le nombre de candidats ; l'éditeur n'a plus ces champs ; l'export reprend les choix de la conduite.
+- Défilement libre jusqu'à la fin de la chanson, y compris après le passage à trou ; « Saisir la proposition » possible au trou ou après.
+- La frappe de la proposition ne s'affiche plus en direct : Entrée la valide et l'affiche en jaune ; une case non validée est bordée d'orange ; Ctrl+Entrée bloque avec les cases telles qu'elles sont.
+- Révélation en deux temps : R révèle tout le résultat (justes en vert, faux en rouge) avec le statut ; Maj+R affiche la correction (bons mots en vert). Plus de délai de 1,5 s, plus de révélation mot par mot.
+- Fond de l'incrustation au choix sous les aperçus : noir, vert, bleu (bandeau gris anthracite), magenta (découpe pour OBS ou vMix) ; texte d'aide de la fenêtre de sortie masqué après 4 s sans mouvement de la souris.
+- Corrigé : à l'étape « Passage à trou », le bouton « Ligne suivante » apparaissait deux fois ; après l'annulation d'un blocage, les cases perdaient ce qui avait été tapé sans être validé.
+
+**Pourquoi** : retours d'Hervé après l'essai de la 0.4.0 ; réponse à la demande key et fill du formateur en technique vidéo.
+
+**Sortie key et fill** : on reste sur une application HTML. La carte DeckLink est pilotée par un logiciel tiers (OBS ou vMix, réponse du collègue attendue) qui capture la fenêtre d'incrustation de Paroles sur fond magenta, la détoure et sort fill et key vers le mélangeur. À essayer en régie.
+
+**Essai d'Hervé** : le reste fonctionne ; retours traités dans la 0.4.2 (plus de statut à l'écran, candidat et points choisis d'abord, thème pour classer la conduite, plus de mode ni de candidat ou catégorie dans le `.txt`).
+
+## Version 0.4.0
+
+Livrée le 28 novembre 2026. Lot 4 : saisie de la proposition, blocage, révélation, correction et statut.
+
+**Ce qui change**
+
+- « Saisir la proposition » (Entrée) au passage à trou : une case par mot à trouver ; Espace, Tab ou Entrée passe à la case suivante, Maj+Tab revient ; chaque lettre part en jaune sur les écrans de sortie.
+- De la saisie à la révélation, toutes les lignes du trou ensemble sur les écrans ; dans l'incrustation, le bandeau s'agrandit le temps du jeu (réponse d'Hervé).
+- « Bloquer » (Ctrl+Entrée ; Entrée seule ne bloque jamais) : proposition en bleu, cases verrouillées ; « Débloquer » avec confirmation tant que rien n'est révélé.
+- Suggestion « Juste » / « Faux » par mot, basculable d'un clic par l'opérateur.
+- « Révéler le mot suivant » (R), « Tout révéler » (Maj+R) : juste en vert ; faux ou case vide en rouge, remplacé 1,5 s plus tard par le bon mot en blanc sur rouge ; puis « Bonne réponse » ou « Mauvaise réponse ».
+- Résultat inscrit dans la conduite ; « Chanson suivante » ; « Ligne suivante » pour la suite de la chanson après le trou.
+- « Annuler la dernière action » couvre les nouvelles actions, case par case pour la saisie.
+- CI : outils GitHub mis à jour (fin de l'avertissement sur l'ancienne version de Node.js).
+
+**Pourquoi** : lot 4 du cahier des charges, après validation du lot 3.
+
+**Demande nouvelle, acceptée par Hervé : sortie « découpe et remplissage » (key et fill)**
+
+Demande du formateur en technique vidéo : sortir le bandeau d'incrustation en deux signaux, remplissage (fill) et découpe (key), vers le mélangeur Sony MVS-3000A, idéalement par une carte Blackmagic DeckLink à deux sorties SDI.
+
+- Une page web ne peut pas piloter une carte DeckLink : seul un logiciel qui utilise le pilote Blackmagic (Desktop Video) le peut, et toutes les cartes ne savent pas sortir fill et key (par exemple DeckLink Duo 2, 4K Extreme 12G, 8K Pro, Studio 4K : oui ; Mini Monitor, SDI 4K : non, d'après une liste tierce à vérifier sur la fiche du modèle).
+- Piste avec la DeckLink : OBS Studio (gratuit) capture la sortie d'incrustation et l'envoie à la carte avec son « keyer » réglé sur « External » (fill et key sur deux sorties SDI). À vérifier sur le matériel : modèle de carte, installation d'OBS sur le PC d'exploitation, réglage de la capture.
+- Piste sans DeckLink : deux écrans de sortie « remplissage » et « découpe » dans Paroles, sur deux sorties de la carte graphique, chacune suivie d'un convertisseur HDMI vers SDI.
+- À trancher : la piste retenue (selon le matériel), puis le lot où la faire.
+
+**Essai d'Hervé** : retours traités dans la 0.4.1 (candidat et points dans la conduite, défilement libre après le trou, proposition validée par Entrée, révélation en deux temps R puis Maj+R).
+
+## Version 0.3.2
 
 Livrée le 27 novembre 2026. Correctif du lot 3 après l'essai de la 0.3.1.
 
@@ -18,13 +128,7 @@ Livrée le 27 novembre 2026. Correctif du lot 3 après l'essai de la 0.3.1.
 - Prompteur conservé tel quel : la ligne chantée disparaît aussitôt ; l'effet « rouleau » envisagé pour le lot 4 est abandonné.
 - Choix de la couleur du fond d'incrustation (noir, vert, bleu) : au lot 6, avec les préférences.
 
-**Ce qui reste ouvert**
-
-- Essai de la 0.3.2 par Hervé, puis validation du lot 3.
-- Lot 4 : à trancher, l'affichage de l'incrustation de la saisie à la révélation quand le passage à trou s'étend sur plusieurs lignes (la décision 4 prévoit toutes les lignes du trou ensemble).
-- Lots 4 à 7 : saisie, blocage, révélation et statut ; jokers ; préférences, raccourcis modifiables, sauvegarde et journal ; « La même chanson ».
-- CI : mettre à jour les outils GitHub (avertissement sur l'ancienne version de Node.js, sans effet sur le résultat).
-- Non vérifiable hors du PC d'exploitation : plein écran sur un second moniteur.
+**Essai d'Hervé** : concluant sur tous les points ; **lot 3 validé** le 28 novembre 2026.
 
 ## Version 0.3.1
 

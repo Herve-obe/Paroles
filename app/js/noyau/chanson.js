@@ -3,11 +3,12 @@
  * avec crochets, et contrôles faits à l'enregistrement.
  * Référence : cahier des charges, sections 4.1, 4.2 et 4.3.
  *
- * Une chanson est un objet simple (enregistrable tel quel en JSON) :
+ * Une chanson est un objet simple (enregistrable tel quel en JSON).
+ * Le candidat et les points ne lui appartiennent pas : ils se choisissent au
+ * moment de jouer (retour d'essai 0.4.1). Il n'y a plus de mode
+ * ORCHESTRE / PLAYBACK.
  *   {
- *     id, titre, artiste, candidat (numéro 1 à 4), categorie ('10'...'50',
- *     'meme', 'finale' ou ''), theme, mode ('ORCHESTRE' ou 'PLAYBACK'),
- *     note, faux1, faux2,
+ *     id, titre, artiste, theme (sert à classer la conduite), note, faux1, faux2,
  *     lignes: [ { mots: [ { texte: 'toi,', aTrouver: true }, ... ] }, ... ]
  *   }
  * Chaque « mot » garde sa ponctuation collée (« toi, ») pour l'affichage
@@ -20,7 +21,7 @@
 
   const Paroles = (racine.Paroles = racine.Paroles || {});
 
-  /* Catégories possibles (section 4.1) ; la catégorie donne les points. */
+  /* Points en jeu (choisis au moment de jouer) : 10 à 50, La même chanson, Finale. */
   const CATEGORIES = [
     { code: '10', libelle: '10 points', points: 10 },
     { code: '20', libelle: '20 points', points: 20 },
@@ -31,7 +32,6 @@
     { code: 'finale', libelle: 'Finale', points: null }
   ];
 
-  const MODES = ['ORCHESTRE', 'PLAYBACK'];
   const CANDIDAT_MAX = 4;
 
   let compteurId = 0;
@@ -58,15 +58,11 @@
    */
   function creer(champs) {
     const c = champs || {};
-    const candidat = parseInt(c.candidat, 10);
     return {
       id: c.id || nouvelId(),
       titre: texte(c.titre),
       artiste: texte(c.artiste),
-      candidat: candidat >= 1 && candidat <= CANDIDAT_MAX ? candidat : 1,
-      categorie: categorie(c.categorie) ? c.categorie : '',
       theme: texte(c.theme),
-      mode: c.mode === 'PLAYBACK' ? 'PLAYBACK' : 'ORCHESTRE',
       note: texte(c.note),
       faux1: texte(c.faux1),
       faux2: texte(c.faux2),
@@ -359,6 +355,11 @@
       verifierFausseProposition(chanson.faux2, nb).valide;
   }
 
+  /** Vrai si la chanson n'a aucun mot à trouver (signalée « sans trou » dans la conduite). */
+  function sansTrou(chanson) {
+    return motsATrouver(chanson).length === 0;
+  }
+
   /** Le joker « 2 mots » demande un passage à trou de plus de 2 mots. */
   function deuxMotsDisponible(chanson) {
     return motsATrouver(chanson).length > 2;
@@ -377,7 +378,9 @@
     if (!texte(chanson.titre)) erreurs.push('Le titre est obligatoire.');
 
     if (nb === 0) {
-      erreurs.push('Aucun mot à trouver : il faut marquer les mots à trouver.');
+      // Permis (retour d'essai 0.4.2) : la chanson est importée ou enregistrée
+      // pour être complétée plus tard ; la conduite la signale « sans trou ».
+      avertissements.push('Aucun mot à trouver : la chanson n\'a pas de passage à trou pour le jeu. Marquez les mots à trouver avec « Modifier ».');
     } else {
       const indices = lignesAvecTrou(chanson);
       if (indices[indices.length - 1] - indices[0] !== indices.length - 1) {
@@ -404,7 +407,6 @@
 
   Paroles.chanson = {
     CATEGORIES,
-    MODES,
     CANDIDAT_MAX,
     categorie,
     creer,
@@ -416,6 +418,7 @@
     texteParoles,
     motsATrouver,
     passage,
+    sansTrou,
     verifierFausseProposition,
     troisPropositionsDisponible,
     deuxMotsDisponible,

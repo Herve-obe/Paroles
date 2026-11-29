@@ -26,15 +26,7 @@
         <div class="editeur-champs">
           <label class="champ"><span>Titre <span class="obligatoire">*</span></span><input name="titre" maxlength="200"></label>
           <label class="champ"><span>Artiste</span><input name="artiste" maxlength="200"></label>
-          <label class="champ"><span>Candidat</span><select name="candidat"></select></label>
-          <label class="champ"><span>Catégorie</span><select name="categorie"></select></label>
           <label class="champ"><span>Thème</span><input name="theme" maxlength="200" placeholder="par exemple : Années 80"></label>
-          <div class="champ"><span>Mode (information pour l'opérateur)</span>
-            <div class="champ-radio">
-              <label><input type="radio" name="mode" value="ORCHESTRE"> ORCHESTRE</label>
-              <label><input type="radio" name="mode" value="PLAYBACK"> PLAYBACK</label>
-            </div>
-          </div>
           <label class="champ"><span id="libelle-faux1">Fausse proposition 1</span><input name="faux1"><span class="etat-champ" data-etat="faux1"></span></label>
           <label class="champ"><span id="libelle-faux2">Fausse proposition 2</span><input name="faux2"><span class="etat-champ" data-etat="faux2"></span></label>
           <label class="champ"><span>Note libre</span><textarea name="note" rows="3"></textarea></label>
@@ -76,22 +68,10 @@
 
     q('#editeur-titre').textContent = chanson ? 'Modifier la chanson' : 'Nouvelle chanson';
 
-    // Listes déroulantes : candidats de l'émission et catégories.
-    const selectCandidat = champ('candidat');
-    const nbCandidats = Math.max(app.emission.candidats.length, chanson ? chanson.candidat : 1);
-    for (let n = 1; n <= nbCandidats; n += 1) {
-      selectCandidat.add(new Option(n + ' : ' + P.emission.nomCandidat(app.emission, n), String(n)));
-    }
-    const selectCategorie = champ('categorie');
-    selectCategorie.add(new Option('Non précisée', ''));
-    P.chanson.CATEGORIES.forEach((c) => selectCategorie.add(new Option(c.libelle, c.code)));
-
-    // Valeurs de départ.
+    // Valeurs de départ. Le candidat et les points ne sont pas dans l'éditeur :
+    // ils se choisissent au moment de jouer (« En jeu », dans la conduite).
     const c = chanson || P.chanson.creer({});
     ['titre', 'artiste', 'theme', 'faux1', 'faux2', 'note'].forEach((nom) => { champ(nom).value = c[nom]; });
-    selectCandidat.value = String(c.candidat);
-    selectCategorie.value = c.categorie;
-    voile.querySelector('input[name="mode"][value="' + c.mode + '"]').checked = true;
     champ('paroles').value = chanson ? P.chanson.texteParoles(chanson) : '';
 
     session = { app, origine: chanson, modifie: false, voile, champ, q };
@@ -123,15 +103,11 @@
     const P = Paroles;
     const champ = session.champ;
     const analyse = P.chanson.analyserTexte(champ('paroles').value);
-    const mode = session.voile.querySelector('input[name="mode"]:checked');
     const chanson = P.chanson.creer({
       id: session.origine ? session.origine.id : undefined,
       titre: champ('titre').value,
       artiste: champ('artiste').value,
-      candidat: champ('candidat').value,
-      categorie: champ('categorie').value,
       theme: champ('theme').value,
-      mode: mode ? mode.value : 'ORCHESTRE',
       note: champ('note').value,
       faux1: champ('faux1').value,
       faux2: champ('faux2').value,

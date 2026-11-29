@@ -61,8 +61,30 @@ body.operateur { display: flex; flex-direction: column; height: 100vh; overflow:
 /* ---------- Conduite ---------- */
 .barre-outils { display: flex; flex-wrap: wrap; gap: 6px; padding: 0 14px 10px; border-bottom: 1px solid var(--bord); }
 .barre-outils button { padding: 5px 9px; font-size: 14px; }
+/* Candidat et points de la chanson sélectionnée */
+.attribution { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; padding: 8px 14px; border-bottom: 1px solid var(--bord); font-size: 13px; color: var(--texte-2); }
+.attribution label { display: flex; align-items: center; gap: 6px; }
+.attribution select { padding: 4px 6px; font-size: 13px; max-width: 150px; }
+.attribution button { padding: 4px 8px; font-size: 13px; margin-left: auto; }
+.liste-candidats { display: grid; gap: 8px; }
+.liste-candidats p { margin: 0 0 4px; }
+.liste-candidats label { display: grid; grid-template-columns: 90px 1fr; align-items: center; gap: 8px; color: var(--texte); }
+/* Fond de l'incrustation */
+.choix-fond { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; padding: 8px 18px 0; border-top: 1px solid var(--bord); background: var(--panneau); font-size: 13px; color: var(--texte-2); }
+.choix-fond label { display: flex; align-items: center; gap: 6px; }
+.choix-fond select { padding: 4px 6px; font-size: 13px; }
+.case-mot.non-valide { border-color: var(--avertissement); box-shadow: 0 0 0 1px var(--avertissement); }
+/* Candidat et points en jeu ; filtre de thème ; en-têtes de thème */
+.en-jeu .en-jeu-titre { font-weight: 700; color: var(--antenne); text-transform: uppercase; font-size: 12px; letter-spacing: .05em; }
+.filtre { padding: 6px 14px; border-bottom: 1px solid var(--bord); font-size: 13px; color: var(--texte-2); }
+.filtre label { display: flex; align-items: center; gap: 6px; }
+.filtre select { flex: 1 1 auto; padding: 4px 6px; font-size: 13px; min-width: 0; }
+.liste-conduite li.groupe-theme { display: block; cursor: default; padding: 10px 10px 4px; font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; color: var(--selection); border: 0; }
+.liste-conduite li.groupe-theme::before { content: none; }
+.liste-conduite li.groupe-theme:hover { background: transparent; }
+.badge-en-jeu { font-size: 13px; font-weight: 700; padding: 3px 10px; border-radius: 6px; border: 1px solid var(--antenne); color: var(--antenne); white-space: nowrap; align-self: center; }
 .liste-conduite { list-style: none; margin: 0; padding: 8px; overflow-y: auto; flex: 1 1 auto; counter-reset: conduite; }
-.liste-conduite li {
+.liste-conduite li[data-id] {
   counter-increment: conduite;
   display: grid;
   grid-template-columns: 26px 1fr auto;
@@ -140,12 +162,31 @@ body.operateur { display: flex; flex-direction: column; height: 100vh; overflow:
 .etape-message { color: var(--texte-2); padding: 12px 0; }
 .actions-chanson { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
 .actions-chanson button { padding: 8px 6px; }
+/* Proposition du candidat : une case par mot à trouver (section 6) */
+.bloc-proposition { margin-top: 14px; padding: 10px 12px; border: 1px solid var(--bord); border-radius: var(--rayon); background: var(--panneau); }
+.bloc-proposition h3 { font-size: 14px; color: var(--texte-2); margin-bottom: 8px; }
+.aide-proposition { margin: 0; font-size: 13px; color: var(--texte-3); }
+.liste-cases { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.liste-cases li { display: grid; grid-template-columns: 52px 1fr auto; align-items: center; gap: 8px; }
+.numero-case { font-size: 12px; color: var(--texte-3); }
+.case-mot { font-size: 18px; padding: 6px 9px; min-width: 0; border-color: var(--bord); color: var(--propose); }
+.case-mot:disabled { color: var(--bloque); opacity: 1; background: var(--panneau-2); }
+.case-mot.revele:disabled { color: var(--texte); }
+.case-mot:focus { border-color: var(--propose); outline: none; box-shadow: 0 0 0 2px rgba(255, 214, 10, .35); }
+.bascule-mot { min-width: 70px; padding: 5px 8px; font-size: 13px; font-weight: 700; }
+.bascule-mot.juste { color: #0c2b16; background: var(--juste); border-color: var(--juste); }
+.bascule-mot.faux { color: #fff; background: var(--faux); border-color: var(--faux); }
+.bascule-mot.modifie { box-shadow: 0 0 0 2px var(--texte); }
+.bascule-mot[hidden] { display: none; }
+.etat.resultat-bonne { color: var(--juste); border-color: var(--juste); }
+.etat.resultat-mauvaise { color: var(--faux); border-color: var(--faux); }
+
 .cadre-a-venir { margin-top: 14px; padding: 10px 12px; border: 1px dashed var(--bord); border-radius: var(--rayon); color: var(--texte-3); }
 .cadre-a-venir h3 { font-size: 14px; color: var(--texte-2); }
 .cadre-a-venir p { margin: 4px 0 0; font-size: 13px; }
 /* Aperçus des écrans de sortie, côte à côte sous la chanson en cours
    (même rendu que les fenêtres de sortie) */
-.apercus { flex: 0 0 auto; display: grid; grid-template-columns: 1fr 1fr; gap: 12px; padding: 10px 18px 12px; border-top: 1px solid var(--bord); background: var(--panneau); }
+.apercus { flex: 0 0 auto; display: grid; grid-template-columns: 1fr 1fr; gap: 12px; padding: 8px 18px 12px; background: var(--panneau); }
 .apercu-sortie { margin: 0; min-width: 0; }
 .apercu-nom { font-size: 13px; color: var(--texte-2); margin-bottom: 4px; }
 .apercu-cadre { position: relative; width: 100%; max-height: 26vh; aspect-ratio: 16 / 9; overflow: hidden; border: 1px solid var(--bord); border-radius: 6px; background: #000; }
@@ -232,3 +273,24 @@ body.operateur { display: flex; flex-direction: column; height: 100vh; overflow:
   .bouton-etape { min-height: 54px; font-size: 18px; }
   .bandeau-boutons button { padding: 6px 9px; font-size: 13px; }
 }
+
+/* ---------- 0.4.3 : scores, valeur des points, chansons sans trou ---------- */
+/* Valeur saisie à la main pour « La même chanson » et « Finale » */
+.attribution input[type="number"] { width: 70px; padding: 4px 6px; font-size: 13px; }
+.attribution label[hidden] { display: none; }
+/* Scores de toute l'émission */
+.scores { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; padding: 8px 14px; border-bottom: 1px solid var(--bord); font-size: 13px; color: var(--texte-2); }
+.scores .en-jeu-titre { font-weight: 700; color: var(--antenne); text-transform: uppercase; font-size: 12px; letter-spacing: .05em; }
+.scores-liste { display: flex; flex-wrap: wrap; gap: 4px 12px; color: var(--texte); }
+.scores-liste strong { color: var(--antenne); }
+.scores button { padding: 4px 8px; font-size: 13px; margin-left: auto; }
+.scores button.actif { background: var(--antenne); border-color: var(--antenne); color: #1b1405; }
+.badge-scores { font-size: 13px; font-weight: 700; padding: 3px 10px; border-radius: 6px; background: var(--antenne); color: #1b1405; white-space: nowrap; align-self: center; }
+/* Dialogue « Candidats et scores » : nom, score, ajustement */
+.liste-candidats .ligne-candidat { display: grid; grid-template-columns: 90px 1fr 90px 80px; align-items: center; gap: 8px; color: var(--texte); }
+.liste-candidats .ligne-candidat.entete { color: var(--texte-2); font-size: 12px; }
+.liste-candidats .ligne-candidat input[type="number"] { width: 80px; }
+.liste-candidats .score-actuel { text-align: right; font-weight: 700; }
+.liste-candidats .remise-a-zero { justify-self: start; margin-top: 6px; }
+/* Chanson sans mots à trouver : pastille dans la conduite et la chanson en cours */
+.pastille-sans-trou { display: inline-block; font-size: 11px; font-weight: 700; padding: 0 7px; margin-right: 6px; border-radius: 99px; background: var(--avertissement); color: #1f1405; vertical-align: 1px; }

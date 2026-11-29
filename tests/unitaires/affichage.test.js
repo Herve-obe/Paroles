@@ -79,8 +79,10 @@ if (typeof require === 'function') require('../charger-noyau.js');
       faux(JSON.stringify(a).indexOf('quatre') >= 0, 'le mot « quatre » ne doit pas apparaître');
     });
 
-    test('sur la dernière ligne du trou, plus de ligne suivante', () => {
-      egal(calculer(['commencer', 'ligneSuivante', 'ligneSuivante', 'ligneSuivante']).lignes.length, 1);
+    test('sur la dernière ligne du trou, la ligne qui suit est montrée normalement', () => {
+      const a = calculer(['commencer', 'ligneSuivante', 'ligneSuivante', 'ligneSuivante']);
+      egal(a.lignes.map((l) => l.index), [3, 4]);
+      faux(a.lignes[1].masquer);
     });
 
     test('« Noir » : l\'indication noir est transmise', () => {
