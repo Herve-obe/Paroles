@@ -2,7 +2,31 @@
 
 Journal des versions livrées, la plus récente en tête (protocole de livraison, étape 3). Chaque version est construite et testée par la CI ; elle n'est « validée » qu'une fois essayée par Hervé.
 
-## Situation actuelle : 0.4.4
+## Situation actuelle : 0.5.0
+
+Livrée le 29 novembre 2026. Lot 5 : jokers, compteurs par candidat, « Rejouer la chanson », et les demandes d'Hervé à la validation du lot 4.
+
+**Ce qui change**
+
+- Joker « 2 mots » : fenêtre de choix des 2 mots (les 2 premiers vides proposés, sinon les premières cases remplies) ; mots révélés en vert, cases verrouillées, toujours justes.
+- Joker « 3 propositions » : 3 versions A, B, C (ordre tiré au hasard puis fixe) à la place du passage à trou sur les écrans ; un bouton par version pour l'opérateur, la bonne repérée ; le choix remplit les cases.
+- Compteurs par candidat (1 de chaque par défaut), décomptés au candidat en jeu ; bloc « Jokers de … » ; boutons grisés avec la raison ; « Annuler » rend le joker sans effacer la frappe des autres cases.
+- « Rejouer la chanson » : « Rendre les jokers » ou « Garder les jokers consommés » ; simple confirmation si aucun joker n'a servi.
+- « Candidats et scores… » : jokers restants et « Réinitialiser les jokers » ; « Remettre les scores à zéro » rend aussi les jokers.
+- Fichier à lancer renommé `app/Paroles-app.html` (au lieu de `index.html`).
+- Conduite : sélection de plusieurs chansons (Maj+clic, Ctrl+clic) ; « Supprimer » et « Exporter » sur toute la sélection (export dans un dossier, un `.txt` par chanson, remplacement confirmé).
+- « Finale » retirée des points en jeu ; « La même chanson » gardée pour l'affrontement du lot 7.
+
+**Pourquoi** : lot 5 du cahier des charges ; décisions d'Hervé à la validation du lot 4.
+
+**Ce qui reste ouvert**
+
+- Essai de la 0.5.0 par Hervé, puis validation du lot 5.
+- Lot 6 : préférences (dont le nombre de jokers), raccourcis modifiables, sauvegarde automatique (les scores et les jokers ne survivent pas encore à un rechargement), fichier d'émission, journal. Lot 7 : « La même chanson ».
+- Sortie key et fill : réponse du collègue attendue (logiciel OBS ou vMix), puis essai en régie.
+- Non vérifiable hors du PC d'exploitation : fenêtre de choix de dossier de Chrome et Edge sous Windows (export de plusieurs chansons), plein écran sur un second moniteur, rendu au mélangeur.
+
+## Version 0.4.4 (lot 4 validé le 29 novembre 2026)
 
 Livrée le 29 novembre 2026. Correctif du lot 4 après l'essai de la 0.4.3.
 
