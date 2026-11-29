@@ -1,6 +1,6 @@
 {
   "name": "paroles",
-  "version": "0.4.3",
+  "version": "0.4.4",
   "private": true,
   "description": "Application locale de pilotage des paroles pour le tournage pédagogique « N'oubliez pas les paroles » (BTS Audiovisuel).",
   "scripts": {

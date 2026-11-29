@@ -4,7 +4,7 @@ Application locale qui pilote l'affichage des paroles et du jeu depuis la régie
 
 La référence est le cahier des charges : [CDC_Application_Paroles.md](CDC_Application_Paroles.md).
 
-Version 0.4.3 · Édition du 29 novembre 2026. Le numéro de version est affiché en haut à gauche de l'écran opérateur ; l'historique est dans [docs/etat-avancement.md](docs/etat-avancement.md).
+Version 0.4.4 · Édition du 29 novembre 2026. Le numéro de version est affiché en haut à gauche de l'écran opérateur ; l'historique est dans [docs/etat-avancement.md](docs/etat-avancement.md).
 
 > **Version provisoire (lot 4 sur 7).** Disponible : la conduite, l'éditeur de chansons, l'import et l'export `.txt`, le défilement des lignes, les 2 écrans de sortie (prompteur et incrustation), « Noir », la saisie de la proposition, le blocage, la révélation, la correction et les scores des candidats. À venir : jokers et « Rejouer la chanson » (lot 5), préférences et sauvegarde (lot 6). **Rien n'est encore sauvegardé** : un rechargement de la page vide la conduite et les scores (la sauvegarde arrive au lot 6). Gardez vos chansons en fichiers `.txt` avec « Exporter la chanson ».
 
@@ -31,14 +31,14 @@ Par défaut, l'écran 1 est le **prompteur** (fond noir, gros caractères, la li
 
 ## Préparer les chansons
 
-- **Importer** : « Importer un dossier » charge d'un coup tous les fichiers `.txt` d'un dossier (toutes les chansons de l'émission) ; « Importer .txt » charge un ou plusieurs fichiers ; on peut aussi glisser-déposer des fichiers `.txt`, **ou le dossier entier**, n'importe où sur la fenêtre (dans un dossier, seuls les `.txt` sont pris, sous-dossiers compris). Deux exemples sont fournis dans `app/exemples`.
+- **Importer** : « Importer un dossier » charge d'un coup tous les fichiers `.txt` d'un dossier (toutes les chansons de l'émission) ; « Importer .txt » charge un ou plusieurs fichiers ; on peut aussi glisser-déposer des fichiers `.txt`, **ou le dossier entier**, n'importe où sur la fenêtre (dans un dossier, seuls les `.txt` sont pris, sous-dossiers compris). Si le navigateur ne peut pas lire ce qui est déposé, un message le dit : utilisez alors « Importer un dossier ». Deux exemples sont fournis dans `app/exemples`.
 - **Chanson sans mots à trouver** : un `.txt` sans crochets est importé quand même, pour marquer les mots à trouver dans Paroles (« Modifier »). Le compte rendu d'import le signale, et la conduite le repère par une pastille orange **« sans trou »**. Elle se déroule normalement mais n'ouvre aucune saisie tant que les mots ne sont pas marqués.
 - **Nouvelle chanson** : remplir le formulaire, taper ou coller les paroles (une ligne de texte = une ligne à l'écran), sélectionner à la souris les mots à trouver puis cliquer sur « Marquer comme mots à trouver ». Les mots marqués apparaissent entre crochets et surlignés. « Démarquer » retire le marquage des mots sélectionnés.
 - **Fausses propositions** : l'éditeur indique le nombre de mots attendu et refuse un nombre différent.
 - **Aperçu** : montre la chanson avec les `_` à la place des mots à trouver.
 - **Exporter la chanson** : enregistre le `.txt` de la chanson sélectionnée (Chrome et Edge ouvrent une fenêtre « Enregistrer sous »).
 - **Conduite** : les chansons sont classées automatiquement par **thème** (le `# theme:` du fichier), thèmes par ordre alphabétique, chansons sans thème à la fin. Le menu « Thème » filtre l'affichage. Un clic sélectionne une chanson ; « Modifier », « Supprimer » agissent sur elle ; « Monter » et « Descendre » changent son ordre à l'intérieur de son thème.
-- **En jeu : candidat et points** : en haut de la conduite, choisissez d'abord le candidat et les points (10 à 50, La même chanson, Finale), puis chargez la chanson à jouer. Pour « La même chanson » et « Finale », tapez la valeur dans la case **« Valeur »** qui apparaît. Quand le résultat est révélé, la chanson garde ce candidat et ces points (affichés dans la conduite).
+- **En jeu : candidat et points** : en haut de la conduite, choisissez d'abord le candidat et les points (10 à 50, La même chanson, Finale ; 10 points au départ), puis chargez la chanson à jouer. Pour « La même chanson » et « Finale », tapez la valeur dans la case **« Valeur »** qui apparaît. Quand le résultat est révélé, la chanson garde ce candidat et ces points (affichés dans la conduite).
 
 ## Scores
 

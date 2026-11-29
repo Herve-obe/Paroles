@@ -137,7 +137,7 @@ Une ligne après le trou (facultative)
 - Les mots à trouver sont entre crochets `[ ]` ; plusieurs groupes entre crochets sur des lignes qui se suivent forment un seul passage à trou. Des mots hors crochets peuvent se trouver entre deux groupes (affichés en clair, sans case).
 - Un crochet doit se fermer sur la même ligne. Un crochet au milieu d'un mot (`chan[tons]`, `l'[amour]`) est refusé, de même que des crochets vides.
 - Le fichier est normalement en UTF-8 ; un fichier enregistré en ANSI (Windows-1252) par un ancien Bloc-notes est converti automatiquement, avec un avertissement.
-- Import : glisser-déposer d'un ou plusieurs `.txt`, **ou d'un dossier entier** (ses `.txt`, sous-dossiers compris ; les autres fichiers du dossier sont ignorés), sur l'écran opérateur, ou boutons « Importer .txt » et « Importer un dossier ». Une erreur indique le fichier et le numéro de ligne. Un fichier qui contient une erreur est refusé ; un avertissement (par exemple fausse proposition absente) n'empêche pas l'import.
+- Import : glisser-déposer d'un ou plusieurs `.txt`, **ou d'un dossier entier** (ses `.txt`, sous-dossiers compris ; les autres fichiers du dossier sont ignorés), sur l'écran opérateur, ou boutons « Importer .txt » et « Importer un dossier ». Une erreur indique le fichier et le numéro de ligne. Un fichier qui contient une erreur est refusé ; un avertissement (par exemple fausse proposition absente) n'empêche pas l'import. Si le navigateur ne peut pas lire un dépôt, un message le dit et propose les boutons d'import : jamais d'échec silencieux (retour d'essai 0.4.3).
 - Un fichier **sans crochets** (aucun mot à trouver) est importé, pour être complété dans l'éditeur : le compte rendu d'import l'annonce par une alerte, et la conduite le repère par la pastille « sans trou » (retour d'essai 0.4.2).
 - Export : « Exporter la chanson » crée le `.txt` correspondant. Sous Chrome et Edge, une fenêtre « Enregistrer sous » propose le nom du fichier (titre de la chanson) ; sous Firefox, le fichier part dans Téléchargements. (Une page ouverte par double-clic ne peut pas imposer le nom d'un simple téléchargement : Chrome l'appellerait « download ».)
 
@@ -262,7 +262,7 @@ Le résultat calculé est **une suggestion** : avant et pendant la révélation,
 ### 10.1 Scores de l'émission (retour d'essai 0.4.2)
 
 - **Tout ou rien :** une bonne réponse rapporte au candidat les points en jeu ; une mauvaise réponse, même partielle, rapporte 0.
-- **Points en jeu :** 10 à 50 selon la catégorie ; pour « La même chanson » et « Finale », la valeur saisie à la main dans la case « Valeur » d'« En jeu » (vide = 0). Les points sont notés avec la chanson au moment où le résultat est révélé.
+- **Points en jeu :** 10 à 50 selon la catégorie ; pour « La même chanson » et « Finale », la valeur saisie à la main dans la case « Valeur » d'« En jeu » (vide = 0). Il y a toujours des points en jeu : le menu démarre sur 10 points et n'a pas de choix « Non précisés », pour ne jamais jouer pour 0 point par oubli (retour d'essai 0.4.3). Les points sont notés avec la chanson au moment où le résultat est révélé.
 - **Total pour toute l'émission**, recalculé à partir de la conduite : « Annuler la dernière action » après le résultat retire les points, une chanson rejouée ne compte qu'une fois, avec son dernier résultat.
 - **« Candidats et scores… »** : noms des candidats, score de chacun, **ajustement** à la main (positif ou négatif) ajouté au total ; bouton **« Remettre les scores à zéro »** (avec confirmation : résultats et ajustements effacés, toutes les chansons redeviennent « à venir », la chanson en cours reste en cours), par exemple après la générale.
 - **« Afficher les scores »** (touche S) : les écrans de sortie montrent les scores à la place des paroles ; un second appui les retire. Toute action de jeu (ligne suivante, saisie, révélation…) et le chargement d'une chanson les retirent aussi, pour qu'ils ne restent jamais à l'antenne par oubli. « Noir » reste prioritaire.
@@ -415,6 +415,12 @@ Réponses du formateur aux questions de l'étape 1, déjà reportées dans les s
 | 27 | Livraison | Une pull request par lot, fusionnée par le formateur, puis test sur son PC (0) |
 
 Précision ajoutée pendant le lot 1 : un signe de ponctuation isolé entre deux espaces n'est pas un mot (4.3).
+
+Retours du formateur après l'essai de la version 0.4.3 (29 novembre 2026), traités dans la 0.4.4 :
+
+- le glisser-déposer de fichiers ou d'un dossier n'importait rien, sans message : sur une page ouverte par double-clic, Chrome et Edge refusent l'ancienne méthode de lecture des éléments déposés ; Paroles utilise la méthode récente, et toute difficulté de lecture est signalée (4.2) ;
+- le menu « Points » d'« En jeu » n'a plus de choix « Non précisés » : il démarre sur 10 points (10.1) ;
+- validés : version, chanson sans trou, « Monter » et « Descendre », scores à l'antenne, correction sans décalage ; le comptage des points fonctionne (le premier échec venait d'une erreur de manipulation).
 
 Retours du formateur après l'essai de la version 0.4.2 (29 novembre 2026), traités dans la 0.4.3 :
 

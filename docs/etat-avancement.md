@@ -2,7 +2,26 @@
 
 Journal des versions livrées, la plus récente en tête (protocole de livraison, étape 3). Chaque version est construite et testée par la CI ; elle n'est « validée » qu'une fois essayée par Hervé.
 
-## Situation actuelle : 0.4.3
+## Situation actuelle : 0.4.4
+
+Livrée le 29 novembre 2026. Correctif du lot 4 après l'essai de la 0.4.3.
+
+**Ce qui change**
+
+- Glisser-déposer réparé : dans la 0.4.3, déposer un fichier `.txt` ou un dossier sur la fenêtre n'importait rien, sans message. Cause : sur une page ouverte par double-clic, Chrome et Edge refusent l'ancienne méthode de lecture des éléments déposés (erreur « EncodingError »), et l'erreur n'était pas affichée. Paroles utilise maintenant la méthode récente (poignées de fichiers), qui fonctionne pour les fichiers comme pour les dossiers ; s'il reste un problème de lecture, un message le dit et propose « Importer un dossier ».
+- Nouveau test de l'interface avec un vrai dépôt de fichiers et de dossier du disque : il reproduisait la panne de la 0.4.3.
+- Menu « Points » d'« En jeu » : « Non précisés » supprimé, il démarre sur 10 points.
+
+**Pourquoi** : retours d'Hervé après l'essai de la 0.4.3 (le comptage des points, signalé d'abord, fonctionne : erreur de manipulation).
+
+**Ce qui reste ouvert**
+
+- Essai de la 0.4.4 par Hervé (glisser-déposer depuis l'Explorateur Windows), puis validation du lot 4.
+- Les scores ne survivent pas encore à un rechargement de la page (sauvegarde automatique : lot 6).
+- Sortie key et fill : réponse du collègue attendue (logiciel OBS ou vMix), puis essai en régie.
+- Lots 5 à 7 : jokers et « Rejouer la chanson » ; préférences, raccourcis modifiables, sauvegarde et journal ; « La même chanson ».
+
+## Version 0.4.3
 
 Livrée le 29 novembre 2026. Correctif du lot 4 après l'essai de la 0.4.2, avec une fonction nouvelle demandée par Hervé : le comptage des points.
 
