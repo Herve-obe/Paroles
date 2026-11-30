@@ -16,7 +16,8 @@ Livrée le 30 novembre 2026. Correctif du lot 6 après l'essai de la 0.6.1.
 **Ce qui reste ouvert**
 
 - Essai de la 0.6.2 par Hervé, puis validation du lot 6.
-- Lot 7 : mode serveur local (modèle de la carte DeckLink et version d'OBS à fournir ; PC hôte à choisir). Lot 8 : « La même chanson ». Essais Stream Deck à la fin.
+- Lot 7 : mode serveur local ; PC hôte à choisir. Lot 8 : « La même chanson ». Essais Stream Deck à la fin.
+- Matériel de capture relevé par Hervé le 30 novembre 2026 : PC sous Windows 10 Pro 22H2, 2 cartes « DeckLink SDI » (modèle exact à confirmer : DeckLink SDI, SDI 4K, Mini Monitor…), Desktop Video 12.4, OBS 32.0.4, vMix 29. À vérifier : la sortie key et fill sur 2 prises SDI (keyer « externe ») n'existe que sur certains modèles ; sinon, découpe par chroma key au mélangeur Sony MVS-3000A sur une seule sortie SDI.
 
 ## Version 0.6.1
 
