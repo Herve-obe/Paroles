@@ -291,6 +291,7 @@
     );
     if (!ok) return;
     P.emission.reinitialiserJokers(app.emission);
+    app.noter('Jokers réinitialisés');
     app.rafraichir();
     P.dialogues.notifier('Jokers réinitialisés.');
   }
@@ -307,6 +308,7 @@
     );
     if (!ok) return;
     P.emission.remettreAZero(app.emission);
+    app.noter('Scores remis à zéro');
     app.rafraichir();
     P.dialogues.notifier('Scores remis à zéro.');
   }
@@ -441,5 +443,5 @@
     P.dialogues.notifier(chansons.length === 1 ? 'Chanson supprimée.' : chansons.length + ' chansons supprimées.');
   }
 
-  Paroles.conduite = { afficher, afficherScores, installer, pastilleSansTrou, selectionnees };
+  Paroles.conduite = { afficher, afficherScores, installer, pastilleSansTrou, selectionnees, reinitialiserJokers };
 })(typeof globalThis !== 'undefined' ? globalThis : window);

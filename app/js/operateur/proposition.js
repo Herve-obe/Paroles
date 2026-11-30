@@ -188,7 +188,10 @@
 
     // La frappe reste dans les cases : seul le repère « non validé » change.
     zone.addEventListener('input', (e) => {
-      if (e.target.classList.contains('case-mot') && app.jeu) marquerNonValide(e.target, app.jeu);
+      if (!e.target.classList.contains('case-mot') || !app.jeu) return;
+      marquerNonValide(e.target, app.jeu);
+      // La frappe non validée est sauvegardée aussi : rien n'est perdu si la page se recharge (lot 6).
+      if (Paroles.memoire) Paroles.memoire.sauvegarder(app);
     });
 
     zone.addEventListener('keydown', (e) => {
