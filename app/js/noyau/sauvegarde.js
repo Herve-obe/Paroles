@@ -117,6 +117,7 @@
       jeu: etat.jeu || null,
       historique: Array.isArray(etat.historique) ? etat.historique : [],
       cases: Array.isArray(etat.cases) ? etat.cases : null,
+      focus: Number.isInteger(etat.focus) ? etat.focus : null, // case où l'on tapait
       noir: !!etat.noir,
       filtreTheme: etat.filtreTheme || '',
       empreinteEnregistree: etat.empreinteEnregistree || null
@@ -139,6 +140,7 @@
       jeu: courante && d.jeu && typeof d.jeu === 'object' ? Object.assign(Paroles.jeu.creer(), d.jeu) : null,
       historique: courante && Array.isArray(d.historique) ? d.historique : [],
       cases: courante && Array.isArray(d.cases) ? d.cases : null,
+      focus: courante && Number.isInteger(d.focus) ? d.focus : null,
       noir: !!d.noir,
       filtreTheme: typeof d.filtreTheme === 'string' ? d.filtreTheme : '',
       empreinteEnregistree: d.empreinteEnregistree || null

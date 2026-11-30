@@ -211,6 +211,11 @@ describe('Sauvegarde automatique : rechargement en pleine chanson sans perte (se
     await operateur.click('#dialogue button:has-text("Reprendre")');
     assert.equal(await etape(), 'Étape : Saisie de la proposition');
     assert.deepEqual(await operateur.$$eval('.case-mot', (c) => c.map((x) => x.value)), ['tous', 'le', '', '']);
+    // Retour d'essai 0.6.0 : le curseur revient dans la case où l'on tapait ;
+    // Ctrl+Z y agit sur la frappe et ne fait pas revenir à une étape précédente.
+    assert.equal(await operateur.evaluate(() => document.activeElement.dataset.index), '1');
+    await operateur.keyboard.press('Control+z');
+    assert.equal(await etape(), 'Étape : Saisie de la proposition');
     assert.match(await operateur.textContent('#liste-conduite'), /jouée · mauvaise réponse/, 'résultat d\'Essai A gardé');
     assert.equal(await operateur.textContent('#nom-emission'), 'Paroles BTS 2027', 'préférences gardées');
     assert.match(await aideMemoire(), /F13Révéler le résultat/, 'raccourci modifié conservé');
@@ -264,6 +269,19 @@ describe('Fichier d\'émission (section 12)', () => {
     await operateur.setInputFiles('#emission-import', { name: 'Mauvais.json', mimeType: 'application/json', buffer: Buffer.from('{"schema":1}') });
     await operateur.waitForSelector('#dialogue:not([hidden]) >> text=Fichier refusé');
     await operateur.click('#dialogue button:has-text("OK")');
+  });
+});
+
+describe('Nouvelle émission (retour d\'essai 0.6.0)', () => {
+  test('émission non enregistrée : « Enregistrer d\'abord » proposé ; sans enregistrer, la conduite se vide', async () => {
+    await operateur.selectOption('#en-jeu-points', '40'); // une modification non enregistrée
+    await operateur.click('#btn-nouvelle-emission');
+    await operateur.waitForSelector('#dialogue:not([hidden]) >> text=Nouvelle émission ?');
+    assert.equal(await operateur.locator('#dialogue button:has-text("Enregistrer d\'abord")').count(), 1);
+    await operateur.click('#dialogue button:has-text("Nouvelle émission sans enregistrer")');
+    assert.equal(await operateur.locator('#liste-conduite li[data-id]').count(), 0);
+    assert.equal(await operateur.textContent('#nom-emission'), 'Paroles BTS 2027', 'préférences gardées');
+    assert.deepEqual(await operateur.$$eval('#scores-liste > span', (s) => s.map((x) => x.textContent)), ['Candidat 1 0', 'Candidat 2 0']);
   });
 });
 

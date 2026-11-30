@@ -2,7 +2,25 @@
 
 Journal des versions livrées, la plus récente en tête (protocole de livraison, étape 3). Chaque version est construite et testée par la CI ; elle n'est « validée » qu'une fois essayée par Hervé.
 
-## Situation actuelle : 0.6.0
+## Situation actuelle : 0.6.1
+
+Livrée le 30 novembre 2026. Correctif du lot 6 après l'essai de la 0.6.0.
+
+**Ce qui change**
+
+- Bouton « Nouvelle émission » dans le bandeau : conduite, candidats, scores et jokers à zéro ; préférences et journal gardés ; « Enregistrer d'abord » proposé si l'émission n'est dans aucun fichier.
+- Après « Reprendre », le curseur revient dans la case où l'on tapait : Ctrl+Z annule la frappe, comme avant le rechargement, au lieu de revenir à l'étape « Saisir la proposition ».
+- Précision : F13 à F24 n'existent pas sur les claviers ; elles servent au Stream Deck. Au clavier, choisir d'autres touches.
+
+**Pourquoi** : retours d'Hervé après l'essai de la 0.6.0 (les autres points validés ; essais Stream Deck reportés à la fin).
+
+**Ce qui reste ouvert**
+
+- Essai de la 0.6.1 par Hervé, puis validation du lot 6.
+- Lot 7 : mode serveur local. À fournir : modèle de la carte DeckLink (Hervé y a accès) et version d'OBS ; PC hôte à choisir.
+- Lot 8 : « La même chanson ». Essais Stream Deck à la fin du développement.
+
+## Version 0.6.0
 
 Livrée le 30 novembre 2026. Lot 6 : préférences, raccourcis modifiables, sauvegarde automatique, fichier d'émission, journal.
 

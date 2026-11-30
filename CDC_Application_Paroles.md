@@ -79,7 +79,7 @@ Une seule fenêtre en 1920 × 1080, en trois zones :
   - les gros boutons de l'étape en cours (section 3.3) ;
   - la zone de saisie de la proposition (section 6) ;
   - les boutons de jokers avec le nombre restant pour le candidat (section 7) : à l'étape « Saisie » ; en dessous, le bloc « Jokers de [candidat en jeu] » rappelle toujours ce qui reste.
-- **Bandeau du haut :** nom de l'émission (réglable, affichage activable ou non), voyant par écran de sortie (fermé, ouvert en fenêtre, ouvert en plein écran ; un clic sur le voyant ouvre cet écran s'il est fermé, ou le ferme après confirmation s'il est ouvert), boutons « Ouvrir un écran de sortie », « Noir », « Journal », « Préférences », « Ouvrir une émission », « Enregistrer l'émission » (repéré d'un point orange quand l'émission a changé depuis le dernier enregistrement).
+- **Bandeau du haut :** nom de l'émission (réglable, affichage activable ou non), voyant par écran de sortie (fermé, ouvert en fenêtre, ouvert en plein écran ; un clic sur le voyant ouvre cet écran s'il est fermé, ou le ferme après confirmation s'il est ouvert), boutons « Ouvrir un écran de sortie », « Noir », « Journal », « Préférences », « Nouvelle émission », « Ouvrir une émission », « Enregistrer l'émission » (repéré d'un point orange quand l'émission a changé depuis le dernier enregistrement).
 
 ### 3.2 Écrans de sortie
 
@@ -342,7 +342,7 @@ Changer de chanson pendant qu'une chanson est en cours (entre « Commencer » et
 Dans les préférences, un onglet « Raccourcis » permet de les modifier :
 
 - « Changer » (la touche remplace celles de l'action) ou « Ajouter » (une touche de plus) sur une action, puis appui sur la nouvelle touche ou combinaison (Ctrl, Maj, Alt acceptés) ; × retire une touche ; Échap annule la saisie de la touche ;
-- les touches F13 à F24, absentes des claviers, conviennent à un Stream Deck (Chrome les reçoit ; vérifié au lot 6) ;
+- les touches F13 à F24, absentes des claviers (qui s'arrêtent à F12), conviennent à un Stream Deck, qui sait les envoyer (Chrome les reçoit ; vérifié au lot 6) ; au clavier, on choisit d'autres touches ;
 - dans les cases de la proposition, les touches restent fixes : Entrée valide, Ctrl+Entrée bloque, Espace et Tab passent à la case suivante ;
 - si la touche est déjà utilisée, l'application le signale et propose de remplacer ou d'annuler ;
 - les combinaisons que le navigateur ou Windows ne laissent pas intercepter (par exemple Ctrl+W, Alt+F4, F11, F12), ainsi qu'Échap et Tab (fermeture des fenêtres, passage d'une case à l'autre), sont refusées avec un message ;
@@ -354,7 +354,8 @@ Dans les préférences, un onglet « Raccourcis » permet de les modifier :
 ## 12. Sauvegarde, sécurité et journal
 
 - **Fichier d'émission :** « Enregistrer l'émission » crée un fichier `.json` qui contient toutes les chansons, la conduite, les candidats, les scores, les jokers restants et les préférences ; nom proposé : « nom de l'émission AAAA-MM-JJ.json ». « Ouvrir une émission » le recharge, après confirmation si une émission est déjà là (la chanson en cours est déchargée). Le format comporte un numéro de schéma (`"schema": 1`) ; un fichier d'une autre application ou d'un schéma inconnu est refusé avec un message.
-- **Sauvegarde automatique** dans le navigateur à chaque action, y compris la frappe pas encore validée dans les cases : après un rechargement accidentel ou un plantage, l'application propose « Reprendre là où on en était ? » (émission, chanson en cours à son étape, cases, historique de « Annuler », « Noir »). « Nouvelle émission » repart à vide (l'ancienne sauvegarde est gardée de côté dans le navigateur). Les écrans de sortie retrouvent seuls l'affichage en cours.
+- **Sauvegarde automatique** dans le navigateur à chaque action, y compris la frappe pas encore validée dans les cases : après un rechargement accidentel ou un plantage, l'application propose « Reprendre là où on en était ? » (émission, chanson en cours à son étape, cases, historique de « Annuler », « Noir »). « Nouvelle émission » repart à vide (l'ancienne sauvegarde est gardée de côté dans le navigateur). Les écrans de sortie retrouvent seuls l'affichage en cours. Pendant la saisie, le curseur revient dans la case où l'on tapait : Ctrl+Z y agit sur la frappe, comme avant le rechargement (retour d'essai 0.6.0).
+- **« Nouvelle émission »** (bandeau, retour d'essai 0.6.0) : la conduite, les candidats, les scores et les jokers repartent à zéro ; les préférences et le journal sont gardés. Si l'émission en cours n'est dans aucun fichier, la confirmation propose « Enregistrer d'abord ».
 - Un rappel s'affiche si l'émission a été modifiée depuis le dernier enregistrement du fichier : point orange sur « Enregistrer l'émission ».
 - Aucune fenêtre bloquante du navigateur (`alert`, `confirm`) : les confirmations s'affichent dans la page.
 - Fonctionnement continu pendant 4 heures sans ralentissement.
@@ -453,6 +454,13 @@ Retour du formateur après l'essai de la version 0.5.0 (29 novembre 2026), trait
 
 - joker « 2 mots » : cocher un 3e mot décoche automatiquement le plus ancien, pour n'avoir jamais plus de 2 mots cochés (7.1) ;
 - validés : version, joker « 3 propositions », « Annuler » d'un joker, « Rejouer la chanson », jokers par candidat, « Réinitialiser les jokers », sélection, suppression et export de plusieurs chansons.
+
+Retours du formateur après l'essai de la version 0.6.0 (30 novembre 2026), traités dans la 0.6.1 :
+
+- bouton « Nouvelle émission » dans le bandeau (3.1, 12) ;
+- après « Reprendre », le curseur revient dans la case où l'on tapait : Ctrl+Z annule alors la frappe, comme avant le rechargement, au lieu de revenir à l'étape précédente du jeu (12) ;
+- F13 à F24 n'existent pas sur les claviers : elles sont réservées au Stream Deck ; au clavier, choisir d'autres touches (11.1) ;
+- validés : version, préférences, raccourci modifié conservé après F5, reprise, fichier d'émission, journal. Essais avec le Stream Deck reportés à la fin du développement.
 
 Lot 5 validé par le formateur le 30 novembre 2026 (version 0.5.1).
 

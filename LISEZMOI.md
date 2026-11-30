@@ -4,7 +4,7 @@ Application locale qui pilote l'affichage des paroles et du jeu depuis la régie
 
 La référence est le cahier des charges : [CDC_Application_Paroles.md](CDC_Application_Paroles.md).
 
-Version 0.6.0 · Édition du 30 novembre 2026. Le numéro de version est affiché en haut à gauche de l'écran opérateur ; l'historique est dans [docs/etat-avancement.md](docs/etat-avancement.md).
+Version 0.6.1 · Édition du 30 novembre 2026. Le numéro de version est affiché en haut à gauche de l'écran opérateur ; l'historique est dans [docs/etat-avancement.md](docs/etat-avancement.md).
 
 > **Version provisoire (lot 6 sur 8).** Disponible : la conduite, l'éditeur de chansons, l'import et l'export `.txt`, le défilement des lignes, les 2 écrans de sortie (prompteur et incrustation), « Noir », la saisie de la proposition, le blocage, la révélation, la correction, les scores des candidats, les jokers, « Rejouer la chanson », les préférences, les raccourcis modifiables, la sauvegarde automatique, le fichier d'émission et le journal. À venir : mode serveur local pour plusieurs postes, OBS et Stream Deck (lot 7), « La même chanson » (lot 8).
 
@@ -89,14 +89,15 @@ Bouton **« Préférences »** du bandeau, quatre onglets. Les changements s'app
 
 ## Sauvegarde, fichier d'émission et journal
 
-- **Sauvegarde automatique** : à chaque action, l'émission et la chanson en cours (étape, cases tapées, historique de « Annuler ») sont gardées dans le navigateur. Après un rechargement (F5) ou un plantage, Paroles demande **« Reprendre là où on en était ? »** : « Reprendre » retrouve tout, « Nouvelle émission » repart à vide. Les écrans de sortie retrouvent seuls l'affichage.
+- **Sauvegarde automatique** : à chaque action, l'émission et la chanson en cours (étape, cases tapées, historique de « Annuler ») sont gardées dans le navigateur. Après un rechargement (F5) ou un plantage, Paroles demande **« Reprendre là où on en était ? »** : « Reprendre » retrouve tout (pendant la saisie, le curseur revient dans la case où vous tapiez), « Nouvelle émission » repart à vide. Les écrans de sortie retrouvent seuls l'affichage.
+- **« Nouvelle émission »** (bandeau) : repart d'une conduite vide, avec des candidats, des scores et des jokers remis à zéro ; les préférences et le journal sont gardés. Si l'émission en cours n'a pas été enregistrée, Paroles propose « Enregistrer d'abord ».
 - **« Enregistrer l'émission »** : crée un fichier `.json` (chansons, conduite, candidats, scores, jokers restants, préférences), nommé « nom de l'émission AAAA-MM-JJ.json ». Quand l'émission a changé depuis le dernier enregistrement, le bouton porte un **point orange**. Enregistrez avant de changer de PC ou de vider le navigateur : la sauvegarde automatique ne vaut que pour ce navigateur, sur ce PC.
 - **« Ouvrir une émission »** : recharge un fichier `.json` (avec confirmation si une émission est déjà là).
 - **« Journal »** : les moments clés horodatés à l'heure du PC (chanson lancée, passage à trou, jokers, proposition bloquée, résultat, correction, « Noir »…). « Exporter le journal (.csv) » donne un fichier lisible dans Excel (colonnes Date, Heure au format HH:MM:SS.mmm, Chanson, Candidat, Événement, Détail). Conseil de tournage : calez le timecode des caméras sur l'heure du PC, le journal donne alors directement les points d'entrée au montage. « Vider le journal » l'efface (après confirmation).
 
 ## Raccourcis clavier
 
-Chaque raccourci a son bouton à l'écran. Les touches actives sont rappelées en bas à droite de l'écran opérateur. Elles se modifient dans « Préférences », onglet « Raccourcis » : « Changer » ou « Ajouter » sur une action, puis appuyez sur la touche voulue ; × retire une touche ; une touche déjà utilisée est signalée (« Remplacer » ou « Annuler ») ; « Rétablir les touches par défaut ». **Stream Deck** : attribuez aux actions les touches F13 à F24 (absentes des claviers, donc sans conflit), puis réglez sur le Stream Deck une action « Raccourci » avec ces touches ; la fenêtre de Paroles doit être au premier plan (le lot 7 lèvera cette limite). Touches par défaut :
+Chaque raccourci a son bouton à l'écran. Les touches actives sont rappelées en bas à droite de l'écran opérateur. Elles se modifient dans « Préférences », onglet « Raccourcis » : « Changer » ou « Ajouter » sur une action, puis appuyez sur la touche voulue ; × retire une touche ; une touche déjà utilisée est signalée (« Remplacer » ou « Annuler ») ; « Rétablir les touches par défaut ». **Stream Deck** : attribuez aux actions les touches F13 à F24 (elles n'existent pas sur les claviers, qui s'arrêtent à F12 : seul le Stream Deck sait les envoyer, donc aucun conflit possible), puis réglez sur le Stream Deck une action « Raccourci » avec ces touches ; au clavier, choisissez d'autres touches ; la fenêtre de Paroles doit être au premier plan (le lot 7 lèvera cette limite). Touches par défaut :
 
 | Action | Touche |
 |:---|:---|

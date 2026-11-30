@@ -53,12 +53,15 @@
     if (app.repriseEnAttente) return; // ne pas écraser la sauvegarde tant que l'opérateur n'a pas répondu
     const P = Paroles;
     const enSaisie = app.jeu && app.jeu.phase === 'saisie';
+    const actif = document.activeElement;
+    const focus = enSaisie && actif && actif.classList && actif.classList.contains('case-mot') ? Number(actif.dataset.index) : null;
     const texte = P.sauvegarde.versInstantane({
       emission: app.emission,
       courante: app.courante,
       jeu: app.jeu,
       historique: app.historique.liste(),
       cases: enSaisie ? P.proposition.lireCases() : null,
+      focus,
       noir: app.noir,
       filtreTheme: app.filtreTheme,
       empreinteEnregistree: app.empreinteEnregistree
@@ -118,6 +121,10 @@
       if (r.cases && app.jeu && app.jeu.phase === 'saisie') {
         P.proposition.remplirCases({ proposition: r.cases });
         app.rafraichir();
+        // Le curseur revient dans la case où l'on tapait (retour d'essai 0.6.0) :
+        // Ctrl+Z y agit sur la frappe, comme avant le rechargement, et non sur
+        // les étapes du jeu.
+        P.proposition.donnerFocus(r.focus != null ? r.focus : P.proposition.premiereCaseLibre(), true);
       }
       app.noter('Reprise après rechargement');
       P.dialogues.notifier('Émission reprise.');
@@ -196,6 +203,51 @@
     }
   }
 
+  /* ----- Nouvelle émission ----- */
+
+  /**
+   * « Nouvelle émission » (retour d'essai 0.6.0) : conduite, candidats,
+   * scores et jokers repartent à zéro ; les préférences et le journal restent.
+   * Si l'émission en cours n'est dans aucun fichier, on propose de
+   * l'enregistrer d'abord.
+   */
+  async function nouvelleEmission(app) {
+    const P = Paroles;
+    if (app.emission.chansons.length) {
+      const nonEnregistree = app.aEnregistrer();
+      const choix = await P.dialogues.ouvrir({
+        titre: 'Nouvelle émission ?',
+        message: 'La conduite, les candidats, les scores et les jokers repartent à zéro (les préférences et le journal sont gardés).' +
+          (nonEnregistree ? ' L\'émission actuelle a des modifications qui ne sont dans aucun fichier.' : ''),
+        boutons: nonEnregistree
+          ? [
+            { libelle: 'Annuler', valeur: null },
+            { libelle: 'Enregistrer d\'abord', valeur: 'enregistrer', style: 'principal' },
+            { libelle: 'Nouvelle émission sans enregistrer', valeur: 'nouvelle', style: 'danger' }
+          ]
+          : [{ libelle: 'Annuler', valeur: null }, { libelle: 'Nouvelle émission', valeur: 'nouvelle', style: 'principal' }],
+        defaut: nonEnregistree ? 'enregistrer' : 'nouvelle',
+        annuler: null
+      });
+      if (!choix) return;
+      if (choix === 'enregistrer') {
+        await enregistrerEmission(app);
+        if (app.aEnregistrer()) return; // enregistrement annulé : on ne vide rien
+      }
+    }
+    app.emission = P.emission.creer();
+    app.dechargerChanson();
+    app.selection = null;
+    app.selections = [];
+    app.filtreTheme = '';
+    app.noir = false;
+    app.scoresAffiches = false;
+    app.empreinteEnregistree = null;
+    app.noter('Nouvelle émission');
+    app.rafraichir();
+    P.dialogues.notifier('Nouvelle émission : la conduite est vide.');
+  }
+
   /* ----- Fichier d'émission ----- */
 
   /** « Enregistrer l'émission » : un fichier .json (à appeler depuis un clic). */
@@ -254,6 +306,7 @@
     document.getElementById('btn-preferences').addEventListener('click', () => Paroles.preferencesUI.ouvrir(app));
     document.getElementById('btn-journal').addEventListener('click', () => ouvrirJournal(app));
     document.getElementById('btn-enregistrer').addEventListener('click', () => enregistrerEmission(app));
+    document.getElementById('btn-nouvelle-emission').addEventListener('click', () => nouvelleEmission(app));
     const champ = document.getElementById('emission-import');
     document.getElementById('btn-ouvrir-emission').addEventListener('click', () => champ.click());
     champ.addEventListener('change', () => {
@@ -264,6 +317,6 @@
 
   Paroles.memoire = {
     CLES, chargerPreferences, enregistrerPreferences, sauvegarder, preparerReprise, proposerReprise,
-    chargerJournal, enregistrerJournal, ouvrirJournal, enregistrerEmission, ouvrirEmission, installer
+    chargerJournal, enregistrerJournal, ouvrirJournal, nouvelleEmission, enregistrerEmission, ouvrirEmission, installer
   };
 })(typeof globalThis !== 'undefined' ? globalThis : window);
