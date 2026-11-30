@@ -2,7 +2,29 @@
 
 Journal des versions livrées, la plus récente en tête (protocole de livraison, étape 3). Chaque version est construite et testée par la CI ; elle n'est « validée » qu'une fois essayée par Hervé.
 
-## Situation actuelle : 0.5.1
+## Situation actuelle : 0.6.0
+
+Livrée le 30 novembre 2026. Lot 6 : préférences, raccourcis modifiables, sauvegarde automatique, fichier d'émission, journal.
+
+**Ce qui change**
+
+- « Préférences » (bandeau) : quatre onglets (Émission, Écrans de sortie, Jeu, Raccourcis), appliqués à « Enregistrer », gardés dans le navigateur et dans le fichier d'émission. Nom de l'émission, éléments affichés (dont thème et candidat sur l'écran titre), mode des écrans, lignes, taille du texte fixe 50 à 150 %, couleurs, fondus, jokers par candidat (0 à 5), choix par défaut à « Rejouer », accents.
+- Raccourcis modifiables : « Changer », « Ajouter », retrait, conflit signalé avec « Remplacer », touches refusées expliquées, retour aux touches par défaut ; l'aide-mémoire et les boutons montrent les touches actives. F13 à F24 acceptées : Chrome les reçoit (vérifié par un test), pour le Stream Deck.
+- Sauvegarde automatique à chaque action (frappe des cases comprise) et « Reprendre là où on en était ? » après un rechargement : chanson en cours, étape, cases, historique d'« Annuler ».
+- « Enregistrer l'émission » et « Ouvrir une émission » (.json, schéma 1), point orange quand l'émission n'est pas enregistrée.
+- « Journal » : événements horodatés (HH:MM:SS.mmm), export .csv (point-virgule, UTF-8 avec BOM), « Vider le journal ».
+- Corrigé : un « 0 » s'affichait devant le message de la conduite vide.
+
+**Pourquoi** : lot 6 du cahier des charges ; critère de validation : « rechargement en pleine chanson sans perte ; raccourci modifié actif et conservé » (vérifié par les tests de l'interface).
+
+**Ce qui reste ouvert**
+
+- Essai de la 0.6.0 par Hervé, puis validation du lot 6.
+- Lot 7 : mode serveur local (plusieurs postes, OBS, Stream Deck par Companion). À fournir : modèle de la carte DeckLink et version d'OBS ; PC hôte à choisir.
+- Lot 8 : « La même chanson ».
+- Non vérifiable hors du PC d'exploitation : fenêtres « Enregistrer sous » de Chrome et Edge pour le .json et le .csv, ouverture du .csv dans Excel, touches F13 à F24 envoyées par le vrai Stream Deck.
+
+## Version 0.5.1 (lot 5 validé le 30 novembre 2026)
 
 Livrée le 29 novembre 2026. Correctif du lot 5 après l'essai de la 0.5.0.
 

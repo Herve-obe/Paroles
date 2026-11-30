@@ -79,7 +79,7 @@ Une seule fenêtre en 1920 × 1080, en trois zones :
   - les gros boutons de l'étape en cours (section 3.3) ;
   - la zone de saisie de la proposition (section 6) ;
   - les boutons de jokers avec le nombre restant pour le candidat (section 7) : à l'étape « Saisie » ; en dessous, le bloc « Jokers de [candidat en jeu] » rappelle toujours ce qui reste.
-- **Bandeau du haut :** nom de l'émission (réglable, affichage activable ou non), voyant par écran de sortie (fermé, ouvert en fenêtre, ouvert en plein écran ; un clic sur le voyant ouvre cet écran s'il est fermé, ou le ferme après confirmation s'il est ouvert), boutons « Ouvrir un écran de sortie », « Noir », « Préférences », « Enregistrer l'émission ».
+- **Bandeau du haut :** nom de l'émission (réglable, affichage activable ou non), voyant par écran de sortie (fermé, ouvert en fenêtre, ouvert en plein écran ; un clic sur le voyant ouvre cet écran s'il est fermé, ou le ferme après confirmation s'il est ouvert), boutons « Ouvrir un écran de sortie », « Noir », « Journal », « Préférences », « Ouvrir une émission », « Enregistrer l'émission » (repéré d'un point orange quand l'émission a changé depuis le dernier enregistrement).
 
 ### 3.2 Écrans de sortie
 
@@ -303,7 +303,7 @@ Le résultat calculé est **une suggestion** : avant et pendant la révélation,
 | Jokers par candidat | Nombre de « 2 mots » et de « 3 propositions », de 0 à 5 | 1 et 1 |
 | Mode de chaque écran de sortie | Prompteur / Incrustation | Écran 1 prompteur, écran 2 incrustation |
 | Nombre de lignes affichées, par mode d'écran | 1, 2, 3 | Prompteur : 2 ; incrustation : 1 |
-| Taille du texte | Automatique ou fixe | Automatique |
+| Taille du texte | Automatique ou fixe (50 à 150 % de la taille normale ; une ligne trop longue est toujours réduite pour tenir) | Automatique |
 | Fond de l'incrustation | Noir, vert, bleu, magenta (couleur de découpe pour une capture par OBS ou vMix) ; sur fond bleu, le bandeau passe en gris anthracite. Choix disponible dès la version 0.4.1, sous les aperçus | Noir |
 | Fond du bandeau d'incrustation | Couleur libre (opaque) | Bleu nuit |
 | Couleurs | Proposé, bloqué, juste, faux (la correction prend la couleur « juste ») | Jaune, bleu, vert, rouge |
@@ -314,6 +314,8 @@ Le résultat calculé est **une suggestion** : avant et pendant la révélation,
 | Raccourcis clavier | Modifiables (section 11.1) | Table de la section 11.1 |
 
 Les couleurs et la typographie forment un thème propre à l'émission de l'école : **ne pas reproduire l'habillage ni le logo du programme télévisé**.
+
+Fenêtre « Préférences » (lot 6) : quatre onglets (Émission, Écrans de sortie, Jeu, Raccourcis). Les changements s'appliquent à « Enregistrer » ; « Annuler » ou Échap les abandonne (confirmation s'il y en a) ; « Valeurs par défaut (hors raccourcis) » remet tout à sa valeur de départ sauf les touches. L'onglet « Jeu » a aussi le bouton « Réinitialiser les jokers ». Les préférences sont gardées dans le navigateur (elles valent pour toutes les émissions de ce PC) et dans le fichier d'émission. Les noms et le nombre de candidats restent dans « Candidats et scores… » de la conduite.
 
 ### 11.1 Raccourcis clavier
 
@@ -339,9 +341,11 @@ Changer de chanson pendant qu'une chanson est en cours (entre « Commencer » et
 
 Dans les préférences, un onglet « Raccourcis » permet de les modifier :
 
-- clic sur une action, puis appui sur la nouvelle touche ou combinaison (Ctrl, Maj, Alt acceptés) ;
+- « Changer » (la touche remplace celles de l'action) ou « Ajouter » (une touche de plus) sur une action, puis appui sur la nouvelle touche ou combinaison (Ctrl, Maj, Alt acceptés) ; × retire une touche ; Échap annule la saisie de la touche ;
+- les touches F13 à F24, absentes des claviers, conviennent à un Stream Deck (Chrome les reçoit ; vérifié au lot 6) ;
+- dans les cases de la proposition, les touches restent fixes : Entrée valide, Ctrl+Entrée bloque, Espace et Tab passent à la case suivante ;
 - si la touche est déjà utilisée, l'application le signale et propose de remplacer ou d'annuler ;
-- les combinaisons que le navigateur ou Windows ne laissent pas intercepter (par exemple Ctrl+W, Alt+F4) sont refusées avec un message ;
+- les combinaisons que le navigateur ou Windows ne laissent pas intercepter (par exemple Ctrl+W, Alt+F4, F11, F12), ainsi qu'Échap et Tab (fermeture des fenêtres, passage d'une case à l'autre), sont refusées avec un message ;
 - un bouton rétablit les touches par défaut ;
 - l'aide-mémoire affiché à l'écran opérateur montre toujours les touches réellement actives.
 
@@ -349,12 +353,15 @@ Dans les préférences, un onglet « Raccourcis » permet de les modifier :
 
 ## 12. Sauvegarde, sécurité et journal
 
-- **Fichier d'émission :** « Enregistrer l'émission » crée un fichier `.json` qui contient toutes les chansons, la conduite, les candidats, les jokers restants et les préférences ; « Ouvrir une émission » le recharge. Le format comporte un numéro de schéma (`"schema": 1`).
-- **Sauvegarde automatique** dans le navigateur à chaque action : après un rechargement accidentel ou un plantage, l'application propose « Reprendre là où on en était ».
-- Un rappel s'affiche si l'émission a été modifiée depuis le dernier enregistrement du fichier.
+- **Fichier d'émission :** « Enregistrer l'émission » crée un fichier `.json` qui contient toutes les chansons, la conduite, les candidats, les scores, les jokers restants et les préférences ; nom proposé : « nom de l'émission AAAA-MM-JJ.json ». « Ouvrir une émission » le recharge, après confirmation si une émission est déjà là (la chanson en cours est déchargée). Le format comporte un numéro de schéma (`"schema": 1`) ; un fichier d'une autre application ou d'un schéma inconnu est refusé avec un message.
+- **Sauvegarde automatique** dans le navigateur à chaque action, y compris la frappe pas encore validée dans les cases : après un rechargement accidentel ou un plantage, l'application propose « Reprendre là où on en était ? » (émission, chanson en cours à son étape, cases, historique de « Annuler », « Noir »). « Nouvelle émission » repart à vide (l'ancienne sauvegarde est gardée de côté dans le navigateur). Les écrans de sortie retrouvent seuls l'affichage en cours.
+- Un rappel s'affiche si l'émission a été modifiée depuis le dernier enregistrement du fichier : point orange sur « Enregistrer l'émission ».
 - Aucune fenêtre bloquante du navigateur (`alert`, `confirm`) : les confirmations s'affichent dans la page.
 - Fonctionnement continu pendant 4 heures sans ralentissement.
 - **Journal :** chaque événement est horodaté avec l'heure du PC (chanson lancée, passage à trou, joker utilisé, proposition bloquée, résultat). Export en `.csv` pour retrouver les moments clés au montage : séparateur point-virgule, encodage UTF-8 avec BOM (accents corrects dans Excel en français), heure au format `HH:MM:SS.mmm`. Conseil de tournage : caler le timecode des caméras sur l'heure du jour du PC pour que le journal donne directement les points d'entrée.
+  - Événements notés (lot 6) : chanson chargée, chanson lancée, première ligne (après l'intro), passage à trou, saisie de la proposition, joker « 2 mots » (mots révélés), joker « 3 propositions », version choisie, proposition bloquée (mots), débloquée, résultat révélé (bonne réponse et points, ou mauvaise réponse), correction affichée, annulation, chanson rejouée, chanson arrêtée, « Noir », scores à l'antenne, scores remis à zéro, jokers réinitialisés, émission enregistrée ou ouverte, reprise après rechargement. Les simples changements de ligne ne sont pas notés.
+  - Colonnes du `.csv` : Date ; Heure ; Chanson ; Candidat (en jeu) ; Événement ; Détail.
+  - Bouton « Journal » du bandeau : les 15 derniers événements, « Exporter le journal (.csv) », « Vider le journal » (avec confirmation). Le journal est gardé dans le navigateur (5000 derniers événements), il ne fait pas partie du fichier d'émission.
 
 ---
 
@@ -446,6 +453,16 @@ Retour du formateur après l'essai de la version 0.5.0 (29 novembre 2026), trait
 
 - joker « 2 mots » : cocher un 3e mot décoche automatiquement le plus ancien, pour n'avoir jamais plus de 2 mots cochés (7.1) ;
 - validés : version, joker « 3 propositions », « Annuler » d'un joker, « Rejouer la chanson », jokers par candidat, « Réinitialiser les jokers », sélection, suppression et export de plusieurs chansons.
+
+Lot 5 validé par le formateur le 30 novembre 2026 (version 0.5.1).
+
+Précisions ajoutées pendant le lot 6 :
+
+- fenêtre « Préférences » à quatre onglets, appliquée à « Enregistrer » ; préférences gardées dans le navigateur et dans le fichier d'émission (11) ;
+- taille du texte fixe : 50 à 150 % de la taille normale, les écarts entre lignes suivent (11) ;
+- raccourcis : « Changer », « Ajouter », retrait d'une touche ; Échap et Tab refusés comme raccourcis ; touches des cases de la proposition fixes ; F13 à F24 pour le Stream Deck (11.1) ;
+- sauvegarde automatique avec la frappe non validée ; question « Reprendre là où on en était ? » ; « Ouvrir une émission » dans le bandeau ; rappel par un point orange (3.1, 12) ;
+- liste des événements du journal, colonnes du `.csv`, bouton « Journal » (12).
 
 Décision du formateur du 30 novembre 2026 (à la demande du formateur en technique vidéo) :
 
