@@ -14,9 +14,11 @@ Livrée le 29 novembre 2026. Correctif du lot 5 après l'essai de la 0.5.0.
 
 **Ce qui reste ouvert**
 
-- Essai de la 0.5.1 par Hervé, puis validation du lot 5.
-- Lot 6 : préférences (dont le nombre de jokers), raccourcis modifiables, sauvegarde automatique, fichier d'émission, journal. Lot 7 : « La même chanson ».
-- Sortie key et fill : réponse du collègue attendue (logiciel OBS ou vMix), puis essai en régie.
+- Essai de la 0.5.1 : tous les points validés par Hervé le 30 novembre 2026 ; reste son « lot validé » et la fusion de la pull request.
+- Lot 6 : préférences (dont le nombre de jokers), raccourcis modifiables, sauvegarde automatique, fichier d'émission, journal.
+- Lot 7 (décision du 30 novembre 2026) : mode serveur local, avec `Paroles-serveur.exe`, plusieurs postes synchronisés (un pilote, les autres en affichage seul), sources navigateur d'OBS à fond transparent (key et fill par la DeckLink), commandes du Stream Deck par Companion. Réseau : 172.23.0.xxx/24, passerelle 172.23.0.254, même VLAN ; PC hôte à choisir.
+- Lot 8 : « La même chanson ».
+- Logiciel retenu par le collègue : OBS. À fournir : modèle exact de la carte DeckLink et version d'OBS (sortie keyer).
 
 ## Version 0.5.0
 
