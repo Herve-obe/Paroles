@@ -4,7 +4,7 @@ Application locale qui pilote l'affichage des paroles et du jeu depuis la régie
 
 La référence est le cahier des charges : [CDC_Application_Paroles.md](CDC_Application_Paroles.md).
 
-Version 0.6.1 · Édition du 30 novembre 2026. Le numéro de version est affiché en haut à gauche de l'écran opérateur ; l'historique est dans [docs/etat-avancement.md](docs/etat-avancement.md).
+Version 0.6.2 · Édition du 30 novembre 2026. Le numéro de version est affiché en haut à gauche de l'écran opérateur ; l'historique est dans [docs/etat-avancement.md](docs/etat-avancement.md).
 
 > **Version provisoire (lot 6 sur 8).** Disponible : la conduite, l'éditeur de chansons, l'import et l'export `.txt`, le défilement des lignes, les 2 écrans de sortie (prompteur et incrustation), « Noir », la saisie de la proposition, le blocage, la révélation, la correction, les scores des candidats, les jokers, « Rejouer la chanson », les préférences, les raccourcis modifiables, la sauvegarde automatique, le fichier d'émission et le journal. À venir : mode serveur local pour plusieurs postes, OBS et Stream Deck (lot 7), « La même chanson » (lot 8).
 
@@ -80,7 +80,7 @@ Chaque candidat a, pour toute l'émission, 1 joker « 2 mots » et 1 joker « 3 
 
 Bouton **« Préférences »** du bandeau, quatre onglets. Les changements s'appliquent quand vous cliquez sur « Enregistrer » ; « Annuler » (ou Échap) les abandonne. Les préférences sont gardées sur ce PC, même pour une nouvelle émission, et voyagent dans le fichier d'émission.
 
-- **Émission** : nom de l'émission (bandeau) ; éléments affichés : nom de l'émission, artiste, thème et nom du candidat sur l'écran titre, ligne suivante atténuée, aide-mémoire des raccourcis, aperçus des écrans de sortie.
+- **Émission** : nom de l'émission (bandeau ; il est propre à l'émission et enregistré avec elle : chaque nouvelle émission s'appelle « Émission JJ/MM », jour et mois du PC) ; éléments affichés : nom de l'émission, artiste, thème et nom du candidat sur l'écran titre, ligne suivante atténuée, aide-mémoire des raccourcis, aperçus des écrans de sortie.
 - **Écrans de sortie** : mode de chaque écran (prompteur ou incrustation), nombre de lignes, taille du texte (automatique, ou fixe de 50 à 150 %), fond de l'incrustation et du bandeau, couleurs du jeu (proposé, bloqué, juste, faux), durées du fondu du titre et du défilement.
 - **Jeu** : nombre de jokers « 2 mots » et « 3 propositions » par candidat (0 à 5), choix proposé à « Rejouer la chanson », accents tolérants ou stricts, « Réinitialiser les jokers ».
 - **Raccourcis** : voir ci-dessous.
@@ -90,7 +90,7 @@ Bouton **« Préférences »** du bandeau, quatre onglets. Les changements s'app
 ## Sauvegarde, fichier d'émission et journal
 
 - **Sauvegarde automatique** : à chaque action, l'émission et la chanson en cours (étape, cases tapées, historique de « Annuler ») sont gardées dans le navigateur. Après un rechargement (F5) ou un plantage, Paroles demande **« Reprendre là où on en était ? »** : « Reprendre » retrouve tout (pendant la saisie, le curseur revient dans la case où vous tapiez), « Nouvelle émission » repart à vide. Les écrans de sortie retrouvent seuls l'affichage.
-- **« Nouvelle émission »** (bandeau) : repart d'une conduite vide, avec des candidats, des scores et des jokers remis à zéro ; les préférences et le journal sont gardés. Si l'émission en cours n'a pas été enregistrée, Paroles propose « Enregistrer d'abord ».
+- **« Nouvelle émission »** (bandeau) : repart d'une conduite vide, avec des candidats, des scores et des jokers remis à zéro, sous le nom « Émission JJ/MM » ; les préférences et le journal sont gardés. Si l'émission en cours n'a pas été enregistrée, Paroles propose « Enregistrer d'abord ».
 - **« Enregistrer l'émission »** : crée un fichier `.json` (chansons, conduite, candidats, scores, jokers restants, préférences), nommé « nom de l'émission AAAA-MM-JJ.json ». Quand l'émission a changé depuis le dernier enregistrement, le bouton porte un **point orange**. Enregistrez avant de changer de PC ou de vider le navigateur : la sauvegarde automatique ne vaut que pour ce navigateur, sur ce PC.
 - **« Ouvrir une émission »** : recharge un fichier `.json` (avec confirmation si une émission est déjà là).
 - **« Journal »** : les moments clés horodatés à l'heure du PC (chanson lancée, passage à trou, jokers, proposition bloquée, résultat, correction, « Noir »…). « Exporter le journal (.csv) » donne un fichier lisible dans Excel (colonnes Date, Heure au format HH:MM:SS.mmm, Chanson, Candidat, Événement, Détail). Conseil de tournage : calez le timecode des caméras sur l'heure du PC, le journal donne alors directement les points d'entrée au montage. « Vider le journal » l'efface (après confirmation).

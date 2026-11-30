@@ -13,7 +13,7 @@ if (typeof require === 'function') require('../charger-noyau.js');
     const prefs = P.preferences.creer();
 
     test('valeurs par défaut du tableau de la section 11', () => {
-      egal(prefs.nomEmission, 'Paroles');
+      egal(prefs.nomEmission, undefined, 'le nom appartient à l\'émission, pas aux préférences (retour d\'essai 0.6.1)');
       egal(prefs.elements, {
         nomEmission: true, artisteTitre: true, themeTitre: false, candidatTitre: false,
         ligneSuivante: true, aideMemoire: true, apercus: true
@@ -67,9 +67,21 @@ if (typeof require === 'function') require('../charger-noyau.js');
       egal(P.preferences.normaliser({ fondBandeau: 'pas une couleur' }).fondBandeau, '#14213d');
     });
 
-    test('nom de l\'émission : vide = « Paroles », 60 caractères au plus', () => {
-      egal(P.preferences.normaliser({ nomEmission: '  ' }).nomEmission, 'Paroles');
-      egal(P.preferences.normaliser({ nomEmission: 'x'.repeat(80) }).nomEmission.length, 60);
+    test('ancienne préférence « nom de l\'émission » : ignorée', () => {
+      egal(P.preferences.normaliser({ nomEmission: 'Ancien nom' }).nomEmission, undefined);
+    });
+
+    test('nom d\'une nouvelle émission : « Émission JJ/MM » (retour d\'essai 0.6.1)', () => {
+      egal(P.emission.nomParDefaut(new Date(2027, 0, 16)), 'Émission 16/01');
+      egal(P.emission.nomParDefaut(new Date(2026, 11, 3)), 'Émission 03/12');
+    });
+
+    test('nom de l\'émission : vide = nom par défaut du jour, 60 caractères au plus', () => {
+      const em = P.emission.creer();
+      P.emission.renommer(em, '   ', new Date(2027, 0, 16));
+      egal(em.nom, 'Émission 16/01');
+      P.emission.renommer(em, 'x'.repeat(80));
+      egal(em.nom.length, 60);
     });
   });
 
@@ -290,6 +302,7 @@ if (typeof require === 'function') require('../charger-noyau.js');
     test('nom de fichier proposé : nom de l\'émission et date', () => {
       egal(S.nomFichier('Paroles', new Date(2027, 0, 16)), 'Paroles 2027-01-16.json');
       egal(S.nomFichier('Émission : finale ?', new Date(2027, 0, 16)), 'Émission finale 2027-01-16.json');
+      egal(S.nomFichier('Émission 16/01', new Date(2027, 0, 16)), 'Émission 16-01 2027-01-16.json', 'la barre oblique est interdite par Windows');
     });
   });
 })();

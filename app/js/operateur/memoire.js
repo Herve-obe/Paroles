@@ -189,7 +189,7 @@
       annuler: null
     });
     if (choix === 'exporter') {
-      const nom = 'Journal ' + P.sauvegarde.nomFichier(app.preferences.nomEmission).replace(/\.json$/, '.csv');
+      const nom = 'Journal ' + P.sauvegarde.nomFichier(app.emission.nom).replace(/\.json$/, '.csv');
       // Le BOM est ajouté par l'enregistrement : on le retire du texte du journal.
       const r = await P.fichiers.enregistrerFichier(nom, P.journal.versCsv(app.journal).replace(/^﻿/, ''), 'Journal (CSV)', '.csv', 'text/csv');
       if (r.ok) P.dialogues.notifier('Journal exporté : ' + r.nom + (r.telecharge ? ' (dossier Téléchargements).' : '.'));
@@ -217,7 +217,8 @@
       const nonEnregistree = app.aEnregistrer();
       const choix = await P.dialogues.ouvrir({
         titre: 'Nouvelle émission ?',
-        message: 'La conduite, les candidats, les scores et les jokers repartent à zéro (les préférences et le journal sont gardés).' +
+        message: 'La conduite, les candidats, les scores et les jokers repartent à zéro, et l\'émission s\'appelle « ' + P.emission.nomParDefaut() +
+          ' » (modifiable dans « Préférences »). Les préférences et le journal sont gardés.' +
           (nonEnregistree ? ' L\'émission actuelle a des modifications qui ne sont dans aucun fichier.' : ''),
         boutons: nonEnregistree
           ? [
@@ -235,7 +236,7 @@
         if (app.aEnregistrer()) return; // enregistrement annulé : on ne vide rien
       }
     }
-    app.emission = P.emission.creer();
+    app.emission = app.emissionNeuve(); // nommée « Émission JJ/MM »
     app.dechargerChanson();
     app.selection = null;
     app.selections = [];
@@ -254,7 +255,7 @@
   async function enregistrerEmission(app) {
     const P = Paroles;
     const texte = P.sauvegarde.versFichier(app.emission, app.preferences, P.VERSION);
-    const r = await P.fichiers.enregistrerFichier(P.sauvegarde.nomFichier(app.preferences.nomEmission), texte, 'Émission Paroles', '.json', 'application/json');
+    const r = await P.fichiers.enregistrerFichier(P.sauvegarde.nomFichier(app.emission.nom), texte, 'Émission Paroles', '.json', 'application/json');
     if (!r.ok) return;
     app.empreinteEnregistree = P.sauvegarde.empreinte(app.emission);
     app.noter('Émission enregistrée', r.nom);

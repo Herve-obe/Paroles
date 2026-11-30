@@ -2,7 +2,23 @@
 
 Journal des versions livrées, la plus récente en tête (protocole de livraison, étape 3). Chaque version est construite et testée par la CI ; elle n'est « validée » qu'une fois essayée par Hervé.
 
-## Situation actuelle : 0.6.1
+## Situation actuelle : 0.6.2
+
+Livrée le 30 novembre 2026. Correctif du lot 6 après l'essai de la 0.6.1.
+
+**Ce qui change**
+
+- Le nom de l'émission appartient à l'émission, plus aux préférences du PC : chaque nouvelle émission (bouton « Nouvelle émission » ou « Nouvelle émission » au rechargement) s'appelle « Émission JJ/MM », jour et mois du PC ; il reste modifiable dans « Préférences » et voyage dans le fichier d'émission.
+- Noms de fichiers : la barre oblique du nom devient un tiret (« Émission 16-01 2027-01-16.json »), Windows l'interdisant.
+
+**Pourquoi** : retour d'Hervé après l'essai de la 0.6.1 (le nom restait celui de l'émission précédente).
+
+**Ce qui reste ouvert**
+
+- Essai de la 0.6.2 par Hervé, puis validation du lot 6.
+- Lot 7 : mode serveur local (modèle de la carte DeckLink et version d'OBS à fournir ; PC hôte à choisir). Lot 8 : « La même chanson ». Essais Stream Deck à la fin.
+
+## Version 0.6.1
 
 Livrée le 30 novembre 2026. Correctif du lot 6 après l'essai de la 0.6.0.
 

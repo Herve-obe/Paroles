@@ -97,7 +97,8 @@
     nom.name = 'nomEmission';
     nom.maxLength = 60;
     nom.value = b.nomEmission;
-    p.appendChild(ligne('Nom de l\'émission', nom, 'Affiché dans le bandeau de l\'écran opérateur ; vide : « Paroles ».'));
+    p.appendChild(ligne('Nom de l\'émission', nom, 'Propre à cette émission (il est enregistré avec elle) et affiché dans le bandeau. ' +
+      'Une nouvelle émission s\'appelle « Émission JJ/MM » ; vide : ce nom-là.'));
     const g = el('fieldset', 'pref-groupe');
     g.appendChild(el('legend', null, 'Éléments affichés'));
     ELEMENTS.forEach((e) => {
@@ -315,6 +316,7 @@
     voile.innerHTML = GABARIT;
     const brouillon = P.preferences.normaliser(JSON.parse(JSON.stringify(app.preferences)));
     if (!brouillon.raccourcis) brouillon.raccourcis = P.tableRaccourcis.creer();
+    brouillon.nomEmission = app.emission.nom; // modifié ici, mais rangé dans l'émission
     session = { app, brouillon, onglet: onglet || 'emission', modifie: false, capture: null, voile };
     const barre = voile.querySelector('.prefs-onglets');
     ONGLETS.forEach((o) => {
@@ -373,8 +375,10 @@
         break;
       case 'defaut': {
         const raccourcis = s.brouillon.raccourcis;
+        const nom = s.brouillon.nomEmission;
         s.brouillon = P.preferences.creer();
         s.brouillon.raccourcis = raccourcis;
+        s.brouillon.nomEmission = nom; // le nom de l'émission n'est pas une préférence
         s.modifie = true;
         dessiner();
         P.dialogues.notifier('Valeurs par défaut remises (raccourcis gardés) : « Enregistrer » pour les appliquer.');
@@ -411,6 +415,7 @@
   function enregistrer() {
     const s = session;
     const P = Paroles;
+    P.emission.renommer(s.app.emission, s.brouillon.nomEmission);
     s.app.appliquerPreferences(P.preferences.normaliser(s.brouillon));
     fermer(true);
     P.dialogues.notifier('Préférences enregistrées.');

@@ -89,7 +89,9 @@
   function nomFichier(nom, date) {
     const d = date || new Date();
     const jour = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
-    const propre = String(nom || 'Paroles').replace(/[<>:"/\\|?*\u0000-\u001f]/g, ' ').replace(/\s+/g, ' ').trim() || 'Paroles';
+    const propre = String(nom || 'Paroles')
+      .replace(/[/\\]/g, '-')                       // « Émission 16/01 » → « Émission 16-01 »
+      .replace(/[<>:"|?*\u0000-\u001f]/g, ' ').replace(/\s+/g, ' ').trim() || 'Paroles';
     return propre.slice(0, 60) + ' ' + jour + '.json';
   }
 

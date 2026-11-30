@@ -10,8 +10,16 @@
 
   const P = racine.Paroles;
 
+  /** Une émission neuve, nommée « Émission JJ/MM » (retour d'essai 0.6.1). */
+  function emissionNeuve() {
+    const em = P.emission.creer();
+    em.nom = P.emission.nomParDefaut();
+    return em;
+  }
+
   const app = {
-    emission: P.emission.creer(),
+    emission: emissionNeuve(),
+    emissionNeuve,
     selection: null,     // chanson active dans la conduite (pour Modifier, Monter...)
     selections: [],      // chansons sélectionnées (Maj+clic, Ctrl+clic) : pour Supprimer et Exporter
     ancre: null,         // point de départ d'un Maj+clic
@@ -398,9 +406,9 @@
     rafraichir() {
       app.synchroniserConduite();
       const prefs = app.preferences;
-      app.emission.nom = prefs.nomEmission; // le nom voyage aussi dans le fichier d'émission
+      // Le nom appartient à l'émission (il voyage dans le fichier d'émission).
       const nom = document.getElementById('nom-emission');
-      nom.textContent = prefs.nomEmission;
+      nom.textContent = app.emission.nom;
       nom.hidden = !prefs.elements.nomEmission;
       // Éléments affichés (préférences) : aide-mémoire, aperçus.
       document.querySelector('.aide-memoire').hidden = !prefs.elements.aideMemoire;

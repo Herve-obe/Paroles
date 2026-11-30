@@ -107,7 +107,8 @@ describe('Préférences (section 11)', () => {
     await operateur.uncheck('#preferences [name="element-aideMemoire"]');
     await operateur.check('#preferences [name="element-themeTitre"]');
     await operateur.check('#preferences [name="element-candidatTitre"]');
-    assert.equal(await operateur.textContent('#nom-emission'), 'Paroles', 'rien ne change avant « Enregistrer »');
+    // Une nouvelle émission s'appelle « Émission JJ/MM » (retour d'essai 0.6.1) ; rien ne change avant « Enregistrer ».
+    assert.match(await operateur.textContent('#nom-emission'), /^Émission \d{2}\/\d{2}$/, 'rien ne change avant « Enregistrer »');
     await operateur.click('#preferences button:has-text("Enregistrer")');
     assert.equal(await operateur.isVisible('#preferences'), false);
     assert.equal(await operateur.textContent('#nom-emission'), 'Paroles BTS 2027');
@@ -217,7 +218,7 @@ describe('Sauvegarde automatique : rechargement en pleine chanson sans perte (se
     await operateur.keyboard.press('Control+z');
     assert.equal(await etape(), 'Étape : Saisie de la proposition');
     assert.match(await operateur.textContent('#liste-conduite'), /jouée · mauvaise réponse/, 'résultat d\'Essai A gardé');
-    assert.equal(await operateur.textContent('#nom-emission'), 'Paroles BTS 2027', 'préférences gardées');
+    assert.equal(await operateur.textContent('#nom-emission'), 'Paroles BTS 2027', 'nom de l\'émission repris');
     assert.match(await aideMemoire(), /F13Révéler le résultat/, 'raccourci modifié conservé');
   });
 
@@ -244,7 +245,7 @@ describe('Fichier d\'émission (section 12)', () => {
     const donnees = JSON.parse(ecrits[nom].replace(/^﻿/, ''));
     assert.equal(donnees.schema, 1);
     assert.equal(donnees.emission.chansons.length, 2);
-    assert.equal(donnees.preferences.nomEmission, 'Paroles BTS 2027');
+    assert.equal(donnees.emission.nom, 'Paroles BTS 2027', 'le nom est enregistré avec l\'émission');
     assert.doesNotMatch(await operateur.getAttribute('#btn-enregistrer', 'class') || '', /a-enregistrer/);
     // Une modification fait revenir le rappel.
     await operateur.selectOption('#en-jeu-points', '30');
@@ -254,6 +255,7 @@ describe('Fichier d\'émission (section 12)', () => {
   test('« Ouvrir une émission » : confirmation, puis l\'émission du fichier remplace la conduite', async () => {
     const em = await operateur.evaluate(() => {
       const e = Paroles.emission.creer();
+      e.nom = 'Émission du fichier';
       Paroles.emission.ajouterChanson(e, Paroles.chanson.creer({ titre: 'Chanson du fichier', lignes: Paroles.chanson.analyserTexte('a [b]').lignes }));
       return Paroles.sauvegarde.versFichier(e, null, 'test');
     });
@@ -262,7 +264,8 @@ describe('Fichier d\'émission (section 12)', () => {
     await operateur.click('#dialogue button:has-text("Ouvrir")');
     assert.deepEqual(await operateur.$$eval('#liste-conduite li[data-id] .conduite-titre', (l) => l.map((x) => x.textContent)), ['Chanson du fichier']);
     assert.equal(await etape(), 'Étape : Aucune chanson chargée');
-    assert.equal(await operateur.textContent('#nom-emission'), 'Paroles BTS 2027', 'fichier sans préférences : les préférences restent');
+    assert.equal(await operateur.textContent('#nom-emission'), 'Émission du fichier', 'le nom vient du fichier');
+    assert.match(await aideMemoire(), /F13Révéler le résultat/, 'fichier sans préférences : les préférences restent');
   });
 
   test('fichier refusé : message clair', async () => {
@@ -280,7 +283,9 @@ describe('Nouvelle émission (retour d\'essai 0.6.0)', () => {
     assert.equal(await operateur.locator('#dialogue button:has-text("Enregistrer d\'abord")').count(), 1);
     await operateur.click('#dialogue button:has-text("Nouvelle émission sans enregistrer")');
     assert.equal(await operateur.locator('#liste-conduite li[data-id]').count(), 0);
-    assert.equal(await operateur.textContent('#nom-emission'), 'Paroles BTS 2027', 'préférences gardées');
+    // Retour d'essai 0.6.1 : le nom repart à « Émission JJ/MM » (jour du PC) ; les préférences restent.
+    assert.match(await operateur.textContent('#nom-emission'), /^Émission \d{2}\/\d{2}$/);
+    assert.match(await aideMemoire(), /F13Révéler le résultat/, 'préférences gardées');
     assert.deepEqual(await operateur.$$eval('#scores-liste > span', (s) => s.map((x) => x.textContent)), ['Candidat 1 0', 'Candidat 2 0']);
   });
 });
@@ -297,7 +302,7 @@ describe('Journal (section 12, décision 23)', () => {
     await operateur.waitForFunction(() => Object.keys(window.ecrits).length === 1);
     const ecrits = await operateur.evaluate(() => window.ecrits);
     const nom = Object.keys(ecrits)[0];
-    assert.match(nom, /^Journal Paroles BTS 2027 .*\.csv$/);
+    assert.match(nom, /^Journal Émission \d{2}-\d{2} \d{4}-\d{2}-\d{2}\.csv$/);
     const csv = ecrits[nom];
     assert.equal(csv.charAt(0), '﻿');
     assert.notEqual(csv.charAt(1), '﻿', 'un seul BOM');

@@ -297,7 +297,7 @@ Le résultat calculé est **une suggestion** : avant et pendant la révélation,
 
 | Réglage | Valeurs | Défaut |
 |:---|:---|:---|
-| Nom de l'émission | Texte libre | Paroles |
+| Nom de l'émission | Texte libre, modifiable dans « Préférences » mais propre à chaque émission (enregistré avec elle, pas dans les préférences du PC) | « Émission JJ/MM » (jour et mois de la création de l'émission) |
 | Nombre et noms des candidats | 1 à 4, texte libre | 2 : Candidat 1, Candidat 2 |
 | Éléments affichés | Activer ou désactiver chaque élément : nom de l'émission (bandeau opérateur), artiste sur l'écran titre, thème sur l'écran titre, nom du candidat sur l'écran titre, ligne suivante atténuée, aide-mémoire des raccourcis, aperçus des écrans de sortie | Tout activé, sauf thème et nom du candidat sur l'écran titre |
 | Jokers par candidat | Nombre de « 2 mots » et de « 3 propositions », de 0 à 5 | 1 et 1 |
@@ -445,7 +445,7 @@ Réponses du formateur aux questions de l'étape 1, déjà reportées dans les s
 | 23 | Journal `.csv` | Point-virgule, UTF-8 avec BOM, `HH:MM:SS.mmm` (12) |
 | 24 | Numérotation de la section 13 | Règles remises dans l'ordre, sans changement (13) |
 | 25 | Police | Atkinson Hyperlegible, SIL OFL 1.1 (2) |
-| 26 | Nom de l'émission et éléments affichés | Nom réglable, « Paroles » par défaut ; chaque élément affiché s'active ou se désactive dans les préférences (3.1, 11) |
+| 26 | Nom de l'émission et éléments affichés | Nom réglable, « Paroles » par défaut ; chaque élément affiché s'active ou se désactive dans les préférences (3.1, 11) ; depuis la 0.6.2, le nom appartient à l'émission et vaut « Émission JJ/MM » à chaque nouvelle émission |
 | 27 | Livraison | Une pull request par lot, fusionnée par le formateur, puis test sur son PC (0) |
 
 Précision ajoutée pendant le lot 1 : un signe de ponctuation isolé entre deux espaces n'est pas un mot (4.3).
@@ -454,6 +454,11 @@ Retour du formateur après l'essai de la version 0.5.0 (29 novembre 2026), trait
 
 - joker « 2 mots » : cocher un 3e mot décoche automatiquement le plus ancien, pour n'avoir jamais plus de 2 mots cochés (7.1) ;
 - validés : version, joker « 3 propositions », « Annuler » d'un joker, « Rejouer la chanson », jokers par candidat, « Réinitialiser les jokers », sélection, suppression et export de plusieurs chansons.
+
+Retour du formateur après l'essai de la version 0.6.1 (30 novembre 2026), traité dans la 0.6.2 :
+
+- le nom de l'émission n'est plus une préférence du PC : il appartient à l'émission (enregistré avec elle) ; chaque nouvelle émission, par le bouton ou par « Nouvelle émission » au rechargement, s'appelle « Émission JJ/MM » (jour et mois du PC), modifiable dans « Préférences » (11, décision 26) ; dans un nom de fichier, la barre oblique devient un tiret (« Émission 16-01 2027-01-16.json ») ;
+- validés : version, reprise avec le curseur dans la case, « Nouvelle émission ».
 
 Retours du formateur après l'essai de la version 0.6.0 (30 novembre 2026), traités dans la 0.6.1 :
 

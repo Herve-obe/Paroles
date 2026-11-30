@@ -11,7 +11,6 @@
   /** Crée un jeu de préférences avec les valeurs par défaut (tableau de la section 11). */
   function creer() {
     return {
-      nomEmission: 'Paroles',       // nom de l'émission (bandeau de l'écran opérateur)
       // Éléments affichés, activables ou non (décision 26).
       elements: {
         nomEmission: true,          // nom de l'émission dans le bandeau opérateur
@@ -64,8 +63,8 @@
     const d = creer();
     const s = source && typeof source === 'object' ? source : {};
     const p = creer();
-    const nom = typeof s.nomEmission === 'string' ? s.nomEmission.trim().slice(0, 60) : '';
-    p.nomEmission = nom || d.nomEmission;
+    // (Le nom de l'émission n'est plus une préférence depuis la 0.6.2 : il
+    // appartient à l'émission. Une ancienne valeur est ignorée.)
     Object.keys(d.elements).forEach((cle) => {
       if (s.elements && typeof s.elements[cle] === 'boolean') p.elements[cle] = s.elements[cle];
     });
