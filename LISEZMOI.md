@@ -4,9 +4,9 @@ Application locale qui pilote l'affichage des paroles et du jeu depuis la régie
 
 La référence est le cahier des charges : [CDC_Application_Paroles.md](CDC_Application_Paroles.md).
 
-Version 0.5.1 · Édition du 29 novembre 2026. Le numéro de version est affiché en haut à gauche de l'écran opérateur ; l'historique est dans [docs/etat-avancement.md](docs/etat-avancement.md).
+Version 0.6.2 · Édition du 30 novembre 2026. Le numéro de version est affiché en haut à gauche de l'écran opérateur ; l'historique est dans [docs/etat-avancement.md](docs/etat-avancement.md).
 
-> **Version provisoire (lot 5 sur 7).** Disponible : la conduite, l'éditeur de chansons, l'import et l'export `.txt`, le défilement des lignes, les 2 écrans de sortie (prompteur et incrustation), « Noir », la saisie de la proposition, le blocage, la révélation, la correction, les scores des candidats, les jokers et « Rejouer la chanson ». À venir : préférences et sauvegarde (lot 6), « La même chanson » (lot 7). **Rien n'est encore sauvegardé** : un rechargement de la page vide la conduite et les scores (la sauvegarde arrive au lot 6). Gardez vos chansons en fichiers `.txt` avec « Exporter la chanson ».
+> **Version provisoire (lot 6 sur 8).** Disponible : la conduite, l'éditeur de chansons, l'import et l'export `.txt`, le défilement des lignes, les 2 écrans de sortie (prompteur et incrustation), « Noir », la saisie de la proposition, le blocage, la révélation, la correction, les scores des candidats, les jokers, « Rejouer la chanson », les préférences, les raccourcis modifiables, la sauvegarde automatique, le fichier d'émission et le journal. À venir : mode serveur local pour plusieurs postes, OBS et Stream Deck (lot 7), « La même chanson » (lot 8).
 
 ## Lancer l'application
 
@@ -21,7 +21,7 @@ Version 0.5.1 · Édition du 29 novembre 2026. Le numéro de version est affich�
 3. Double-cliquez dans la fenêtre : elle passe en plein écran, sans curseur ni texte. Un second double-clic (ou Échap) en sort.
 4. Les voyants du bandeau indiquent l'état de chaque écran : gris = fermé, orange = ouvert en fenêtre, vert = ouvert en plein écran. **Un clic sur un voyant** ouvre cet écran s'il est fermé, ou le ferme (après confirmation) s'il est ouvert.
 
-Par défaut, l'écran 1 est le **prompteur** (fond noir, gros caractères, la ligne à chanter au milieu et la suivante en dessous) et l'écran 2 l'**incrustation** (bandeau en bas de l'image sur fond noir, avec la ligne à chanter seule, centrée dans le bandeau ; le bandeau a son propre fond opaque, donc les mots verts ne sont jamais découpés par une incrustation sur fond vert). Le **fond de l'incrustation** se choisit sous les aperçus : noir, vert, bleu (le bandeau passe alors en gris anthracite) ou magenta, couleur de découpe prévue pour une capture de la fenêtre par OBS ou vMix, qui la détourent et sortent fill et key par une carte DeckLink. Le texte d'aide de la fenêtre de sortie disparaît seul après 4 secondes sans mouvement de la souris. Les autres réglages (mode de chaque écran, nombre de lignes) arrivent au lot 6.
+Par défaut, l'écran 1 est le **prompteur** (fond noir, gros caractères, la ligne à chanter au milieu et la suivante en dessous) et l'écran 2 l'**incrustation** (bandeau en bas de l'image sur fond noir, avec la ligne à chanter seule, centrée dans le bandeau ; le bandeau a son propre fond opaque, donc les mots verts ne sont jamais découpés par une incrustation sur fond vert). Le **fond de l'incrustation** se choisit sous les aperçus : noir, vert, bleu (le bandeau passe alors en gris anthracite) ou magenta, couleur de découpe prévue pour une capture de la fenêtre par OBS ou vMix, qui la détourent et sortent fill et key par une carte DeckLink. Le texte d'aide de la fenêtre de sortie disparaît seul après 4 secondes sans mouvement de la souris. Le mode de chaque écran, le nombre de lignes, la taille du texte et les couleurs se règlent dans « Préférences ».
 
 - **Noir** (ou F1) vide tous les écrans de sortie : le prompteur passe au noir, l'incrustation ne garde que son fond. Un second appui réaffiche.
 - Les aperçus en bas de la zone centrale montrent en temps réel ce qu'affiche chaque écran.
@@ -76,9 +76,28 @@ Chaque candidat a, pour toute l'émission, 1 joker « 2 mots » et 1 joker « 3 
 - **Erreur de clic** : « Annuler la dernière action » rend le joker (la frappe des autres cases reste).
 - **« Rejouer la chanson »** (après le résultat) : la chanson repart au début, sans proposition, et son résultat s'efface. Si elle a utilisé des jokers, choisissez **« Rendre les jokers »** (le candidat les récupère) ou **« Garder les jokers consommés »**.
 
+## Préférences
+
+Bouton **« Préférences »** du bandeau, quatre onglets. Les changements s'appliquent quand vous cliquez sur « Enregistrer » ; « Annuler » (ou Échap) les abandonne. Les préférences sont gardées sur ce PC, même pour une nouvelle émission, et voyagent dans le fichier d'émission.
+
+- **Émission** : nom de l'émission (bandeau ; il est propre à l'émission et enregistré avec elle : chaque nouvelle émission s'appelle « Émission JJ/MM », jour et mois du PC) ; éléments affichés : nom de l'émission, artiste, thème et nom du candidat sur l'écran titre, ligne suivante atténuée, aide-mémoire des raccourcis, aperçus des écrans de sortie.
+- **Écrans de sortie** : mode de chaque écran (prompteur ou incrustation), nombre de lignes, taille du texte (automatique, ou fixe de 50 à 150 %), fond de l'incrustation et du bandeau, couleurs du jeu (proposé, bloqué, juste, faux), durées du fondu du titre et du défilement.
+- **Jeu** : nombre de jokers « 2 mots » et « 3 propositions » par candidat (0 à 5), choix proposé à « Rejouer la chanson », accents tolérants ou stricts, « Réinitialiser les jokers ».
+- **Raccourcis** : voir ci-dessous.
+
+« Valeurs par défaut (hors raccourcis) » remet tout à sa valeur de départ, sauf les touches.
+
+## Sauvegarde, fichier d'émission et journal
+
+- **Sauvegarde automatique** : à chaque action, l'émission et la chanson en cours (étape, cases tapées, historique de « Annuler ») sont gardées dans le navigateur. Après un rechargement (F5) ou un plantage, Paroles demande **« Reprendre là où on en était ? »** : « Reprendre » retrouve tout (pendant la saisie, le curseur revient dans la case où vous tapiez), « Nouvelle émission » repart à vide. Les écrans de sortie retrouvent seuls l'affichage.
+- **« Nouvelle émission »** (bandeau) : repart d'une conduite vide, avec des candidats, des scores et des jokers remis à zéro, sous le nom « Émission JJ/MM » ; les préférences et le journal sont gardés. Si l'émission en cours n'a pas été enregistrée, Paroles propose « Enregistrer d'abord ».
+- **« Enregistrer l'émission »** : crée un fichier `.json` (chansons, conduite, candidats, scores, jokers restants, préférences), nommé « nom de l'émission AAAA-MM-JJ.json ». Quand l'émission a changé depuis le dernier enregistrement, le bouton porte un **point orange**. Enregistrez avant de changer de PC ou de vider le navigateur : la sauvegarde automatique ne vaut que pour ce navigateur, sur ce PC.
+- **« Ouvrir une émission »** : recharge un fichier `.json` (avec confirmation si une émission est déjà là).
+- **« Journal »** : les moments clés horodatés à l'heure du PC (chanson lancée, passage à trou, jokers, proposition bloquée, résultat, correction, « Noir »…). « Exporter le journal (.csv) » donne un fichier lisible dans Excel (colonnes Date, Heure au format HH:MM:SS.mmm, Chanson, Candidat, Événement, Détail). Conseil de tournage : calez le timecode des caméras sur l'heure du PC, le journal donne alors directement les points d'entrée au montage. « Vider le journal » l'efface (après confirmation).
+
 ## Raccourcis clavier
 
-Chaque raccourci a son bouton à l'écran. Les touches actives sont rappelées en bas à droite de l'écran opérateur.
+Chaque raccourci a son bouton à l'écran. Les touches actives sont rappelées en bas à droite de l'écran opérateur. Elles se modifient dans « Préférences », onglet « Raccourcis » : « Changer » ou « Ajouter » sur une action, puis appuyez sur la touche voulue ; × retire une touche ; une touche déjà utilisée est signalée (« Remplacer » ou « Annuler ») ; « Rétablir les touches par défaut ». **Stream Deck** : attribuez aux actions les touches F13 à F24 (elles n'existent pas sur les claviers, qui s'arrêtent à F12 : seul le Stream Deck sait les envoyer, donc aucun conflit possible), puis réglez sur le Stream Deck une action « Raccourci » avec ces touches ; au clavier, choisissez d'autres touches ; la fenêtre de Paroles doit être au premier plan (le lot 7 lèvera cette limite). Touches par défaut :
 
 | Action | Touche |
 |:---|:---|
@@ -95,7 +114,7 @@ Chaque raccourci a son bouton à l'écran. Les touches actives sont rappelées e
 | Afficher les scores à l'antenne (second appui : les retire) | S |
 | Ouvrir un écran de sortie | F2 |
 
-Les raccourcis ne fonctionnent pas quand on tape dans un champ (l'éditeur par exemple). Une touche maintenue enfoncée ne répète pas l'action.
+Les raccourcis ne fonctionnent pas quand on tape dans un champ (l'éditeur par exemple). Une touche maintenue enfoncée ne répète pas l'action. Dans les cases de la proposition, les touches restent fixes (Entrée, Ctrl+Entrée, Espace, Tab).
 
 ## Format des fichiers `.txt`
 

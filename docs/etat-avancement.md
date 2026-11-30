@@ -2,7 +2,64 @@
 
 Journal des versions livrées, la plus récente en tête (protocole de livraison, étape 3). Chaque version est construite et testée par la CI ; elle n'est « validée » qu'une fois essayée par Hervé.
 
-## Situation actuelle : 0.5.1
+## Situation actuelle : 0.6.2
+
+Livrée le 30 novembre 2026. Correctif du lot 6 après l'essai de la 0.6.1.
+
+**Ce qui change**
+
+- Le nom de l'émission appartient à l'émission, plus aux préférences du PC : chaque nouvelle émission (bouton « Nouvelle émission » ou « Nouvelle émission » au rechargement) s'appelle « Émission JJ/MM », jour et mois du PC ; il reste modifiable dans « Préférences » et voyage dans le fichier d'émission.
+- Noms de fichiers : la barre oblique du nom devient un tiret (« Émission 16-01 2027-01-16.json »), Windows l'interdisant.
+
+**Pourquoi** : retour d'Hervé après l'essai de la 0.6.1 (le nom restait celui de l'émission précédente).
+
+**Ce qui reste ouvert**
+
+- Essai de la 0.6.2 par Hervé, puis validation du lot 6.
+- Lot 7 : mode serveur local ; PC hôte à choisir. Lot 8 : « La même chanson ». Essais Stream Deck à la fin.
+- Matériel de capture relevé par Hervé le 30 novembre 2026 : PC sous Windows 10 Pro 22H2, 2 cartes « DeckLink SDI » (modèle exact à confirmer : DeckLink SDI, SDI 4K, Mini Monitor…), Desktop Video 12.4, OBS 32.0.4, vMix 29. À vérifier : la sortie key et fill sur 2 prises SDI (keyer « externe ») n'existe que sur certains modèles ; sinon, découpe par chroma key au mélangeur Sony MVS-3000A sur une seule sortie SDI.
+
+## Version 0.6.1
+
+Livrée le 30 novembre 2026. Correctif du lot 6 après l'essai de la 0.6.0.
+
+**Ce qui change**
+
+- Bouton « Nouvelle émission » dans le bandeau : conduite, candidats, scores et jokers à zéro ; préférences et journal gardés ; « Enregistrer d'abord » proposé si l'émission n'est dans aucun fichier.
+- Après « Reprendre », le curseur revient dans la case où l'on tapait : Ctrl+Z annule la frappe, comme avant le rechargement, au lieu de revenir à l'étape « Saisir la proposition ».
+- Précision : F13 à F24 n'existent pas sur les claviers ; elles servent au Stream Deck. Au clavier, choisir d'autres touches.
+
+**Pourquoi** : retours d'Hervé après l'essai de la 0.6.0 (les autres points validés ; essais Stream Deck reportés à la fin).
+
+**Ce qui reste ouvert**
+
+- Essai de la 0.6.1 par Hervé, puis validation du lot 6.
+- Lot 7 : mode serveur local. À fournir : modèle de la carte DeckLink (Hervé y a accès) et version d'OBS ; PC hôte à choisir.
+- Lot 8 : « La même chanson ». Essais Stream Deck à la fin du développement.
+
+## Version 0.6.0
+
+Livrée le 30 novembre 2026. Lot 6 : préférences, raccourcis modifiables, sauvegarde automatique, fichier d'émission, journal.
+
+**Ce qui change**
+
+- « Préférences » (bandeau) : quatre onglets (Émission, Écrans de sortie, Jeu, Raccourcis), appliqués à « Enregistrer », gardés dans le navigateur et dans le fichier d'émission. Nom de l'émission, éléments affichés (dont thème et candidat sur l'écran titre), mode des écrans, lignes, taille du texte fixe 50 à 150 %, couleurs, fondus, jokers par candidat (0 à 5), choix par défaut à « Rejouer », accents.
+- Raccourcis modifiables : « Changer », « Ajouter », retrait, conflit signalé avec « Remplacer », touches refusées expliquées, retour aux touches par défaut ; l'aide-mémoire et les boutons montrent les touches actives. F13 à F24 acceptées : Chrome les reçoit (vérifié par un test), pour le Stream Deck.
+- Sauvegarde automatique à chaque action (frappe des cases comprise) et « Reprendre là où on en était ? » après un rechargement : chanson en cours, étape, cases, historique d'« Annuler ».
+- « Enregistrer l'émission » et « Ouvrir une émission » (.json, schéma 1), point orange quand l'émission n'est pas enregistrée.
+- « Journal » : événements horodatés (HH:MM:SS.mmm), export .csv (point-virgule, UTF-8 avec BOM), « Vider le journal ».
+- Corrigé : un « 0 » s'affichait devant le message de la conduite vide.
+
+**Pourquoi** : lot 6 du cahier des charges ; critère de validation : « rechargement en pleine chanson sans perte ; raccourci modifié actif et conservé » (vérifié par les tests de l'interface).
+
+**Ce qui reste ouvert**
+
+- Essai de la 0.6.0 par Hervé, puis validation du lot 6.
+- Lot 7 : mode serveur local (plusieurs postes, OBS, Stream Deck par Companion). À fournir : modèle de la carte DeckLink et version d'OBS ; PC hôte à choisir.
+- Lot 8 : « La même chanson ».
+- Non vérifiable hors du PC d'exploitation : fenêtres « Enregistrer sous » de Chrome et Edge pour le .json et le .csv, ouverture du .csv dans Excel, touches F13 à F24 envoyées par le vrai Stream Deck.
+
+## Version 0.5.1 (lot 5 validé le 30 novembre 2026)
 
 Livrée le 29 novembre 2026. Correctif du lot 5 après l'essai de la 0.5.0.
 
@@ -14,9 +71,11 @@ Livrée le 29 novembre 2026. Correctif du lot 5 après l'essai de la 0.5.0.
 
 **Ce qui reste ouvert**
 
-- Essai de la 0.5.1 par Hervé, puis validation du lot 5.
-- Lot 6 : préférences (dont le nombre de jokers), raccourcis modifiables, sauvegarde automatique, fichier d'émission, journal. Lot 7 : « La même chanson ».
-- Sortie key et fill : réponse du collègue attendue (logiciel OBS ou vMix), puis essai en régie.
+- Essai de la 0.5.1 : tous les points validés par Hervé le 30 novembre 2026 ; reste son « lot validé » et la fusion de la pull request.
+- Lot 6 : préférences (dont le nombre de jokers), raccourcis modifiables, sauvegarde automatique, fichier d'émission, journal.
+- Lot 7 (décision du 30 novembre 2026) : mode serveur local, avec `Paroles-serveur.exe`, plusieurs postes synchronisés (un pilote, les autres en affichage seul), sources navigateur d'OBS à fond transparent (key et fill par la DeckLink), commandes du Stream Deck par Companion. Réseau : 172.23.0.xxx/24, passerelle 172.23.0.254, même VLAN ; PC hôte à choisir.
+- Lot 8 : « La même chanson ».
+- Logiciel retenu par le collègue : OBS. À fournir : modèle exact de la carte DeckLink et version d'OBS (sortie keyer).
 
 ## Version 0.5.0
 

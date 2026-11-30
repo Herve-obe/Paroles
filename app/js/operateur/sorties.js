@@ -49,7 +49,10 @@
         // On envoie assez de lignes pour l'écran qui en montre le plus ;
         // chaque écran ne garde que celles de son mode.
         nbLignes: Math.max(prefs.nbLignes.prompteur, prefs.nbLignes.incrustation),
-        ligneSuivante: prefs.ligneSuivante,
+        ligneSuivante: prefs.elements.ligneSuivante,
+        // Écran titre : artiste, thème, nom du candidat en jeu (éléments affichés, lot 6).
+        elements: prefs.elements,
+        candidat: Paroles.emission.nomCandidat(app.emission, Paroles.emission.enJeu(app.emission).candidat),
         noir: app.noir,
         accents: prefs.accents,
         // Scores à l'antenne, sur demande de l'opérateur (retour d'essai 0.4.2).
@@ -63,13 +66,18 @@
         fondIncrustation: prefs.fondIncrustation,
         fondBandeau: prefs.fondBandeau,
         fonduTitre: prefs.fonduTitre,
-        defilement: prefs.defilement
+        defilement: prefs.defilement,
+        couleurs: prefs.couleurs,   // couleurs du jeu (préférences, lot 6)
+        taille: prefs.taille        // taille du texte : automatique ou fixe
       }
     };
   }
 
   /** Envoie l'affichage en cours aux écrans et met à jour les aperçus. */
   function diffuser(app) {
+    // Le menu du fond d'incrustation suit les préférences (modifiables aussi dans « Préférences »).
+    const choixFond = document.getElementById('choix-fond');
+    if (choixFond.value !== app.preferences.codeFond) choixFond.value = app.preferences.codeFond;
     etat.message = construireMessage(app);
     etat.liaison.envoyer(etat.message, fenetres());
     // Copie dans la mémoire du navigateur : un écran rechargé l'affiche aussitôt.
@@ -201,7 +209,7 @@
     choixFond.value = app.preferences.codeFond;
     choixFond.addEventListener('change', () => {
       Paroles.preferences.choisirFond(app.preferences, choixFond.value);
-      app.rafraichir();
+      app.appliquerPreferences(app.preferences); // gardé dans les préférences
     });
     // Les écrans déjà ouverts (écran opérateur rechargé) se signalent tout de suite.
     etat.liaison.envoyer({ type: 'appel' });

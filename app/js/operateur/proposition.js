@@ -174,12 +174,16 @@
     }
   }
 
-  /** Donne le curseur à une case (après « Saisir la proposition »). */
-  function donnerFocus(index) {
+  /**
+   * Donne le curseur à une case (après « Saisir la proposition »).
+   * @param {boolean} [aLaFin]  curseur après le texte, au lieu de tout sélectionner (reprise)
+   */
+  function donnerFocus(index, aLaFin) {
     const champ = document.querySelector('.case-mot[data-index="' + index + '"]');
     if (champ && !champ.disabled) {
       champ.focus();
-      champ.select();
+      if (aLaFin) champ.setSelectionRange(champ.value.length, champ.value.length);
+      else champ.select();
     }
   }
 
@@ -188,7 +192,10 @@
 
     // La frappe reste dans les cases : seul le repère « non validé » change.
     zone.addEventListener('input', (e) => {
-      if (e.target.classList.contains('case-mot') && app.jeu) marquerNonValide(e.target, app.jeu);
+      if (!e.target.classList.contains('case-mot') || !app.jeu) return;
+      marquerNonValide(e.target, app.jeu);
+      // La frappe non validée est sauvegardée aussi : rien n'est perdu si la page se recharge (lot 6).
+      if (Paroles.memoire) Paroles.memoire.sauvegarder(app);
     });
 
     zone.addEventListener('keydown', (e) => {

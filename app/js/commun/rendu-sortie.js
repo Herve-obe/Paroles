@@ -52,6 +52,16 @@
   const HAUTEUR_VERSIONS = 300;
 
   /*
+   * Taille du texte fixe (préférences, lot 6) : toutes les tailles et les
+   * écarts entre lignes suivent le même facteur (0,5 à 1,5), pour que les
+   * lignes ne se chevauchent jamais.
+   */
+  function geometrie(mode, e) {
+    const g = GEOMETRIE[mode];
+    return { pas: g.pas.map((x) => x * e), echelle: g.echelle, opacite: g.opacite, sortie: g.sortie * e, entree: g.entree * e };
+  }
+
+  /*
    * Passage à trou, de la saisie à la révélation (lot 4) : toutes les lignes
    * du trou ensemble, à la même taille, centrées ; le statut en dessous.
    * PAS_TROU : écart entre deux lignes du trou ; RANG_STATUT : place du statut.
@@ -202,7 +212,7 @@
       clearTimeout(r.minuteurTitre);
       const cle = a.type === 'scores' ? 'scores\n' + JSON.stringify(a.scores)
         : a.type === 'propositions' ? 'versions\n' + JSON.stringify(a.versions)
-          : a.titre + '\n' + (a.artiste || '');
+          : [a.titre, a.artiste, a.theme, a.candidat].map((x) => x || '').join('\n');
       if (r.cleTitre !== cle) {
         r.titre.textContent = '';
         if (a.type === 'propositions') {
@@ -221,6 +231,13 @@
             artiste.textContent = a.artiste;
             bloc.appendChild(artiste);
           }
+          // Thème et candidat (éléments affichés, lot 6) : sous l'artiste, plus discrets.
+          [['theme', a.theme], ['candidat', a.candidat]].forEach(([classe, texte]) => {
+            if (!texte) return;
+            const d = div('info-titre info-' + classe + ' ajustable');
+            d.textContent = texte;
+            bloc.appendChild(d);
+          });
           r.titre.appendChild(bloc);
         }
         r.cleTitre = cle;
@@ -264,7 +281,7 @@
 
     clearTimeout(r.minuteurParoles);
     r.paroles.classList.add('visible');
-    const g = GEOMETRIE[mode];
+    const g = geometrie(mode, r.echelleTexte || 1);
     const dernierRang = g.pas.length - 1;
     // Seules les lignes de ce mode d'écran (l'incrustation : la ligne à chanter seule).
     const lignes = a.lignes.slice(0, Math.max(1, nombre));
@@ -316,9 +333,9 @@
     clearTimeout(r.minuteurParoles);
     r.paroles.classList.add('visible');
     const k = a.lignes.length;
-    const pas = PAS_TROU[mode];
+    const pas = PAS_TROU[mode] * (r.echelleTexte || 1);
     const avecStatut = !!a.statut;
-    const decalage = avecStatut ? -RANG_STATUT[mode] / 2 : 0;
+    const decalage = avecStatut ? -RANG_STATUT[mode] * (r.echelleTexte || 1) / 2 : 0;
     const affichees = new Set(a.lignes.map((l) => l.index));
 
     r.lignes.forEach((element, index) => {
@@ -337,7 +354,7 @@
         r.paroles.appendChild(element);
         r.lignes.set(ligne.index, element);
         ajusterTaille(element);
-        placer(element, y + GEOMETRIE[mode].entree, 1, 0, 0);
+        placer(element, y + GEOMETRIE[mode].entree * (r.echelleTexte || 1), 1, 0, 0);
         void element.offsetWidth;
       } else if (element.dataset.signature !== signature(ligne)) {
         remplirLigne(element, ligne);
@@ -349,7 +366,7 @@
     });
     r.dernierCourant = a.lignes[0].index;
 
-    dessinerStatut(r, a.statut, mode, (k - 1) / 2 * pas + decalage + RANG_STATUT[mode]);
+    dessinerStatut(r, a.statut, mode, (k - 1) / 2 * pas + decalage + RANG_STATUT[mode] * (r.echelleTexte || 1));
   }
 
   /** Statut « Bonne réponse » / « Mauvaise réponse » (section 9.3), affiché avec le résultat. */
@@ -386,6 +403,15 @@
     const duree = typeof prefs.defilement === 'number' ? prefs.defilement : 0.35;
 
     const r = structure(scene, mode);
+    // Taille du texte (préférences, lot 6) : automatique = taille normale ; fixe = 50 à 150 %.
+    const taille = prefs.taille || {};
+    const echelleTexte = taille.mode === 'fixe' ? Math.min(1.5, Math.max(0.5, (Number(taille.pourcent) || 100) / 100)) : 1;
+    if (r.echelleTexte !== echelleTexte) {
+      r.echelleTexte = echelleTexte;
+      r.cleTitre = null; // le titre se redessine à la nouvelle taille
+      r.lignes.forEach((el) => { el.dataset.signature = ''; }); // les lignes aussi (réduction recalculée)
+    }
+    scene.style.setProperty('--echelle-texte', String(echelleTexte));
     scene.dataset.mode = mode;
     scene.style.setProperty('--fond-incrustation', prefs.fondIncrustation);
     scene.style.setProperty('--fond-bandeau', prefs.fondBandeau);
@@ -395,10 +421,10 @@
     if (mode === 'incrustation') {
       // Le bandeau s'agrandit le temps du jeu pour montrer toutes les lignes du trou (et le statut).
       const surLeTrou = a.type === 'paroles' && a.lignes.length && a.lignes[0].role === 'trou';
-      const hauteur = surLeTrou
+      const hauteur = (surLeTrou
         ? HAUTEUR_BANDEAU[1] + (a.lignes.length - 1) * PAS_TROU.incrustation + (a.statut ? RANG_STATUT.incrustation : 0)
         : a.type === 'propositions' ? HAUTEUR_VERSIONS // le bandeau s'agrandit pour les 3 versions
-          : (HAUTEUR_BANDEAU[nombre] || HAUTEUR_BANDEAU[1]);
+          : (HAUTEUR_BANDEAU[nombre] || HAUTEUR_BANDEAU[1])) * echelleTexte;
       r.cadre.style.height = hauteur + 'px';
     }
     // Couleurs du jeu (réglables au lot 6).

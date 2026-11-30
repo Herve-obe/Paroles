@@ -397,7 +397,10 @@
       annuler() { return pile.length ? pile.pop() : null; },
       peutAnnuler() { return pile.length > 0; },
       taille() { return pile.length; },
-      vider() { pile = []; }
+      vider() { pile = []; },
+      // Sauvegarde automatique (lot 6) : l'historique se range et se relit.
+      liste() { return pile.slice(); },
+      remplacer(etats) { pile = Array.isArray(etats) ? etats.slice(-max) : []; }
     };
   }
 

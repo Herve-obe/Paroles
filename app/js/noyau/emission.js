@@ -54,6 +54,21 @@
     };
   }
 
+  /**
+   * Nom d'une nouvelle émission : « Émission JJ/MM », jour et mois du PC
+   * (retour d'essai 0.6.1 : le nom appartient à l'émission, pas aux préférences).
+   */
+  function nomParDefaut(date) {
+    const d = date || new Date();
+    return 'Émission ' + String(d.getDate()).padStart(2, '0') + '/' + String(d.getMonth() + 1).padStart(2, '0');
+  }
+
+  /** Renomme l'émission (60 caractères au plus ; vide : nom par défaut du jour). */
+  function renommer(em, nom, date) {
+    const propre = String(nom == null ? '' : nom).trim().slice(0, 60);
+    em.nom = propre || nomParDefaut(date);
+  }
+
   /** Valeur du filtre pour les chansons sans thème. */
   const SANS_THEME = '(sans)';
 
@@ -373,6 +388,8 @@
     SANS_THEME,
     LIBELLES_ETAT,
     creer,
+    nomParDefaut,
+    renommer,
     index,
     trouver,
     themes,

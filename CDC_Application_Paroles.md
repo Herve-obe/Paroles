@@ -8,7 +8,10 @@ Rédaction : Hervé Obejero, formateur. Date : 27 novembre 2026. Mise à jour du
 
 ## 0. Consignes pour le développement (à lire en premier)
 
-- Tu développes une application web **100 % locale et hors ligne**, livrée comme un dossier statique qui s'ouvre par double-clic sur `Paroles-app.html` (nom demandé par le formateur au lot 5, à la place de `index.html`) : pas de serveur, pas d'installation, pas de CDN, pas d'appel réseau.
+- Tu développes une application web **100 % locale et hors ligne**, livrée comme un dossier statique qui s'ouvre par double-clic sur `Paroles-app.html` (nom demandé par le formateur au lot 5, à la place de `index.html`) : pas d'installation, pas de CDN, aucun accès à Internet.
+- **Deux modes de fonctionnement** (décision du formateur du 30 novembre 2026, à la demande du formateur en technique vidéo) :
+  - **mode autonome** : double-clic sur `Paroles-app.html`, un seul PC, sans serveur ni réseau (fonctionnement des lots 1 à 6, qui reste toujours possible) ;
+  - **mode serveur local** (lot 7, section 2.1) : un petit programme lancé sur un PC de la régie sert l'application sur le réseau local, pour synchroniser plusieurs postes, alimenter OBS et recevoir les commandes d'un Stream Deck. Réseau local seulement : jamais d'accès à Internet.
 - Stack conseillée : HTML, CSS et JavaScript (ou TypeScript compilé) sans framework lourd. Une étape de build est acceptée pendant le développement si le livrable final reste un dossier statique autonome.
 - Code commenté en français, structuré en modules (paroles et éditeur, déroulé du jeu, comparaison, écran opérateur, écrans de sortie, sauvegarde).
 - **Chaque action de l'opérateur a un bouton visible à l'écran.** Les raccourcis clavier sont un plus, jamais le seul moyen d'agir.
@@ -45,8 +48,21 @@ Un opérateur pilote l'application depuis la régie. Elle remplit **six fonction
 | Navigateur | Google Chrome ou Microsoft Edge à jour ; Firefox en secours |
 | Écrans | 1 écran opérateur + 1 ou 2 écrans de sortie (prompteur candidat, régie vidéo), en 1920 × 1080 ; l'écran opérateur reste utilisable dès 1366 × 768 (cas d'une mise à l'échelle Windows à 125 %) |
 | Régie vidéo | Mélangeur Sony MVS-3000A |
-| Réseau | Aucun ; l'application fonctionne câble débranché |
+| Réseau | Mode autonome : aucun ; l'application fonctionne câble débranché. Mode serveur local : réseau local de la régie (section 2.1) |
 | Polices | Embarquées dans le dossier : Atkinson Hyperlegible (licence SIL OFL 1.1) |
+
+### 2.1 Mode serveur local (décision du 30 novembre 2026, lot 7)
+
+Demande du formateur en technique vidéo, validée par le formateur : synchroniser plusieurs postes, utiliser Paroles dans OBS, piloter Paroles depuis un Stream Deck. Le canal qui relie aujourd'hui l'écran opérateur à ses écrans de sortie ne fonctionne qu'à l'intérieur d'un même navigateur, sur un même PC : ces trois besoins demandent un serveur sur le réseau local.
+
+- **Programme serveur** : `Paroles-serveur.exe`, un seul fichier, sans installation, lancé par double-clic sur le PC qui héberge l'application. Ce PC n'est pas encore choisi : le serveur affiche lui-même, au démarrage, son adresse sur le réseau et les liens à ouvrir sur les autres postes (par exemple `http://172.23.0.xxx:8080/`). Le port est réglable (8080 par défaut).
+- **Rôle du serveur** : il sert le dossier de l'application sur le réseau local, relaie l'état de l'affichage de l'écran opérateur vers tous les écrans de sortie (sur ce PC ou sur un autre poste), et reçoit les commandes du Stream Deck. Il ne fait aucun appel à Internet.
+- **Un seul pilote** : un seul écran opérateur pilote l'émission. Les autres postes n'ouvrent que des écrans de sortie (affichage seul), chacun avec son mode : par exemple, un poste envoie le prompteur, un autre l'incrustation, tous synchronisés. Un second écran opérateur ouvert en même temps ne peut pas piloter (il l'indique clairement).
+- **OBS** : chaque écran de sortie s'ouvre aussi comme **source navigateur d'OBS**, avec un **fond vraiment transparent** (pas de couleur de découpe). OBS sort alors la découpe et le remplissage (key et fill) vers la carte DeckLink (Outils, « Decklink Output », Keyer « External »), ou le signal par NDI. La capture de fenêtre avec le fond magenta reste possible en mode autonome. À vérifier en régie : le modèle de la carte DeckLink (toutes n'ont pas de sortie keyer) et la version d'OBS.
+- **Stream Deck** : chaque action de Paroles a une adresse sur le serveur (par exemple `…/action/reveler`), déclenchée par **Bitfocus Companion** (module « Generic HTTP ») ou par l'action « Site web » du logiciel Elgato : la commande arrive même si la fenêtre de Paroles n'est pas au premier plan. Les raccourcis clavier restent utilisables (en mode autonome, avec la fenêtre au premier plan ; les touches F13 à F24, réglables au lot 6, évitent les conflits).
+- **Réseau de la régie** (communiqué par le formateur) : tous les postes ont une adresse IP fixe en `172.23.0.xxx`, masque `255.255.255.0`, passerelle `172.23.0.254`, sur un même VLAN. Le pare-feu de Windows du PC hôte doit autoriser le programme ; le réseau doit être déclaré « privé » dans Windows pour que l'autorisation s'applique.
+- **Sécurité** : le serveur n'est joignable que depuis le réseau local ; toute personne sur le VLAN peut ouvrir un écran de sortie ou déclencher une action. Le VLAN de la régie est réservé à l'émission.
+- **Windows** : le programme n'est pas signé ; au premier lancement, SmartScreen affiche « Windows a protégé votre ordinateur » (« Informations complémentaires », puis « Exécuter quand même »).
 
 ---
 
@@ -63,7 +79,7 @@ Une seule fenêtre en 1920 × 1080, en trois zones :
   - les gros boutons de l'étape en cours (section 3.3) ;
   - la zone de saisie de la proposition (section 6) ;
   - les boutons de jokers avec le nombre restant pour le candidat (section 7) : à l'étape « Saisie » ; en dessous, le bloc « Jokers de [candidat en jeu] » rappelle toujours ce qui reste.
-- **Bandeau du haut :** nom de l'émission (réglable, affichage activable ou non), voyant par écran de sortie (fermé, ouvert en fenêtre, ouvert en plein écran ; un clic sur le voyant ouvre cet écran s'il est fermé, ou le ferme après confirmation s'il est ouvert), boutons « Ouvrir un écran de sortie », « Noir », « Préférences », « Enregistrer l'émission ».
+- **Bandeau du haut :** nom de l'émission (réglable, affichage activable ou non), voyant par écran de sortie (fermé, ouvert en fenêtre, ouvert en plein écran ; un clic sur le voyant ouvre cet écran s'il est fermé, ou le ferme après confirmation s'il est ouvert), boutons « Ouvrir un écran de sortie », « Noir », « Journal », « Préférences », « Nouvelle émission », « Ouvrir une émission », « Enregistrer l'émission » (repéré d'un point orange quand l'émission a changé depuis le dernier enregistrement).
 
 ### 3.2 Écrans de sortie
 
@@ -256,7 +272,7 @@ Le résultat calculé est **une suggestion** : avant et pendant la révélation,
 - Le nombre de candidats (1 à 4, 2 par défaut) et leurs noms se modifient par le bouton « Candidats… » de la conduite (par défaut « Candidat 1 » et « Candidat 2 »).
 - **Le candidat et les points se choisissent d'abord, indépendamment des chansons :** en haut de la conduite, « En jeu : Candidat, Points » (10 à 50 points, « La même chanson » ; « Finale » est retirée au lot 5), puis l'opérateur charge la chanson à jouer. Quand le résultat est révélé, la chanson garde le candidat et les points en jeu à ce moment-là (affichés dans la conduite) ; les changer ensuite prépare la chanson suivante.
 - Chaque chanson est attribuée à un candidat ; c'est ce candidat dont les jokers sont décomptés.
-- **« La même chanson » (souhaitable, lot 7) :** affrontement des candidats sur la même chanson. Deux propositions sont saisies séparément, une par candidat ; l'opérateur choisit laquelle afficher, puis les révèle l'une après l'autre. Le formateur a confirmé ce système au lot 5 ; d'ici là, « La même chanson » n'est qu'un choix de points à valeur saisie.
+- **« La même chanson » (souhaitable, lot 8) :** affrontement des candidats sur la même chanson. Deux propositions sont saisies séparément, une par candidat ; l'opérateur choisit laquelle afficher, puis les révèle l'une après l'autre. Le formateur a confirmé ce système au lot 5 ; d'ici là, « La même chanson » n'est qu'un choix de points à valeur saisie.
 - « Rejouer la chanson » remet la chanson au début et efface la proposition, pour refaire une prise. Une boîte de dialogue demande, avant de relancer, quoi faire des jokers utilisés sur cette chanson :
   - **« Rendre les jokers »** : le compteur du candidat revient à sa valeur d'avant la chanson ;
   - **« Garder les jokers consommés »** : le compteur reste tel quel ;
@@ -281,13 +297,13 @@ Le résultat calculé est **une suggestion** : avant et pendant la révélation,
 
 | Réglage | Valeurs | Défaut |
 |:---|:---|:---|
-| Nom de l'émission | Texte libre | Paroles |
+| Nom de l'émission | Texte libre, modifiable dans « Préférences » mais propre à chaque émission (enregistré avec elle, pas dans les préférences du PC) | « Émission JJ/MM » (jour et mois de la création de l'émission) |
 | Nombre et noms des candidats | 1 à 4, texte libre | 2 : Candidat 1, Candidat 2 |
 | Éléments affichés | Activer ou désactiver chaque élément : nom de l'émission (bandeau opérateur), artiste sur l'écran titre, thème sur l'écran titre, nom du candidat sur l'écran titre, ligne suivante atténuée, aide-mémoire des raccourcis, aperçus des écrans de sortie | Tout activé, sauf thème et nom du candidat sur l'écran titre |
 | Jokers par candidat | Nombre de « 2 mots » et de « 3 propositions », de 0 à 5 | 1 et 1 |
 | Mode de chaque écran de sortie | Prompteur / Incrustation | Écran 1 prompteur, écran 2 incrustation |
 | Nombre de lignes affichées, par mode d'écran | 1, 2, 3 | Prompteur : 2 ; incrustation : 1 |
-| Taille du texte | Automatique ou fixe | Automatique |
+| Taille du texte | Automatique ou fixe (50 à 150 % de la taille normale ; une ligne trop longue est toujours réduite pour tenir) | Automatique |
 | Fond de l'incrustation | Noir, vert, bleu, magenta (couleur de découpe pour une capture par OBS ou vMix) ; sur fond bleu, le bandeau passe en gris anthracite. Choix disponible dès la version 0.4.1, sous les aperçus | Noir |
 | Fond du bandeau d'incrustation | Couleur libre (opaque) | Bleu nuit |
 | Couleurs | Proposé, bloqué, juste, faux (la correction prend la couleur « juste ») | Jaune, bleu, vert, rouge |
@@ -298,6 +314,8 @@ Le résultat calculé est **une suggestion** : avant et pendant la révélation,
 | Raccourcis clavier | Modifiables (section 11.1) | Table de la section 11.1 |
 
 Les couleurs et la typographie forment un thème propre à l'émission de l'école : **ne pas reproduire l'habillage ni le logo du programme télévisé**.
+
+Fenêtre « Préférences » (lot 6) : quatre onglets (Émission, Écrans de sortie, Jeu, Raccourcis). Les changements s'appliquent à « Enregistrer » ; « Annuler » ou Échap les abandonne (confirmation s'il y en a) ; « Valeurs par défaut (hors raccourcis) » remet tout à sa valeur de départ sauf les touches. L'onglet « Jeu » a aussi le bouton « Réinitialiser les jokers ». Les préférences sont gardées dans le navigateur (elles valent pour toutes les émissions de ce PC) et dans le fichier d'émission. Les noms et le nombre de candidats restent dans « Candidats et scores… » de la conduite.
 
 ### 11.1 Raccourcis clavier
 
@@ -323,9 +341,11 @@ Changer de chanson pendant qu'une chanson est en cours (entre « Commencer » et
 
 Dans les préférences, un onglet « Raccourcis » permet de les modifier :
 
-- clic sur une action, puis appui sur la nouvelle touche ou combinaison (Ctrl, Maj, Alt acceptés) ;
+- « Changer » (la touche remplace celles de l'action) ou « Ajouter » (une touche de plus) sur une action, puis appui sur la nouvelle touche ou combinaison (Ctrl, Maj, Alt acceptés) ; × retire une touche ; Échap annule la saisie de la touche ;
+- les touches F13 à F24, absentes des claviers (qui s'arrêtent à F12), conviennent à un Stream Deck, qui sait les envoyer (Chrome les reçoit ; vérifié au lot 6) ; au clavier, on choisit d'autres touches ;
+- dans les cases de la proposition, les touches restent fixes : Entrée valide, Ctrl+Entrée bloque, Espace et Tab passent à la case suivante ;
 - si la touche est déjà utilisée, l'application le signale et propose de remplacer ou d'annuler ;
-- les combinaisons que le navigateur ou Windows ne laissent pas intercepter (par exemple Ctrl+W, Alt+F4) sont refusées avec un message ;
+- les combinaisons que le navigateur ou Windows ne laissent pas intercepter (par exemple Ctrl+W, Alt+F4, F11, F12), ainsi qu'Échap et Tab (fermeture des fenêtres, passage d'une case à l'autre), sont refusées avec un message ;
 - un bouton rétablit les touches par défaut ;
 - l'aide-mémoire affiché à l'écran opérateur montre toujours les touches réellement actives.
 
@@ -333,12 +353,16 @@ Dans les préférences, un onglet « Raccourcis » permet de les modifier :
 
 ## 12. Sauvegarde, sécurité et journal
 
-- **Fichier d'émission :** « Enregistrer l'émission » crée un fichier `.json` qui contient toutes les chansons, la conduite, les candidats, les jokers restants et les préférences ; « Ouvrir une émission » le recharge. Le format comporte un numéro de schéma (`"schema": 1`).
-- **Sauvegarde automatique** dans le navigateur à chaque action : après un rechargement accidentel ou un plantage, l'application propose « Reprendre là où on en était ».
-- Un rappel s'affiche si l'émission a été modifiée depuis le dernier enregistrement du fichier.
+- **Fichier d'émission :** « Enregistrer l'émission » crée un fichier `.json` qui contient toutes les chansons, la conduite, les candidats, les scores, les jokers restants et les préférences ; nom proposé : « nom de l'émission AAAA-MM-JJ.json ». « Ouvrir une émission » le recharge, après confirmation si une émission est déjà là (la chanson en cours est déchargée). Le format comporte un numéro de schéma (`"schema": 1`) ; un fichier d'une autre application ou d'un schéma inconnu est refusé avec un message.
+- **Sauvegarde automatique** dans le navigateur à chaque action, y compris la frappe pas encore validée dans les cases : après un rechargement accidentel ou un plantage, l'application propose « Reprendre là où on en était ? » (émission, chanson en cours à son étape, cases, historique de « Annuler », « Noir »). « Nouvelle émission » repart à vide (l'ancienne sauvegarde est gardée de côté dans le navigateur). Les écrans de sortie retrouvent seuls l'affichage en cours. Pendant la saisie, le curseur revient dans la case où l'on tapait : Ctrl+Z y agit sur la frappe, comme avant le rechargement (retour d'essai 0.6.0).
+- **« Nouvelle émission »** (bandeau, retour d'essai 0.6.0) : la conduite, les candidats, les scores et les jokers repartent à zéro ; les préférences et le journal sont gardés. Si l'émission en cours n'est dans aucun fichier, la confirmation propose « Enregistrer d'abord ».
+- Un rappel s'affiche si l'émission a été modifiée depuis le dernier enregistrement du fichier : point orange sur « Enregistrer l'émission ».
 - Aucune fenêtre bloquante du navigateur (`alert`, `confirm`) : les confirmations s'affichent dans la page.
 - Fonctionnement continu pendant 4 heures sans ralentissement.
 - **Journal :** chaque événement est horodaté avec l'heure du PC (chanson lancée, passage à trou, joker utilisé, proposition bloquée, résultat). Export en `.csv` pour retrouver les moments clés au montage : séparateur point-virgule, encodage UTF-8 avec BOM (accents corrects dans Excel en français), heure au format `HH:MM:SS.mmm`. Conseil de tournage : caler le timecode des caméras sur l'heure du jour du PC pour que le journal donne directement les points d'entrée.
+  - Événements notés (lot 6) : chanson chargée, chanson lancée, première ligne (après l'intro), passage à trou, saisie de la proposition, joker « 2 mots » (mots révélés), joker « 3 propositions », version choisie, proposition bloquée (mots), débloquée, résultat révélé (bonne réponse et points, ou mauvaise réponse), correction affichée, annulation, chanson rejouée, chanson arrêtée, « Noir », scores à l'antenne, scores remis à zéro, jokers réinitialisés, émission enregistrée ou ouverte, reprise après rechargement. Les simples changements de ligne ne sont pas notés.
+  - Colonnes du `.csv` : Date ; Heure ; Chanson ; Candidat (en jeu) ; Événement ; Détail.
+  - Bouton « Journal » du bandeau : les 15 derniers événements, « Exporter le journal (.csv) », « Vider le journal » (avec confirmation). Le journal est gardé dans le navigateur (5000 derniers événements), il ne fait pas partie du fichier d'émission.
 
 ---
 
@@ -368,7 +392,8 @@ Dans les préférences, un onglet « Raccourcis » permet de les modifier :
 | 4 | Saisie, blocage, révélation, correction, statut | Scénarios tout juste, partiellement faux et cases vides conformes |
 | 5 | Jokers « 2 mots » et « 3 propositions », compteurs par candidat, « Rejouer la chanson » avec choix sur les jokers, tests 6, 7 et 9 ; demandes du formateur : fichier à lancer `Paroles-app.html`, sélection, suppression et export de plusieurs chansons, « Finale » retirée | Jokers conformes aux sections 7 et 10 |
 | 6 | Préférences, raccourcis modifiables, sauvegarde automatique, fichier d'émission, journal | Rechargement en pleine chanson sans perte ; raccourci modifié actif et conservé |
-| 7 | « La même chanson » : affrontement des candidats (souhaitable, confirmé par le formateur au lot 5) | Selon le temps disponible |
+| 7 | Mode serveur local (section 2.1) : `Paroles-serveur.exe`, écrans de sortie sur d'autres postes, sources navigateur d'OBS à fond transparent, adresses d'action pour le Stream Deck (Companion) | Deux postes du réseau de la régie synchronisés ; une source OBS transparente ; une action déclenchée depuis le Stream Deck |
+| 8 | « La même chanson » : affrontement des candidats (souhaitable, confirmé par le formateur au lot 5) | Selon le temps disponible |
 
 **Recette finale sur le PC d'exploitation :**
 
@@ -385,6 +410,7 @@ Dans les préférences, un onglet « Raccourcis » permet de les modifier :
 - Un fichier `LISEZMOI.md` : lancement, ouverture des écrans de sortie, déroulé d'une chanson, jokers, raccourcis, format des fichiers `.txt`.
 - 2 chansons d'exemple aux paroles inventées (aucune parole protégée dans le dépôt).
 - Les tests automatisés et la commande pour les lancer.
+- Lot 7 : `Paroles-serveur.exe` et, dans le `LISEZMOI.md`, la mise en route du mode serveur (pare-feu, liens à ouvrir), la configuration de la source OBS et celle de Companion pour le Stream Deck.
 
 ---
 
@@ -419,7 +445,7 @@ Réponses du formateur aux questions de l'étape 1, déjà reportées dans les s
 | 23 | Journal `.csv` | Point-virgule, UTF-8 avec BOM, `HH:MM:SS.mmm` (12) |
 | 24 | Numérotation de la section 13 | Règles remises dans l'ordre, sans changement (13) |
 | 25 | Police | Atkinson Hyperlegible, SIL OFL 1.1 (2) |
-| 26 | Nom de l'émission et éléments affichés | Nom réglable, « Paroles » par défaut ; chaque élément affiché s'active ou se désactive dans les préférences (3.1, 11) |
+| 26 | Nom de l'émission et éléments affichés | Nom réglable, « Paroles » par défaut ; chaque élément affiché s'active ou se désactive dans les préférences (3.1, 11) ; depuis la 0.6.2, le nom appartient à l'émission et vaut « Émission JJ/MM » à chaque nouvelle émission |
 | 27 | Livraison | Une pull request par lot, fusionnée par le formateur, puis test sur son PC (0) |
 
 Précision ajoutée pendant le lot 1 : un signe de ponctuation isolé entre deux espaces n'est pas un mot (4.3).
@@ -429,11 +455,41 @@ Retour du formateur après l'essai de la version 0.5.0 (29 novembre 2026), trait
 - joker « 2 mots » : cocher un 3e mot décoche automatiquement le plus ancien, pour n'avoir jamais plus de 2 mots cochés (7.1) ;
 - validés : version, joker « 3 propositions », « Annuler » d'un joker, « Rejouer la chanson », jokers par candidat, « Réinitialiser les jokers », sélection, suppression et export de plusieurs chansons.
 
+Retour du formateur après l'essai de la version 0.6.1 (30 novembre 2026), traité dans la 0.6.2 :
+
+- le nom de l'émission n'est plus une préférence du PC : il appartient à l'émission (enregistré avec elle) ; chaque nouvelle émission, par le bouton ou par « Nouvelle émission » au rechargement, s'appelle « Émission JJ/MM » (jour et mois du PC), modifiable dans « Préférences » (11, décision 26) ; dans un nom de fichier, la barre oblique devient un tiret (« Émission 16-01 2027-01-16.json ») ;
+- validés : version, reprise avec le curseur dans la case, « Nouvelle émission ».
+
+Retours du formateur après l'essai de la version 0.6.0 (30 novembre 2026), traités dans la 0.6.1 :
+
+- bouton « Nouvelle émission » dans le bandeau (3.1, 12) ;
+- après « Reprendre », le curseur revient dans la case où l'on tapait : Ctrl+Z annule alors la frappe, comme avant le rechargement, au lieu de revenir à l'étape précédente du jeu (12) ;
+- F13 à F24 n'existent pas sur les claviers : elles sont réservées au Stream Deck ; au clavier, choisir d'autres touches (11.1) ;
+- validés : version, préférences, raccourci modifié conservé après F5, reprise, fichier d'émission, journal. Essais avec le Stream Deck reportés à la fin du développement.
+
+Lot 5 validé par le formateur le 30 novembre 2026 (version 0.5.1).
+
+Précisions ajoutées pendant le lot 6 :
+
+- fenêtre « Préférences » à quatre onglets, appliquée à « Enregistrer » ; préférences gardées dans le navigateur et dans le fichier d'émission (11) ;
+- taille du texte fixe : 50 à 150 % de la taille normale, les écarts entre lignes suivent (11) ;
+- raccourcis : « Changer », « Ajouter », retrait d'une touche ; Échap et Tab refusés comme raccourcis ; touches des cases de la proposition fixes ; F13 à F24 pour le Stream Deck (11.1) ;
+- sauvegarde automatique avec la frappe non validée ; question « Reprendre là où on en était ? » ; « Ouvrir une émission » dans le bandeau ; rappel par un point orange (3.1, 12) ;
+- liste des événements du journal, colonnes du `.csv`, bouton « Journal » (12).
+
+Décision du formateur du 30 novembre 2026 (à la demande du formateur en technique vidéo) :
+
+- **mode serveur local** ajouté au cahier des charges, en plus du mode autonome : synchronisation de plusieurs postes (un seul pilote, les autres en affichage seul), sources navigateur d'OBS à fond transparent (key et fill par la DeckLink), commandes du Stream Deck par Bitfocus Companion (0, 2, 2.1) ;
+- le PC hôte n'est pas encore choisi ; réseau de la régie : IP fixes en 172.23.0.xxx, masque 255.255.255.0, passerelle 172.23.0.254, même VLAN (2.1) ;
+- ce mode devient le lot 7, juste après le lot 6 ; « La même chanson » passe au lot 8 (14).
+
+Retour du formateur après l'essai de la version 0.5.1 (30 novembre 2026) : joker « 2 mots » (choix des mots, un 3e mot décoche le plus ancien, 2 mots obligatoires) et export de plusieurs chansons sous Chrome validés.
+
 Lot 4 validé par le formateur le 29 novembre 2026 (version 0.4.4), avec ces décisions pour le lot 5 :
 
 - le fichier à lancer s'appelle `Paroles-app.html` au lieu de `index.html` (0, 15) ;
 - conduite : sélection de plusieurs chansons (clic, Maj+clic, Ctrl+clic), pour supprimer ou exporter plusieurs chansons d'un coup ; export dans un dossier, un `.txt` par chanson ; les boutons d'une seule chanson se grisent (3.1) ;
-- « Finale » est retirée des points en jeu ; « La même chanson » est gardée, avec le système d'affrontement des candidats prévu au lot 7 (10, 10.1, 14).
+- « Finale » est retirée des points en jeu ; « La même chanson » est gardée, avec le système d'affrontement des candidats prévu au lot 7 (lot 8 depuis la décision du 30 novembre 2026) (10, 10.1, 14).
 
 Précisions ajoutées pendant le lot 5 :
 

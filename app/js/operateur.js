@@ -10,8 +10,16 @@
 
   const P = racine.Paroles;
 
+  /** Une émission neuve, nommée « Émission JJ/MM » (retour d'essai 0.6.1). */
+  function emissionNeuve() {
+    const em = P.emission.creer();
+    em.nom = P.emission.nomParDefaut();
+    return em;
+  }
+
   const app = {
-    emission: P.emission.creer(),
+    emission: emissionNeuve(),
+    emissionNeuve,
     selection: null,     // chanson active dans la conduite (pour Modifier, Monter...)
     selections: [],      // chansons sélectionnées (Maj+clic, Ctrl+clic) : pour Supprimer et Exporter
     ancre: null,         // point de départ d'un Maj+clic
@@ -19,7 +27,10 @@
     courante: null,      // chanson chargée pour le direct
     jeu: null,           // état du déroulé de la chanson chargée (module jeu)
     historique: P.jeu.creerHistorique(),
-    preferences: P.preferences.creer(),  // modifiables au lot 6
+    preferences: P.memoire.chargerPreferences(), // gardées dans le navigateur (lot 6)
+    journal: P.memoire.chargerJournal(),         // événements horodatés (section 12)
+    empreinteEnregistree: null, // empreinte de l'émission au dernier « Enregistrer » ou « Ouvrir »
+    repriseEnAttente: false,    // la question « Reprendre ? » est posée : pas de sauvegarde automatique
     noir: false,         // bouton « Noir » enfoncé
     scoresAffiches: false, // scores à l'antenne à la place des paroles (bouton « Afficher les scores »)
 
@@ -55,6 +66,11 @@
       }
       const nouvelEtat = P.jeu.appliquer(app.jeu, chanson, action);
       if (nouvelEtat === app.jeu) return false; // action impossible à cette étape
+      // Journal (section 12) : chanson lancée, passage à trou, jokers, blocage, résultat…
+      P.journal.evenementsDeLAction(app.jeu, nouvelEtat, action, chanson, {
+        accents: app.preferences.accents,
+        points: P.emission.pointsEnJeu(app.emission)
+      }).forEach((e) => app.noter(e.evenement, e.detail));
       // Au moment où le résultat est révélé, la chanson garde le candidat et
       // les points en jeu (les changer ensuite prépare la chanson suivante).
       if (!P.jeu.estRevele(app.jeu) && P.jeu.estRevele(nouvelEtat)) P.emission.noterJeu(app.emission, chanson.id);
@@ -74,6 +90,35 @@
       // Les cases reprennent ce qui est retenu (utile après « Débloquer »).
       if (action.type === 'debloquer') P.proposition.remplirCases(app.jeu);
       return true;
+    },
+
+    /**
+     * Note un événement dans le journal, avec la chanson chargée et le
+     * candidat en jeu (heure du PC).
+     */
+    noter(evenement, detail) {
+      const chanson = app.chansonCourante();
+      app.journal = P.journal.ajouter(app.journal, {
+        evenement,
+        detail,
+        chanson: chanson ? chanson.titre : '',
+        candidat: P.emission.nomCandidat(app.emission, P.emission.enJeu(app.emission).candidat)
+      });
+      P.memoire.enregistrerJournal(app.journal);
+    },
+
+    /** Applique de nouvelles préférences (fenêtre « Préférences », fichier d'émission) et les garde. */
+    appliquerPreferences(prefs) {
+      app.preferences = P.preferences.normaliser(prefs);
+      P.raccourcis.definirTable(app.preferences.raccourcis);
+      P.memoire.enregistrerPreferences(app.preferences);
+      app.rafraichir();
+    },
+
+    /** L'émission a-t-elle changé depuis le dernier enregistrement dans un fichier ? */
+    aEnregistrer() {
+      if (!app.emission.chansons.length) return false;
+      return P.sauvegarde.empreinte(app.emission) !== app.empreinteEnregistree;
     },
 
     /** Jokers restants du candidat en jeu (section 7.3). */
@@ -164,6 +209,7 @@
       }
       if (!choix) return;
       P.emission.rejouerJokers(app.emission, chanson.id, choix);
+      app.noter('Chanson rejouée', utilises.length ? (choix === 'garder' ? 'jokers gardés comme consommés' : 'jokers rendus') : '');
       // Le résultat (et ses points) s'efface jusqu'à la nouvelle révélation.
       P.emission.definirEtat(app.emission, chanson.id, 'en_cours');
       P.emission.definirResultat(app.emission, chanson.id, null);
@@ -215,6 +261,7 @@
       if (!precedent) return;
       const avant = app.jeu;
       app.jeu = precedent;
+      app.noter('Annulation de la dernière action', 'étape : ' + P.jeu.etape(precedent, app.chansonCourante()));
       app.rafraichir();
       // Retour du blocage à la saisie : les cases gardent ce qui était bloqué
       // (y compris ce qui n'avait pas été validé), repéré comme non validé.
@@ -252,6 +299,7 @@
       app.jeu = P.jeu.creer();
       app.historique.vider();
       if (P.emission.etat(app.emission, id) !== 'jouee') P.emission.definirEtat(app.emission, id, 'en_cours');
+      app.noter('Chanson chargée');
       app.rafraichir();
     },
 
@@ -278,6 +326,7 @@
         if (!ok) return;
       }
       if (P.emission.etat(app.emission, chanson.id) === 'en_cours') P.emission.definirEtat(app.emission, chanson.id, 'a_venir');
+      app.noter('Chanson arrêtée');
       app.dechargerChanson();
       app.rafraichir();
       P.dialogues.notifier('Chanson arrêtée.');
@@ -293,12 +342,14 @@
     /** « Noir » : vide les écrans de sortie ; un second appui réaffiche. */
     basculerNoir() {
       app.noir = !app.noir;
+      app.noter(app.noir ? 'Noir' : 'Fin du noir');
       app.rafraichir();
     },
 
     /** « Afficher les scores » : les scores remplacent les paroles à l'antenne ; un second appui les retire. */
     basculerScores() {
       app.scoresAffiches = !app.scoresAffiches;
+      app.noter(app.scoresAffiches ? 'Scores à l\'antenne' : 'Scores retirés de l\'antenne');
       app.rafraichir();
     },
 
@@ -354,7 +405,22 @@
     /** Redessine tout l'écran (quelques dizaines d'éléments : bien moins de 50 ms). */
     rafraichir() {
       app.synchroniserConduite();
-      document.getElementById('nom-emission').textContent = app.emission.nom;
+      const prefs = app.preferences;
+      // Le nom appartient à l'émission (il voyage dans le fichier d'émission).
+      const nom = document.getElementById('nom-emission');
+      nom.textContent = app.emission.nom;
+      nom.hidden = !prefs.elements.nomEmission;
+      // Éléments affichés (préférences) : aide-mémoire, aperçus.
+      document.querySelector('.aide-memoire').hidden = !prefs.elements.aideMemoire;
+      document.querySelector('.apercus').hidden = !prefs.elements.apercus;
+      P.raccourcis.afficherAideMemoire(document.getElementById('aide-memoire'));
+      // Rappel : émission modifiée depuis le dernier enregistrement du fichier.
+      const enregistrer = document.getElementById('btn-enregistrer');
+      const aEnregistrer = app.aEnregistrer();
+      enregistrer.classList.toggle('a-enregistrer', aEnregistrer);
+      enregistrer.title = aEnregistrer
+        ? 'Modifications pas encore enregistrées dans un fichier d\'émission : cliquez pour enregistrer (.json)'
+        : 'Enregistrer toute l\'émission dans un fichier (.json)';
       P.conduite.afficher(app);
       P.chansonEnCours.afficher(app);
       P.pilotage.afficher(app);
@@ -365,6 +431,7 @@
       P.conduite.afficherScores(app);
       app.afficherJokers();
       P.sorties.diffuser(app);
+      P.memoire.sauvegarder(app); // sauvegarde automatique à chaque action (section 12)
     },
 
     /** Jokers restants du candidat en jeu, à droite de l'écran opérateur. */
@@ -384,11 +451,12 @@
   P.sorties.installer(app);
   P.raccourcis.installer({
     executer: app.executer,
-    estBloque: () => P.dialogues.estOuvert() || P.editeur.estOuvert(),
-    // Dialogue puis éditeur sont prioritaires sur les raccourcis du jeu.
-    avant: (e) => P.dialogues.gererClavier(e) || P.editeur.gererClavier(e)
+    estBloque: () => P.dialogues.estOuvert() || P.editeur.estOuvert() || P.preferencesUI.estOuvert(),
+    // Dialogue, éditeur puis préférences sont prioritaires sur les raccourcis du jeu.
+    avant: (e) => P.dialogues.gererClavier(e) || P.editeur.gererClavier(e) || P.preferencesUI.gererClavier(e)
   });
-  P.raccourcis.afficherAideMemoire(document.getElementById('aide-memoire'));
+  P.raccourcis.definirTable(app.preferences.raccourcis);
+  P.memoire.installer(app);
 
   // Numéro de version, à vérifier avant tout essai (protocole de livraison).
   document.getElementById('version').textContent = 'version ' + P.VERSION;
@@ -396,5 +464,9 @@
 
   // Accès pour les tests automatiques de l'interface.
   P.app = app;
+  // Après un rechargement accidentel : « Reprendre là où on en était ? » (section 12).
+  // La sauvegarde est lue avant le premier affichage, qui ne doit pas l'écraser.
+  const reprise = P.memoire.preparerReprise(app);
   app.rafraichir();
+  P.memoire.proposerReprise(app, reprise);
 })(typeof globalThis !== 'undefined' ? globalThis : window);
