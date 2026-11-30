@@ -2,7 +2,7 @@
  * Tests de l'interface, retours d'essai de la 0.4.2 (version 0.4.3) :
  * - glisser-déposer de fichiers et d'un dossier, avec de vrais fichiers du disque ;
  * - import d'une chanson sans mots à trouver : alerte et pastille « sans trou » ;
- * - comptage des points par candidat, « Finale » à valeur saisie, ajustement,
+ * - comptage des points par candidat, « La même chanson » à valeur saisie, ajustement,
  *   remise à zéro ;
  * - scores à l'antenne sur demande (bouton et touche S) ;
  * - les mots ne bougent pas quand la correction remplace les mots faux.
@@ -16,7 +16,7 @@ const fs = require('node:fs');
 const os = require('node:os');
 const { chromium } = require('playwright');
 
-const PAGE = 'file://' + path.join(__dirname, '..', '..', 'app', 'index.html');
+const PAGE = 'file://' + path.join(__dirname, '..', '..', 'app', 'Paroles-app.html');
 
 /* Chanson d'essai (paroles inventées) : trou de 3 mots, puis une ligne. */
 function fichier(titre, avecTrou) {
@@ -183,7 +183,7 @@ describe('Scores de l\'émission (retour d\'essai 0.4.2)', () => {
 
   test('le menu « Points » démarre sur 10 points, sans « Non précisés » (retour d\'essai 0.4.3)', async () => {
     const options = await operateur.$$eval('#en-jeu-points option', (o) => o.map((x) => x.textContent));
-    assert.deepEqual(options, ['10 points', '20 points', '30 points', '40 points', '50 points', 'La même chanson', 'Finale']);
+    assert.deepEqual(options, ['10 points', '20 points', '30 points', '40 points', '50 points', 'La même chanson']);
     assert.equal(await operateur.inputValue('#en-jeu-points'), '10');
   });
 
@@ -212,12 +212,12 @@ describe('Scores de l\'émission (retour d\'essai 0.4.2)', () => {
     assert.deepEqual(await scores(), ['Candidat 1 20', 'Candidat 2 0']);
   });
 
-  test('« Finale » : la valeur se saisit à la main', async () => {
+  test('« La même chanson » : la valeur se saisit à la main', async () => {
     assert.equal(await operateur.isVisible('#en-jeu-valeur'), false, 'champ caché pour 10 à 50 points');
-    await operateur.selectOption('#en-jeu-points', 'finale');
+    await operateur.selectOption('#en-jeu-points', 'meme');
     assert.equal(await operateur.isVisible('#en-jeu-valeur'), true);
     await operateur.fill('#en-jeu-valeur', '80');
-    assert.match(await operateur.textContent('#entete-chanson'), /Finale \(80 points\)/);
+    assert.match(await operateur.textContent('#entete-chanson'), /La même chanson \(80 points\)/);
     // Rejouer la chanson B (en attendant « Rejouer la chanson » du lot 5) : la recharger.
     await operateur.click('#liste-conduite li[data-id] >> nth=0');
     await operateur.click('#btn-charger');
@@ -225,7 +225,7 @@ describe('Scores de l\'émission (retour d\'essai 0.4.2)', () => {
     await operateur.click('#btn-charger');
     await jouerJusquAuResultat(['tous', 'les', 'soirs']);
     assert.deepEqual(await scores(), ['Candidat 1 20', 'Candidat 2 80']);
-    assert.match(await operateur.textContent('#liste-conduite li[data-id] >> nth=1'), /Finale \(80 points\)/);
+    assert.match(await operateur.textContent('#liste-conduite li[data-id] >> nth=1'), /La même chanson \(80 points\)/);
   });
 
   test('« Afficher les scores » (S) : les deux écrans montrent les scores à la place des paroles', async () => {

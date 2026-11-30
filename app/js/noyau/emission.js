@@ -13,8 +13,14 @@
  *                                pour « La même chanson » et « Finale »)
  *     suivi: { idChanson: { etat: 'a_venir' | 'en_cours' | 'jouee', resultat: null,
  *              candidat, categorie, points (notés quand le résultat est révélé) } },
- *     ajustements: { numeroCandidat: points ajoutés ou retirés à la main }
+ *     ajustements: { numeroCandidat: points ajoutés ou retirés à la main },
+ *     jokersGardes: { numeroCandidat: { deuxMots, troisPropositions } }  jokers
+ *                   consommés sur des chansons rejouées avec « Garder les jokers »
  *   }
+ * Jokers (lot 5) : le suivi de chaque chanson note quel candidat a utilisé
+ * quel joker (suivi[id].jokers). Les jokers restants d'un candidat se
+ * recalculent : départ (préférences) moins les jokers utilisés. « Annuler »
+ * un joker le rend donc de lui-même.
  * Scores (retour d'essai 0.4.2) : tout ou rien. Une bonne réponse rapporte
  * les points en jeu au candidat, une mauvaise 0. Le total se recalcule à
  * partir de la conduite : « Annuler » ou une chanson rejouée le corrigent
@@ -43,7 +49,8 @@
       enJeu: { candidat: 1, categorie: CATEGORIE_DEFAUT, points: 0 },
       chansons: [],
       suivi: {},
-      ajustements: {}
+      ajustements: {},
+      jokersGardes: {}
     };
   }
 
@@ -187,6 +194,67 @@
       em.suivi[c.id] = { etat: enCours ? 'en_cours' : 'a_venir', resultat: null };
     });
     em.ajustements = {};
+    em.jokersGardes = {};
+  }
+
+  /* ----- Jokers par candidat (lot 5, sections 7.3 et 10) ----- */
+
+  const TYPES_JOKER = ['deuxMots', 'troisPropositions'];
+
+  /** Note sur la chanson les jokers utilisés pendant son déroulé (état du module jeu). */
+  function noterJokers(em, id, jeu) {
+    em.suivi[id] = em.suivi[id] || { etat: 'a_venir', resultat: null };
+    const j = (jeu && jeu.jokers) || {};
+    const note = {};
+    TYPES_JOKER.forEach((type) => { note[type] = j[type] && j[type].candidat ? j[type].candidat : null; });
+    em.suivi[id].jokers = note;
+  }
+
+  /** Jokers utilisés par un candidat : sur toutes les chansons, plus ceux gardés au « Rejouer ». */
+  function jokersUtilises(em, numero) {
+    const gardes = (em.jokersGardes || {})[numero] || {};
+    const total = {};
+    TYPES_JOKER.forEach((type) => { total[type] = gardes[type] || 0; });
+    em.chansons.forEach((c) => {
+      const j = em.suivi[c.id] && em.suivi[c.id].jokers;
+      if (j) TYPES_JOKER.forEach((type) => { if (j[type] === numero) total[type] += 1; });
+    });
+    return total;
+  }
+
+  /**
+   * Jokers restants d'un candidat.
+   * @param {{deuxMots: number, troisPropositions: number}} depart  jokers par candidat (préférences)
+   */
+  function jokersRestants(em, numero, depart) {
+    const utilises = jokersUtilises(em, numero);
+    const restants = {};
+    TYPES_JOKER.forEach((type) => { restants[type] = Math.max(0, (depart[type] || 0) - utilises[type]); });
+    return restants;
+  }
+
+  /**
+   * « Rejouer la chanson » : « rendre » efface les jokers de la chanson ;
+   * « garder » les compte comme consommés, puis la chanson repart sans joker.
+   */
+  function rejouerJokers(em, id, choix) {
+    const s = em.suivi[id];
+    const j = s && s.jokers;
+    if (j && choix === 'garder') {
+      em.jokersGardes = em.jokersGardes || {};
+      TYPES_JOKER.forEach((type) => {
+        if (!j[type]) return;
+        const g = (em.jokersGardes[j[type]] = em.jokersGardes[j[type]] || {});
+        g[type] = (g[type] || 0) + 1;
+      });
+    }
+    if (s) s.jokers = null;
+  }
+
+  /** « Réinitialiser les jokers » : tous les candidats retrouvent leurs jokers de départ. */
+  function reinitialiserJokers(em) {
+    Object.keys(em.suivi).forEach((id) => { em.suivi[id].jokers = null; });
+    em.jokersGardes = {};
   }
 
   /** Candidat et points notés pour une chanson jouée, ou null. */
@@ -261,6 +329,20 @@
     return j >= 0 && j < ordre.length ? ordre[j] : null;
   }
 
+  /**
+   * Maj+clic dans la conduite (lot 5) : toutes les chansons entre deux
+   * chansons, bornes comprises, dans l'ordre affiché (et le filtre de thème).
+   * Si l'une des deux n'est pas affichée, seule l'autre est retenue.
+   * @returns {string[]} identifiants, dans l'ordre affiché
+   */
+  function plage(em, de, a, filtre) {
+    const ordre = ordreAffiche(em, filtre);
+    const i = ordre.indexOf(de);
+    const j = ordre.indexOf(a);
+    if (i < 0 || j < 0) return j >= 0 ? [a] : (i >= 0 ? [de] : []);
+    return ordre.slice(Math.min(i, j), Math.max(i, j) + 1);
+  }
+
   /** État d'une chanson : 'a_venir', 'en_cours' ou 'jouee'. */
   function etat(em, id) {
     return em.suivi[id] ? em.suivi[id].etat : 'a_venir';
@@ -301,6 +383,7 @@
     deplacer,
     peutDeplacer,
     voisine,
+    plage,
     etat,
     definirEtat,
     definirResultat,
@@ -314,6 +397,11 @@
     definirAjustement,
     scores,
     remettreAZero,
+    noterJokers,
+    jokersUtilises,
+    jokersRestants,
+    rejouerJokers,
+    reinitialiserJokers,
     definirCandidats,
     nomCandidat
   };

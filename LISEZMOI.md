@@ -4,14 +4,14 @@ Application locale qui pilote l'affichage des paroles et du jeu depuis la régie
 
 La référence est le cahier des charges : [CDC_Application_Paroles.md](CDC_Application_Paroles.md).
 
-Version 0.4.4 · Édition du 29 novembre 2026. Le numéro de version est affiché en haut à gauche de l'écran opérateur ; l'historique est dans [docs/etat-avancement.md](docs/etat-avancement.md).
+Version 0.5.1 · Édition du 29 novembre 2026. Le numéro de version est affiché en haut à gauche de l'écran opérateur ; l'historique est dans [docs/etat-avancement.md](docs/etat-avancement.md).
 
-> **Version provisoire (lot 4 sur 7).** Disponible : la conduite, l'éditeur de chansons, l'import et l'export `.txt`, le défilement des lignes, les 2 écrans de sortie (prompteur et incrustation), « Noir », la saisie de la proposition, le blocage, la révélation, la correction et les scores des candidats. À venir : jokers et « Rejouer la chanson » (lot 5), préférences et sauvegarde (lot 6). **Rien n'est encore sauvegardé** : un rechargement de la page vide la conduite et les scores (la sauvegarde arrive au lot 6). Gardez vos chansons en fichiers `.txt` avec « Exporter la chanson ».
+> **Version provisoire (lot 5 sur 7).** Disponible : la conduite, l'éditeur de chansons, l'import et l'export `.txt`, le défilement des lignes, les 2 écrans de sortie (prompteur et incrustation), « Noir », la saisie de la proposition, le blocage, la révélation, la correction, les scores des candidats, les jokers et « Rejouer la chanson ». À venir : préférences et sauvegarde (lot 6), « La même chanson » (lot 7). **Rien n'est encore sauvegardé** : un rechargement de la page vide la conduite et les scores (la sauvegarde arrive au lot 6). Gardez vos chansons en fichiers `.txt` avec « Exporter la chanson ».
 
 ## Lancer l'application
 
 1. Copiez le dossier `app` où vous voulez (clé USB, bureau). Aucune installation, aucun réseau.
-2. Double-cliquez sur `app/index.html`. Il s'ouvre dans le navigateur par défaut ; s'il ne s'agit pas de Chrome ou d'Edge : clic droit sur `index.html`, « Ouvrir avec », « Google Chrome » ou « Microsoft Edge ».
+2. Double-cliquez sur `app/Paroles-app.html`. Il s'ouvre dans le navigateur par défaut ; s'il ne s'agit pas de Chrome ou d'Edge : clic droit sur `Paroles-app.html`, « Ouvrir avec », « Google Chrome » ou « Microsoft Edge ». (Jusqu'à la version 0.4.4, ce fichier s'appelait `index.html` : un ancien raccourci vers lui ne fonctionne plus.)
 3. Mettez la fenêtre en plein écran avec F11 si vous le souhaitez.
 
 ## Ouvrir les écrans de sortie
@@ -38,13 +38,14 @@ Par défaut, l'écran 1 est le **prompteur** (fond noir, gros caractères, la li
 - **Aperçu** : montre la chanson avec les `_` à la place des mots à trouver.
 - **Exporter la chanson** : enregistre le `.txt` de la chanson sélectionnée (Chrome et Edge ouvrent une fenêtre « Enregistrer sous »).
 - **Conduite** : les chansons sont classées automatiquement par **thème** (le `# theme:` du fichier), thèmes par ordre alphabétique, chansons sans thème à la fin. Le menu « Thème » filtre l'affichage. Un clic sélectionne une chanson ; « Modifier », « Supprimer » agissent sur elle ; « Monter » et « Descendre » changent son ordre à l'intérieur de son thème.
-- **En jeu : candidat et points** : en haut de la conduite, choisissez d'abord le candidat et les points (10 à 50, La même chanson, Finale ; 10 points au départ), puis chargez la chanson à jouer. Pour « La même chanson » et « Finale », tapez la valeur dans la case **« Valeur »** qui apparaît. Quand le résultat est révélé, la chanson garde ce candidat et ces points (affichés dans la conduite).
+- **Sélection de plusieurs chansons** : comme dans l'Explorateur Windows, un clic sélectionne une chanson, **Maj+clic** ajoute toutes les chansons entre la dernière cliquée et celle-ci, **Ctrl+clic** ajoute ou retire une chanson. « Supprimer (n) » les retire toutes (après confirmation) ; « Exporter les n chansons » écrit un `.txt` par chanson dans le dossier que vous choisissez (un fichier déjà présent n'est remplacé qu'après confirmation). « Modifier », « Charger », « Monter » et « Descendre » ne marchent que sur une seule chanson.
+- **En jeu : candidat et points** : en haut de la conduite, choisissez d'abord le candidat et les points (10 à 50 ou La même chanson ; 10 points au départ), puis chargez la chanson à jouer. Pour « La même chanson », tapez la valeur dans la case **« Valeur »** qui apparaît. Quand le résultat est révélé, la chanson garde ce candidat et ces points (affichés dans la conduite).
 
 ## Scores
 
 - **Comptage, tout ou rien** : une bonne réponse rapporte au candidat les points en jeu, une mauvaise réponse (même partielle) 0. Le total de chaque candidat pour toute l'émission s'affiche dans le bloc **« Scores »**, sous « En jeu ». « Annuler la dernière action » après le résultat retire les points ; une chanson rejouée ne compte qu'une fois, avec son dernier résultat.
 - **Scores à l'antenne** : « Afficher les scores » (ou S) remplace les paroles par les noms et les points sur les deux écrans de sortie (un candidat par ligne sur le prompteur, tous sur une ligne dans le bandeau de l'incrustation). Un second appui revient aux paroles ; toute action de jeu (ligne suivante, saisie, révélation…) ou le chargement d'une chanson les retire aussi. Pendant ce temps, l'écran opérateur affiche « Scores à l'antenne ».
-- **« Candidats et scores… »** : noms et nombre de candidats (1 à 4), score de chacun, **ajustement** à la main (par exemple `-5` ou `10`), et **« Remettre les scores à zéro »** (après la générale, par exemple : avec confirmation, tous les résultats sont effacés et les chansons redeviennent « à venir »).
+- **« Candidats et scores… »** : noms et nombre de candidats (1 à 4), score de chacun, **ajustement** à la main (par exemple `-5` ou `10`), jokers restants, **« Réinitialiser les jokers »** (scores gardés) et **« Remettre les scores à zéro »** (après la générale, par exemple : avec confirmation, tous les résultats sont effacés, les chansons redeviennent « à venir » et les jokers sont rendus).
 - Recharger une chanson déjà jouée ne change pas son résultat tant qu'elle n'a pas recommencé.
 
 ## Dérouler une chanson
@@ -60,11 +61,20 @@ Par défaut, l'écran 1 est le **prompteur** (fond noir, gros caractères, la li
    - « Bloquer » (Ctrl+Entrée ; Entrée seule ne bloque jamais) : les cases sont retenues telles qu'elles sont et la proposition passe en bleu. Les cases vides sont permises (elles compteront fausses). À côté de chaque case, la suggestion « Juste » ou « Faux » : un clic la bascule (faute de frappe, mot mal orthographié mais bien chanté). « Débloquer » (avec confirmation) est réservé aux erreurs.
    - « Révéler le résultat » (R) : d'un coup, les mots justes passent en vert, les faux en rouge (case vide : `_` rouges). Aucun « Bonne réponse » / « Mauvaise réponse » ne s'affiche : les couleurs suffisent. Le résultat est inscrit dans la conduite, pour l'opérateur (« jouée · bonne réponse »).
    - « Afficher la correction » (Maj+R) : les mots faux sont remplacés par le bon mot, en vert. Rien n'est automatique : c'est vous qui déclenchez la correction. Les mots ne bougent pas : dès la révélation, chaque mot faux garde la place du plus long des deux (mot proposé ou bon mot).
-   - Ensuite : « Ligne suivante » affiche la suite de la chanson s'il y en a, « Chanson suivante » charge la chanson suivante de la conduite (« Rejouer la chanson » arrive au lot 5).
+   - Ensuite : « Ligne suivante » affiche la suite de la chanson s'il y en a, « Chanson suivante » charge la chanson suivante de la conduite, « Rejouer la chanson » la remet au début (voir « Jokers »).
 5. « Annuler la dernière action » revient en arrière à tout moment.
 6. « Arrêter la chanson » ferme la chanson en cours et vide les écrans (confirmation si elle a commencé).
 
 Changer de chanson pendant qu'une chanson est en cours demande une confirmation.
+
+## Jokers
+
+Chaque candidat a, pour toute l'émission, 1 joker « 2 mots » et 1 joker « 3 propositions » (réglable au lot 6). Le bloc **« Jokers de … »**, à droite, montre ce qui reste au candidat en jeu. Les boutons des jokers apparaissent à l'étape « Saisie de la proposition », avec le nombre restant ; ils sont grisés quand il ne reste rien, quand le joker a déjà servi sur la chanson, ou quand il est indisponible (l'info-bulle dit pourquoi). Les deux jokers peuvent servir sur la même chanson.
+
+- **Joker « 2 mots »** : une fenêtre propose les 2 premiers mots encore vides, déjà cochés ; cliquez sur d'autres mots si besoin (il n'y en a jamais plus de 2 : cocher un 3e mot décoche le plus ancien), puis « Révéler ces 2 mots ». Ils s'affichent en vert sur les écrans, leurs cases sont verrouillées, et ils comptent toujours justes. Indisponible si le passage à trou compte 2 mots ou moins.
+- **Joker « 3 propositions »** : les écrans montrent 3 versions A, B, C (la bonne et les deux fausses propositions du fichier, dans un ordre tiré au hasard). Sous « Proposition du candidat », un bouton par version (la bonne est repérée « bonne », pour vous seulement) : cliquez sur celle que choisit le candidat. Les cases se remplissent (en jaune) et les versions disparaissent ; vous pouvez encore corriger avant de bloquer. Indisponible si la chanson n'a pas ses deux fausses propositions (`faux1`, `faux2`) avec le bon nombre de mots.
+- **Erreur de clic** : « Annuler la dernière action » rend le joker (la frappe des autres cases reste).
+- **« Rejouer la chanson »** (après le résultat) : la chanson repart au début, sans proposition, et son résultat s'efface. Si elle a utilisé des jokers, choisissez **« Rendre les jokers »** (le candidat les récupère) ou **« Garder les jokers consommés »**.
 
 ## Raccourcis clavier
 
@@ -115,7 +125,7 @@ Mais le ferry s'en va, et je reste là
 | Dossier ou fichier | Rôle |
 |:---|:---|
 | `app/` | L'application, à copier sur la clé USB |
-| `app/index.html` | Écran opérateur |
+| `app/Paroles-app.html` | Écran opérateur (le fichier à lancer) |
 | `app/sortie.html` | Écran de sortie (ouvert par l'écran opérateur, ne pas ouvrir directement) |
 | `app/exemples/` | 2 chansons d'exemple aux paroles inventées |
 | `app/polices/` | Police Atkinson Hyperlegible et sa licence (SIL OFL 1.1) |

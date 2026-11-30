@@ -21,15 +21,15 @@
 
   const Paroles = (racine.Paroles = racine.Paroles || {});
 
-  /* Points en jeu (choisis au moment de jouer) : 10 à 50, La même chanson, Finale. */
+  /* Points en jeu (choisis au moment de jouer) : 10 à 50, La même chanson (valeur saisie).
+     « Finale » est retirée (décision du formateur, lot 5). */
   const CATEGORIES = [
     { code: '10', libelle: '10 points', points: 10 },
     { code: '20', libelle: '20 points', points: 20 },
     { code: '30', libelle: '30 points', points: 30 },
     { code: '40', libelle: '40 points', points: 40 },
     { code: '50', libelle: '50 points', points: 50 },
-    { code: 'meme', libelle: 'La même chanson', points: null },
-    { code: 'finale', libelle: 'Finale', points: null }
+    { code: 'meme', libelle: 'La même chanson', points: null }
   ];
 
   const CANDIDAT_MAX = 4;

@@ -136,9 +136,87 @@
     return { ok: true, nom, telecharge: true };
   }
 
-  /** « Exporter la chanson » : crée le .txt de la chanson sélectionnée. */
+  /**
+   * Noms de fichiers pour plusieurs chansons : deux chansons de même titre
+   * reçoivent « Titre.txt » et « Titre (2).txt ».
+   */
+  function nomsUniques(chansons) {
+    const vus = {};
+    return chansons.map((c) => {
+      const base = nomDeFichier(c.titre).replace(/\.txt$/, '');
+      const cle = base.toLowerCase();
+      vus[cle] = (vus[cle] || 0) + 1;
+      return vus[cle] > 1 ? base + ' (' + vus[cle] + ').txt' : base + '.txt';
+    });
+  }
+
+  /**
+   * Exporte plusieurs chansons dans un dossier choisi par l'opérateur
+   * (lot 5) : un .txt par chanson. Un fichier du même nom déjà présent dans
+   * le dossier n'est remplacé qu'après confirmation.
+   * Doit être appelé directement depuis un clic (exigence du navigateur).
+   */
+  async function exporterPlusieurs(app, chansons) {
+    const P = Paroles;
+    const noms = nomsUniques(chansons);
+    const textes = chansons.map((c) => '\uFEFF' + P.formatTxt.ecrire(c));
+    if (typeof window.showDirectoryPicker !== 'function') {
+      // Navigateur sans choix de dossier (Firefox) : un téléchargement par chanson.
+      for (let i = 0; i < chansons.length; i += 1) await enregistrerFichier(noms[i], P.formatTxt.ecrire(chansons[i]), 'Chanson (texte)', '.txt', 'text/plain');
+      P.dialogues.notifier(chansons.length + ' chansons exportées (dossier Téléchargements).');
+      return;
+    }
+    let dossier;
+    try {
+      dossier = await window.showDirectoryPicker({ id: 'paroles-export', mode: 'readwrite' });
+    } catch (erreur) {
+      if (erreur && erreur.name === 'AbortError') return; // fenêtre fermée sans choisir
+      P.dialogues.informer('Export impossible', 'Le dossier n\'a pas pu être ouvert (' + erreur.message + ').');
+      return;
+    }
+    // Fichiers déjà présents : on demande avant de les remplacer.
+    const existants = [];
+    for (const nom of noms) {
+      try { await dossier.getFileHandle(nom); existants.push(nom); } catch (e) { /* absent : rien à remplacer */ }
+    }
+    if (existants.length) {
+      const ok = await P.dialogues.ouvrir({
+        titre: 'Remplacer des fichiers ?',
+        message: (() => {
+          const d = document.createElement('div');
+          const p = document.createElement('p');
+          p.textContent = 'Le dossier « ' + dossier.name + ' » contient déjà ' + (existants.length > 1 ? 'ces fichiers' : 'ce fichier') + ' :';
+          d.append(p, P.dialogues.liste(existants));
+          return d;
+        })(),
+        boutons: [{ libelle: 'Annuler', valeur: false }, { libelle: 'Remplacer', valeur: true, style: 'danger' }],
+        defaut: false,
+        annuler: false
+      });
+      if (!ok) return;
+    }
+    try {
+      for (let i = 0; i < noms.length; i += 1) {
+        const poignee = await dossier.getFileHandle(noms[i], { create: true });
+        const flux = await poignee.createWritable();
+        await flux.write(new Blob([textes[i]], { type: 'text/plain;charset=utf-8' }));
+        await flux.close();
+      }
+    } catch (erreur) {
+      P.dialogues.informer('Export interrompu', 'L\'écriture dans le dossier a échoué (' + erreur.message + ').');
+      return;
+    }
+    P.dialogues.notifier(noms.length + ' chansons exportées dans « ' + dossier.name + ' ».');
+  }
+
+  /** « Exporter » : la chanson sélectionnée (.txt), ou toutes les chansons sélectionnées dans un dossier. */
   async function exporter(app) {
     const P = Paroles;
+    const ids = P.conduite.selectionnees(app);
+    if (ids.length > 1) {
+      await exporterPlusieurs(app, ids.map((id) => P.emission.trouver(app.emission, id)).filter(Boolean));
+      return;
+    }
     const chanson = P.emission.trouver(app.emission, app.selection);
     if (!chanson) return;
     const r = await enregistrerFichier(nomDeFichier(chanson.titre), P.formatTxt.ecrire(chanson), 'Chanson (texte)', '.txt', 'text/plain');
@@ -270,5 +348,5 @@
     });
   }
 
-  Paroles.fichiers = { installer, importer, importerDepot, fichiersDesPoignees, exporter, nomDeFichier, enregistrerFichier };
+  Paroles.fichiers = { installer, importer, importerDepot, fichiersDesPoignees, exporter, nomsUniques, nomDeFichier, enregistrerFichier };
 })(typeof globalThis !== 'undefined' ? globalThis : window);

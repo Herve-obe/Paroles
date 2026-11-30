@@ -1,6 +1,12 @@
 /*
  * Module « conduite » : liste des chansons de l'émission, à gauche de
  * l'écran opérateur (section 3.1), et ses boutons.
+ *
+ * Sélection (lot 5, demande du formateur) : un clic sélectionne une
+ * chanson ; Maj+clic ajoute toutes les chansons entre la dernière cliquée
+ * et celle-ci ; Ctrl+clic ajoute ou retire une chanson. « Supprimer » et
+ * « Exporter » agissent sur toute la sélection ; « Modifier », « Charger »,
+ * « Monter » et « Descendre » demandent une seule chanson.
  */
 (function (racine) {
   'use strict';
@@ -27,11 +33,53 @@
    * Affiche la conduite, classée par thème (ordre alphabétique, sans thème à
    * la fin ; dans un thème, l'ordre choisi à la main), avec le filtre de thème.
    */
+  /**
+   * Remet la sélection d'accord avec la conduite : chansons supprimées
+   * retirées ; une sélection faite ailleurs (import, chargement, éditeur)
+   * par app.selection devient la seule chanson sélectionnée.
+   */
+  function normaliserSelection(app) {
+    const em = app.emission;
+    const existe = (id) => Paroles.emission.index(em, id) >= 0;
+    app.selections = (app.selections || []).filter(existe);
+    if (app.selection != null && !existe(app.selection)) app.selection = null;
+    if (app.selection != null && app.selections.indexOf(app.selection) < 0) app.selections = [app.selection];
+    if (app.selection == null) app.selection = app.selections.length ? app.selections[app.selections.length - 1] : null;
+    if (app.ancre == null || !existe(app.ancre)) app.ancre = app.selection;
+  }
+
+  /** Clic dans la conduite : simple, Maj+clic (plage) ou Ctrl+clic (ajoute ou retire). */
+  function cliquer(app, id, e) {
+    const P = Paroles;
+    if (e.shiftKey && app.ancre) {
+      app.selections = P.emission.plage(app.emission, app.ancre, id, app.filtreTheme);
+      app.selection = id; // l'ancre ne bouge pas : un autre Maj+clic repart d'elle
+    } else if (e.ctrlKey || e.metaKey) {
+      const i = app.selections.indexOf(id);
+      if (i >= 0) app.selections.splice(i, 1);
+      else app.selections.push(id);
+      app.selection = i >= 0 ? (app.selections[app.selections.length - 1] || null) : id;
+      app.ancre = id;
+    } else {
+      app.selections = [id];
+      app.selection = id;
+      app.ancre = id;
+    }
+  }
+
+  /** Chansons sélectionnées, dans l'ordre de la conduite affichée. */
+  function selectionnees(app) {
+    normaliserSelection(app);
+    const ordre = Paroles.emission.ordreAffiche(app.emission, '');
+    return app.selections.slice().sort((a, b) => ordre.indexOf(a) - ordre.indexOf(b));
+  }
+
   function afficher(app) {
     const P = Paroles;
     const em = app.emission;
     const liste = document.getElementById('liste-conduite');
     liste.textContent = '';
+    normaliserSelection(app);
 
     document.getElementById('conduite-compte').textContent =
       em.chansons.length + ' chanson' + (em.chansons.length > 1 ? 's' : '');
@@ -59,7 +107,7 @@
 
       const li = document.createElement('li');
       li.dataset.id = chanson.id;
-      if (chanson.id === app.selection) li.classList.add('selectionnee');
+      if (app.selections.indexOf(chanson.id) >= 0) li.classList.add('selectionnee');
       if (chanson.id === app.courante) li.classList.add('chargee');
 
       const titre = document.createElement('span');
@@ -166,7 +214,7 @@
     contenu.appendChild(aide);
     const entete = document.createElement('div');
     entete.className = 'ligne-candidat entete';
-    ['', 'Nom', 'Score', 'Ajustement'].forEach((t) => {
+    ['', 'Nom', 'Score', 'Ajustement', 'Jokers restants'].forEach((t) => {
       const s = document.createElement('span');
       s.textContent = t;
       entete.appendChild(s);
@@ -190,7 +238,13 @@
       ajustement.dataset.ajustement = String(n);
       ajustement.value = P.emission.ajustement(em, n) ? String(P.emission.ajustement(em, n)) : '';
       ajustement.placeholder = '0';
-      ligne.append(numero, champ, score, ajustement);
+      const jokers = document.createElement('span');
+      jokers.className = 'jokers-candidat';
+      if (n <= em.candidats.length) {
+        const r = P.emission.jokersRestants(em, n, app.preferences.jokers);
+        jokers.textContent = '2 mots : ' + r.deuxMots + ' · 3 prop. : ' + r.troisPropositions;
+      }
+      ligne.append(numero, champ, score, ajustement, jokers);
       contenu.appendChild(ligne);
     }
     const choix = await P.dialogues.ouvrir({
@@ -198,6 +252,7 @@
       message: contenu,
       boutons: [
         { libelle: 'Remettre les scores à zéro', valeur: 'zero', style: 'danger' },
+        { libelle: 'Réinitialiser les jokers', valeur: 'jokers' },
         { libelle: 'Annuler', valeur: false },
         { libelle: 'Enregistrer', valeur: true, style: 'principal' }
       ],
@@ -206,6 +261,10 @@
     });
     if (choix === 'zero') {
       await remettreAZero(app);
+      return;
+    }
+    if (choix === 'jokers') {
+      await reinitialiserJokers(app);
       return;
     }
     if (!choix) return;
@@ -220,13 +279,29 @@
     P.dialogues.notifier('Candidats et scores enregistrés.');
   }
 
+  /** « Réinitialiser les jokers » (section 10) : chaque candidat retrouve ses jokers de départ. */
+  async function reinitialiserJokers(app) {
+    const P = Paroles;
+    const depart = app.preferences.jokers;
+    const ok = await P.dialogues.confirmer(
+      'Réinitialiser les jokers ?',
+      'Chaque candidat retrouve ses jokers de départ (« 2 mots » : ' + depart.deuxMots + ', « 3 propositions » : ' + depart.troisPropositions +
+        '). Les scores et les résultats sont gardés.',
+      'Réinitialiser'
+    );
+    if (!ok) return;
+    P.emission.reinitialiserJokers(app.emission);
+    app.rafraichir();
+    P.dialogues.notifier('Jokers réinitialisés.');
+  }
+
   /** « Remettre les scores à zéro » (avant le tournage, après la générale), avec confirmation. */
   async function remettreAZero(app) {
     const P = Paroles;
     const ok = await P.dialogues.confirmer(
       'Remettre les scores à zéro ?',
-      'Tous les scores reviennent à 0 : les résultats et les ajustements sont effacés, et toutes les chansons redeviennent « à venir » ' +
-        '(la chanson en cours reste en cours). Les chansons et les noms des candidats sont gardés.',
+      'Tous les scores reviennent à 0 : les résultats et les ajustements sont effacés, toutes les chansons redeviennent « à venir » ' +
+        '(la chanson en cours reste en cours) et chaque candidat retrouve ses jokers. Les chansons et les noms des candidats sont gardés.',
       'Remettre à zéro',
       'danger'
     );
@@ -236,19 +311,35 @@
     P.dialogues.notifier('Scores remis à zéro.');
   }
 
-  /** Active seulement les boutons qui ont un sens pour la chanson sélectionnée. */
+  /** Active seulement les boutons qui ont un sens pour la sélection. */
   function mettreAJourBoutons(app) {
     afficherEnJeu(app);
     const P = Paroles;
     const em = app.emission;
-    const aSelection = P.emission.index(em, app.selection) >= 0;
-    document.getElementById('btn-modifier').disabled = !aSelection;
-    document.getElementById('btn-charger').disabled = !aSelection || app.selection === app.courante;
-    document.getElementById('btn-supprimer').disabled = !aSelection;
-    document.getElementById('btn-exporter').disabled = !aSelection;
+    normaliserSelection(app);
+    const nombre = app.selections.length;
+    const une = nombre === 1 && P.emission.index(em, app.selection) >= 0; // une seule chanson
+    const plusieurs = 'Une seule chanson à la fois (plusieurs sont sélectionnées)';
+    const boutons = {
+      modifier: document.getElementById('btn-modifier'),
+      charger: document.getElementById('btn-charger'),
+      monter: document.getElementById('btn-monter'),
+      descendre: document.getElementById('btn-descendre'),
+      supprimer: document.getElementById('btn-supprimer'),
+      exporter: document.getElementById('btn-exporter')
+    };
+    boutons.modifier.disabled = !une;
+    boutons.charger.disabled = !une || app.selection === app.courante;
     // Monter / Descendre : à l'intérieur du thème de la chanson.
-    document.getElementById('btn-monter').disabled = !aSelection || !P.emission.peutDeplacer(em, app.selection, -1);
-    document.getElementById('btn-descendre').disabled = !aSelection || !P.emission.peutDeplacer(em, app.selection, 1);
+    boutons.monter.disabled = !une || !P.emission.peutDeplacer(em, app.selection, -1);
+    boutons.descendre.disabled = !une || !P.emission.peutDeplacer(em, app.selection, 1);
+    ['modifier', 'charger', 'monter', 'descendre'].forEach((nom) => { boutons[nom].title = nombre > 1 ? plusieurs : ''; });
+    boutons.supprimer.disabled = !nombre;
+    boutons.exporter.disabled = !nombre;
+    boutons.supprimer.textContent = nombre > 1 ? 'Supprimer (' + nombre + ')' : 'Supprimer';
+    boutons.exporter.textContent = nombre > 1 ? 'Exporter les ' + nombre + ' chansons' : 'Exporter la chanson';
+    document.getElementById('conduite-compte').textContent =
+      em.chansons.length + ' chanson' + (em.chansons.length > 1 ? 's' : '') + (nombre > 1 ? ' · ' + nombre + ' sélectionnées' : '');
   }
 
   /** Branche les clics de la conduite. */
@@ -263,11 +354,12 @@
     liste.addEventListener('click', (e) => {
       const li = e.target.closest('li[data-id]');
       if (!li) return;
-      app.selection = li.dataset.id;
-      liste.querySelectorAll('li.selectionnee').forEach((el) => el.classList.remove('selectionnee'));
-      li.classList.add('selectionnee');
+      cliquer(app, li.dataset.id, e);
+      liste.querySelectorAll('li[data-id]').forEach((el) => el.classList.toggle('selectionnee', app.selections.indexOf(el.dataset.id) >= 0));
       mettreAJourBoutons(app);
     });
+    // Maj+clic ne doit pas sélectionner le texte de la liste.
+    liste.addEventListener('mousedown', (e) => { if (e.shiftKey) e.preventDefault(); });
     liste.addEventListener('dblclick', (e) => {
       const li = e.target.closest('li[data-id]');
       if (li) app.chargerChanson(li.dataset.id);
@@ -308,29 +400,46 @@
     document.getElementById('btn-candidats').addEventListener('click', () => modifierCandidats(app));
   }
 
-  /** Supprime la chanson sélectionnée, après confirmation dans la page. */
+  /** Supprime la ou les chansons sélectionnées, après confirmation dans la page. */
   async function supprimer(app) {
     const P = Paroles;
-    const chanson = P.emission.trouver(app.emission, app.selection);
-    if (!chanson) return;
-    const enCours = chanson.id === app.courante;
-    const ok = await P.dialogues.confirmer(
-      'Supprimer la chanson ?',
-      '« ' + (chanson.titre || 'sans titre') + ' » sera retirée de la conduite.' +
+    const ids = selectionnees(app);
+    const chansons = ids.map((id) => P.emission.trouver(app.emission, id)).filter(Boolean);
+    if (!chansons.length) return;
+    const enCours = ids.indexOf(app.courante) >= 0;
+    const titre = (c) => '« ' + (c.titre || 'sans titre') + ' »';
+    let message;
+    if (chansons.length === 1) {
+      message = document.createTextNode(titre(chansons[0]) + ' sera retirée de la conduite.' +
         (enCours ? ' C\'est la chanson chargée : elle sera déchargée.' : '') +
-        ' Pensez à l\'exporter avant si vous voulez la garder.',
-      'Supprimer',
-      'danger'
-    );
+        ' Pensez à l\'exporter avant si vous voulez la garder.');
+    } else {
+      message = document.createElement('div');
+      const p = document.createElement('p');
+      p.textContent = 'Ces ' + chansons.length + ' chansons seront retirées de la conduite' +
+        (enCours ? ' (dont la chanson chargée, qui sera déchargée)' : '') + '. Pensez à les exporter avant si vous voulez les garder.';
+      message.append(p, P.dialogues.liste(chansons.map(titre)));
+    }
+    const ok = await P.dialogues.ouvrir({
+      titre: chansons.length === 1 ? 'Supprimer la chanson ?' : 'Supprimer ' + chansons.length + ' chansons ?',
+      message,
+      boutons: [{ libelle: 'Annuler', valeur: false }, { libelle: 'Supprimer', valeur: true, style: 'danger' }],
+      defaut: true,
+      annuler: false
+    });
     if (!ok) return;
-    const index = P.emission.index(app.emission, chanson.id);
-    P.emission.supprimerChanson(app.emission, chanson.id);
+    // La sélection passe à la chanson qui suivait la première supprimée.
+    const ordre = P.emission.ordreAffiche(app.emission, app.filtreTheme);
+    const position = Math.min.apply(null, ids.map((id) => ordre.indexOf(id)).filter((i) => i >= 0).concat([ordre.length]));
+    ids.forEach((id) => P.emission.supprimerChanson(app.emission, id));
     if (enCours) app.dechargerChanson();
-    const voisine = app.emission.chansons[Math.min(index, app.emission.chansons.length - 1)];
-    app.selection = voisine ? voisine.id : null;
+    const restantes = P.emission.ordreAffiche(app.emission, app.filtreTheme);
+    app.selection = restantes[Math.min(position, restantes.length - 1)] || null;
+    app.selections = app.selection ? [app.selection] : [];
+    app.ancre = app.selection;
     app.rafraichir();
-    P.dialogues.notifier('Chanson supprimée.');
+    P.dialogues.notifier(chansons.length === 1 ? 'Chanson supprimée.' : chansons.length + ' chansons supprimées.');
   }
 
-  Paroles.conduite = { afficher, afficherScores, installer, pastilleSansTrou };
+  Paroles.conduite = { afficher, afficherScores, installer, pastilleSansTrou, selectionnees };
 })(typeof globalThis !== 'undefined' ? globalThis : window);

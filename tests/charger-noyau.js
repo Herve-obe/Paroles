@@ -1,6 +1,6 @@
 /*
  * Utilisé seulement par Node.js : charge l'outil de test et les modules
- * du noyau de l'application, dans le même ordre que dans index.html.
+ * du noyau de l'application, dans le même ordre que dans Paroles-app.html.
  * Dans le navigateur, c'est tests/tests.html qui charge ces fichiers.
  */
 require('./outil-tests.js');

@@ -14,7 +14,8 @@
  *   sa nouvelle place (le mouvement démarre immédiatement) ; la ligne qui
  *   vient d'être chantée disparaît aussitôt ;
  * - « Noir » coupe tout, sans fondu ;
- * - les scores (sur demande de l'opérateur) apparaissent en fondu, comme le titre.
+ * - les scores (sur demande de l'opérateur) apparaissent en fondu, comme le titre ;
+ * - de même pour les 3 versions du joker « 3 propositions » (lot 5).
  */
 (function (racine) {
   'use strict';
@@ -47,6 +48,8 @@
 
   /* Hauteur du bandeau d'incrustation selon le nombre de lignes affichées. */
   const HAUTEUR_BANDEAU = { 1: 140, 2: 210, 3: 270 };
+  /* Hauteur du bandeau pour les 3 versions du joker « 3 propositions ». */
+  const HAUTEUR_VERSIONS = 300;
 
   /*
    * Passage à trou, de la saisie à la révélation (lot 4) : toutes les lignes
@@ -174,14 +177,37 @@
     return bloc;
   }
 
-  /** Titre et artiste (ou scores), en fondu. */
+  /**
+   * Joker « 3 propositions » (lot 5) : les 3 versions A, B, C, une par ligne.
+   * Les mots révélés par le joker « 2 mots » sont en vert.
+   */
+  function blocVersions(a) {
+    const bloc = div('versions-sortie');
+    a.versions.forEach((v) => {
+      if (bloc.firstChild) bloc.appendChild(document.createTextNode(' ')); // sans effet sur la mise en page
+      const ligne = div('version-ligne ajustable');
+      ligne.appendChild(span('version-lettre', v.lettre));
+      v.mots.forEach((m) => {
+        ligne.appendChild(document.createTextNode(' '));
+        ligne.appendChild(span('mot' + (m.joker ? ' etat-joker' : ''), m.texte));
+      });
+      bloc.appendChild(ligne);
+    });
+    return bloc;
+  }
+
+  /** Titre et artiste (ou scores, ou versions du joker « 3 propositions »), en fondu. */
   function dessinerTitre(r, a, fondu) {
-    if (a.type === 'titre' || a.type === 'scores') {
+    if (a.type === 'titre' || a.type === 'scores' || a.type === 'propositions') {
       clearTimeout(r.minuteurTitre);
-      const cle = a.type === 'scores' ? 'scores\n' + JSON.stringify(a.scores) : a.titre + '\n' + (a.artiste || '');
+      const cle = a.type === 'scores' ? 'scores\n' + JSON.stringify(a.scores)
+        : a.type === 'propositions' ? 'versions\n' + JSON.stringify(a.versions)
+          : a.titre + '\n' + (a.artiste || '');
       if (r.cleTitre !== cle) {
         r.titre.textContent = '';
-        if (a.type === 'scores') {
+        if (a.type === 'propositions') {
+          r.titre.appendChild(blocVersions(a));
+        } else if (a.type === 'scores') {
           const bloc = blocScores(a);
           r.titre.appendChild(bloc);
           if (r.mode === 'incrustation') bloc.classList.add('ajustable');
@@ -199,6 +225,12 @@
         }
         r.cleTitre = cle;
         ajusterTailles(r.titre);
+        // Les 3 versions gardent la même taille : celle de la plus longue, réduite.
+        if (a.type === 'propositions') {
+          const lignes = Array.from(r.titre.querySelectorAll('.version-ligne'));
+          const taille = Math.min.apply(null, lignes.map((l) => parseFloat(getComputedStyle(l).fontSize)));
+          if (Number.isFinite(taille)) lignes.forEach((l) => { l.style.fontSize = taille + 'px'; });
+        }
       }
       r.titre.classList.add('visible');
     } else if (r.cleTitre !== null) {
@@ -365,7 +397,8 @@
       const surLeTrou = a.type === 'paroles' && a.lignes.length && a.lignes[0].role === 'trou';
       const hauteur = surLeTrou
         ? HAUTEUR_BANDEAU[1] + (a.lignes.length - 1) * PAS_TROU.incrustation + (a.statut ? RANG_STATUT.incrustation : 0)
-        : (HAUTEUR_BANDEAU[nombre] || HAUTEUR_BANDEAU[1]);
+        : a.type === 'propositions' ? HAUTEUR_VERSIONS // le bandeau s'agrandit pour les 3 versions
+          : (HAUTEUR_BANDEAU[nombre] || HAUTEUR_BANDEAU[1]);
       r.cadre.style.height = hauteur + 'px';
     }
     // Couleurs du jeu (réglables au lot 6).
@@ -376,7 +409,7 @@
     // « Noir » : coupure franche, sans fondu.
     scene.classList.toggle('noir', !!a.noir);
     // Le bandeau d'incrustation disparaît en fondu quand il n'y a rien à montrer.
-    r.cadre.classList.toggle('visible', a.type === 'titre' || a.type === 'paroles' || a.type === 'scores');
+    r.cadre.classList.toggle('visible', a.type === 'titre' || a.type === 'paroles' || a.type === 'scores' || a.type === 'propositions');
 
     dessinerTitre(r, a, fondu);
     dessinerParoles(r, a, mode, duree, nombre);

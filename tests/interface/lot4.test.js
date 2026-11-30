@@ -12,7 +12,7 @@ const assert = require('node:assert/strict');
 const path = require('node:path');
 const { chromium } = require('playwright');
 
-const PAGE = 'file://' + path.join(__dirname, '..', '..', 'app', 'index.html');
+const PAGE = 'file://' + path.join(__dirname, '..', '..', 'app', 'Paroles-app.html');
 
 /* Chanson d'essai (paroles inventées) : trou de 4 mots sur 2 lignes, puis une ligne. */
 function fichier(titre) {

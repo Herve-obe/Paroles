@@ -13,7 +13,7 @@ const path = require('node:path');
 const { chromium } = require('playwright');
 
 const RACINE = path.join(__dirname, '..', '..');
-const PAGE = 'file://' + path.join(RACINE, 'app', 'index.html');
+const PAGE = 'file://' + path.join(RACINE, 'app', 'Paroles-app.html');
 const EXEMPLE = path.join(RACINE, 'app', 'exemples', 'exemple-1-le-cafe-du-port.txt');
 
 let navigateur;

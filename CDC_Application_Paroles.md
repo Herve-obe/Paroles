@@ -8,7 +8,7 @@ Rédaction : Hervé Obejero, formateur. Date : 27 novembre 2026. Mise à jour du
 
 ## 0. Consignes pour le développement (à lire en premier)
 
-- Tu développes une application web **100 % locale et hors ligne**, livrée comme un dossier statique qui s'ouvre par double-clic sur `index.html` : pas de serveur, pas d'installation, pas de CDN, pas d'appel réseau.
+- Tu développes une application web **100 % locale et hors ligne**, livrée comme un dossier statique qui s'ouvre par double-clic sur `Paroles-app.html` (nom demandé par le formateur au lot 5, à la place de `index.html`) : pas de serveur, pas d'installation, pas de CDN, pas d'appel réseau.
 - Stack conseillée : HTML, CSS et JavaScript (ou TypeScript compilé) sans framework lourd. Une étape de build est acceptée pendant le développement si le livrable final reste un dossier statique autonome.
 - Code commenté en français, structuré en modules (paroles et éditeur, déroulé du jeu, comparaison, écran opérateur, écrans de sortie, sauvegarde).
 - **Chaque action de l'opérateur a un bouton visible à l'écran.** Les raccourcis clavier sont un plus, jamais le seul moyen d'agir.
@@ -56,12 +56,13 @@ Un opérateur pilote l'application depuis la régie. Elle remplit **six fonction
 
 Une seule fenêtre en 1920 × 1080, en trois zones :
 
-- **À gauche, la conduite :** toutes les chansons de l'émission, classées automatiquement par **thème** (thèmes par ordre alphabétique, chansons sans thème à la fin ; dans un thème, l'ordre est choisi à la main avec « Monter » et « Descendre »), avec un **filtre par thème**. Pour chaque chanson : le titre, l'artiste, l'état (à venir, en cours, jouée) et, une fois jouée, le résultat, le candidat et les points. En haut, **« En jeu »** : le candidat et les points choisis d'abord, indépendamment des chansons, pour la chanson qui va être jouée (une case « Valeur » apparaît pour « La même chanson » et « Finale ») ; bouton « Candidats et scores… » (noms, ajustement des scores, remise à zéro). Dessous, **« Scores »** : le total de chaque candidat et le bouton « Afficher les scores » (section 10.1). Une chanson sans mots à trouver porte la pastille **« sans trou »**. Boutons : « Nouvelle chanson », « Modifier », « Charger », « Monter », « Descendre », « Supprimer », « Importer .txt », « Importer un dossier » (tous les `.txt` d'un dossier), « Exporter la chanson ». Un clic sélectionne une chanson ; « Charger » (ou un double-clic) la prépare pour le direct.
+- **À gauche, la conduite :** toutes les chansons de l'émission, classées automatiquement par **thème** (thèmes par ordre alphabétique, chansons sans thème à la fin ; dans un thème, l'ordre est choisi à la main avec « Monter » et « Descendre »), avec un **filtre par thème**. Pour chaque chanson : le titre, l'artiste, l'état (à venir, en cours, jouée) et, une fois jouée, le résultat, le candidat et les points. En haut, **« En jeu »** : le candidat et les points choisis d'abord, indépendamment des chansons, pour la chanson qui va être jouée (une case « Valeur » apparaît pour « La même chanson ») ; bouton « Candidats et scores… » (noms, ajustement des scores, remise à zéro, jokers restants et « Réinitialiser les jokers »). Dessous, **« Scores »** : le total de chaque candidat et le bouton « Afficher les scores » (section 10.1). Une chanson sans mots à trouver porte la pastille **« sans trou »**. Boutons : « Nouvelle chanson », « Modifier », « Charger », « Monter », « Descendre », « Supprimer », « Importer .txt », « Importer un dossier » (tous les `.txt` d'un dossier), « Exporter la chanson ». Un clic sélectionne une chanson ; « Charger » (ou un double-clic) la prépare pour le direct.
+  - **Sélection de plusieurs chansons (lot 5) :** Maj+clic ajoute toutes les chansons entre la dernière cliquée et celle-ci (dans l'ordre affiché, filtre de thème compris) ; Ctrl+clic ajoute ou retire une chanson. « Supprimer » retire toute la sélection après une confirmation qui donne le nombre et les titres ; « Exporter » écrit un `.txt` par chanson dans un dossier choisi (un fichier du même nom déjà présent n'est remplacé qu'après confirmation ; deux chansons de même titre donnent « Titre.txt » et « Titre (2).txt »). « Modifier », « Charger », « Monter » et « Descendre » sont grisés quand plusieurs chansons sont sélectionnées.
 - **Au centre, la chanson en cours :** toutes les lignes, la ligne affichée à l'antenne surlignée, la ligne suivante repérée, le passage à trou encadré. Les mots à trouver restent lisibles en clair pour l'opérateur. En bas de cette zone, côte à côte, l'aperçu de chaque écran de sortie, en temps réel.
 - **À droite, le pilotage :**
   - les gros boutons de l'étape en cours (section 3.3) ;
   - la zone de saisie de la proposition (section 6) ;
-  - les boutons de jokers avec le nombre restant pour le candidat (section 7).
+  - les boutons de jokers avec le nombre restant pour le candidat (section 7) : à l'étape « Saisie » ; en dessous, le bloc « Jokers de [candidat en jeu] » rappelle toujours ce qui reste.
 - **Bandeau du haut :** nom de l'émission (réglable, affichage activable ou non), voyant par écran de sortie (fermé, ouvert en fenêtre, ouvert en plein écran ; un clic sur le voyant ouvre cet écran s'il est fermé, ou le ferme après confirmation s'il est ouvert), boutons « Ouvrir un écran de sortie », « Noir », « Préférences », « Enregistrer l'émission ».
 
 ### 3.2 Écrans de sortie
@@ -188,7 +189,8 @@ Une ligne après le trou (facultative)
 ### 7.1 Joker « 2 mots »
 
 - Révèle **2 mots** du passage à trou : ils s'affichent en **vert** à la place de leurs `_` et leurs cases de saisie sont remplies et verrouillées.
-- Par défaut, ce sont les 2 premiers mots encore vides ; s'il reste moins de 2 cases vides, le joker complète avec les premières cases remplies non verrouillées, en écrasant le mot du candidat. L'opérateur peut en choisir d'autres en cliquant sur les cases avant de confirmer.
+- Par défaut, ce sont les 2 premiers mots encore vides ; s'il reste moins de 2 cases vides, le joker complète avec les premières cases remplies non verrouillées, en écrasant le mot du candidat. L'opérateur peut en choisir d'autres avant de confirmer : le bouton ouvre une fenêtre dans la page qui liste les mots, les 2 proposés déjà cochés. Il n'y a jamais plus de 2 mots cochés : cocher un autre mot décoche le plus ancien des deux (retour d'essai 0.5.0) ; la confirmation demande exactement 2 mots.
+- Les autres cases gardent ce qui y est tapé : seuls les 2 mots révélés s'ajoutent à l'affichage. Annuler le joker rend ses 2 cases sans effacer la frappe des autres.
 - Si le passage à trou compte 2 mots ou moins, le joker est indisponible pour cette chanson.
 
 ### 7.2 Joker « 3 propositions »
@@ -196,12 +198,15 @@ Une ligne après le trou (facultative)
 - Affiche sur les écrans de sortie **3 versions du passage à trou**, repérées A, B et C : la bonne et les deux fausses propositions préparées dans l'éditeur. Chaque version ne montre que la suite des mots à trouver (par exemple « A : tous les soirs d'été »), pas les lignes complètes.
 - Si le joker « 2 mots » a déjà été utilisé, les mots qu'il a révélés apparaissent avec le vrai mot, identique dans les 3 versions.
 - L'ordre est tiré au hasard au déclenchement du joker, puis reste fixe.
-- Le candidat choisit ; l'opérateur clique sur la version choisie, qui remplit les cases de saisie non verrouillées (en jaune). Les 3 versions disparaissent alors de l'écran. L'opérateur peut encore corriger les cases avant le blocage.
+- Sur les écrans de sortie, les 3 versions remplacent le passage à trou, à la même taille, l'une sous l'autre (dans l'incrustation, le bandeau s'agrandit).
+- Le candidat choisit ; l'opérateur clique sur la version choisie (un bouton par version, la bonne repérée « bonne » pour l'opérateur seulement), qui remplit les cases de saisie non verrouillées (en jaune). Les 3 versions disparaissent alors de l'écran. L'opérateur peut encore corriger les cases avant le blocage. Valider ou bloquer une proposition tapée sans choisir retire aussi les 3 versions.
 - Le joker est indisponible si la chanson n'a pas ses deux fausses propositions.
 
 ### 7.3 Règles communes
 
-- Le **nombre de jokers de chaque type par candidat** se règle dans les préférences, pour toute l'émission (par défaut : 1 de chaque).
+- Le **nombre de jokers de chaque type par candidat** se règle dans les préférences, pour toute l'émission (par défaut : 1 de chaque ; réglage modifiable au lot 6).
+- Un joker est décompté au candidat en jeu au moment où il est utilisé. Les jokers restants se recalculent à partir de la conduite : annuler un joker, ou « Rejouer la chanson » avec « Rendre les jokers », le rend de lui-même.
+- Chaque joker ne s'utilise qu'une fois par chanson.
 - L'écran opérateur affiche le nombre restant ; un bouton de joker est grisé quand il ne reste rien ou que le joker est indisponible pour la chanson.
 - Un joker peut être annulé par « Annuler la dernière action » (erreur de clic) : il est alors rendu au candidat.
 - Un joker n'est utilisable qu'avant le blocage.
@@ -249,20 +254,22 @@ Le résultat calculé est **une suggestion** : avant et pendant la révélation,
 ## 10. Conduite et candidats
 
 - Le nombre de candidats (1 à 4, 2 par défaut) et leurs noms se modifient par le bouton « Candidats… » de la conduite (par défaut « Candidat 1 » et « Candidat 2 »).
-- **Le candidat et les points se choisissent d'abord, indépendamment des chansons :** en haut de la conduite, « En jeu : Candidat, Points » (10 à 50 points, « La même chanson », « Finale »), puis l'opérateur charge la chanson à jouer. Quand le résultat est révélé, la chanson garde le candidat et les points en jeu à ce moment-là (affichés dans la conduite) ; les changer ensuite prépare la chanson suivante.
+- **Le candidat et les points se choisissent d'abord, indépendamment des chansons :** en haut de la conduite, « En jeu : Candidat, Points » (10 à 50 points, « La même chanson » ; « Finale » est retirée au lot 5), puis l'opérateur charge la chanson à jouer. Quand le résultat est révélé, la chanson garde le candidat et les points en jeu à ce moment-là (affichés dans la conduite) ; les changer ensuite prépare la chanson suivante.
 - Chaque chanson est attribuée à un candidat ; c'est ce candidat dont les jokers sont décomptés.
-- **« La même chanson » (souhaitable) :** deux propositions sont saisies séparément, une par candidat ; l'opérateur choisit laquelle afficher, puis les révèle l'une après l'autre.
+- **« La même chanson » (souhaitable, lot 7) :** affrontement des candidats sur la même chanson. Deux propositions sont saisies séparément, une par candidat ; l'opérateur choisit laquelle afficher, puis les révèle l'une après l'autre. Le formateur a confirmé ce système au lot 5 ; d'ici là, « La même chanson » n'est qu'un choix de points à valeur saisie.
 - « Rejouer la chanson » remet la chanson au début et efface la proposition, pour refaire une prise. Une boîte de dialogue demande, avant de relancer, quoi faire des jokers utilisés sur cette chanson :
   - **« Rendre les jokers »** : le compteur du candidat revient à sa valeur d'avant la chanson ;
   - **« Garder les jokers consommés »** : le compteur reste tel quel ;
   - le choix par défaut proposé dans la boîte est réglable dans les préférences ; « Annuler » ferme la boîte sans rien relancer.
-- Un bouton « Réinitialiser les jokers » dans les préférences remet les compteurs de tous les candidats à leur valeur de départ (avec confirmation), par exemple avant la générale ou le tournage.
+- Un bouton « Réinitialiser les jokers » remet les compteurs de tous les candidats à leur valeur de départ (avec confirmation ; scores gardés), par exemple avant la générale ou le tournage. Il est dans « Candidats et scores… » (lot 5), avec les jokers restants de chaque candidat ; il rejoindra aussi les préférences au lot 6. « Remettre les scores à zéro » rend aussi les jokers.
+- « Rejouer la chanson » ne pose la question des jokers que si la chanson en a utilisé ; sinon, une simple confirmation. La chanson repart à l'étape « Chanson chargée », son résultat (et ses points) s'efface jusqu'à la nouvelle révélation.
+- Recharger depuis la conduite une chanson déjà jouée puis la recommencer revient à la rejouer en rendant ses jokers ; pour les garder, utiliser « Rejouer la chanson ».
 - Une chanson déjà jouée et seulement rechargée garde son résultat (et ses points) tant qu'elle n'a pas recommencé.
 
 ### 10.1 Scores de l'émission (retour d'essai 0.4.2)
 
 - **Tout ou rien :** une bonne réponse rapporte au candidat les points en jeu ; une mauvaise réponse, même partielle, rapporte 0.
-- **Points en jeu :** 10 à 50 selon la catégorie ; pour « La même chanson » et « Finale », la valeur saisie à la main dans la case « Valeur » d'« En jeu » (vide = 0). Il y a toujours des points en jeu : le menu démarre sur 10 points et n'a pas de choix « Non précisés », pour ne jamais jouer pour 0 point par oubli (retour d'essai 0.4.3). Les points sont notés avec la chanson au moment où le résultat est révélé.
+- **Points en jeu :** 10 à 50 selon la catégorie ; pour « La même chanson », la valeur saisie à la main dans la case « Valeur » d'« En jeu » (vide = 0). Il y a toujours des points en jeu : le menu démarre sur 10 points et n'a pas de choix « Non précisés », pour ne jamais jouer pour 0 point par oubli (retour d'essai 0.4.3). Les points sont notés avec la chanson au moment où le résultat est révélé.
 - **Total pour toute l'émission**, recalculé à partir de la conduite : « Annuler la dernière action » après le résultat retire les points, une chanson rejouée ne compte qu'une fois, avec son dernier résultat.
 - **« Candidats et scores… »** : noms des candidats, score de chacun, **ajustement** à la main (positif ou négatif) ajouté au total ; bouton **« Remettre les scores à zéro »** (avec confirmation : résultats et ajustements effacés, toutes les chansons redeviennent « à venir », la chanson en cours reste en cours), par exemple après la générale.
 - **« Afficher les scores »** (touche S) : les écrans de sortie montrent les scores à la place des paroles ; un second appui les retire. Toute action de jeu (ligne suivante, saisie, révélation…) et le chargement d'une chanson les retirent aussi, pour qu'ils ne restent jamais à l'antenne par oubli. « Noir » reste prioritaire.
@@ -346,7 +353,8 @@ Dans les préférences, un onglet « Raccourcis » permet de les modifier :
 7. Joker « 3 propositions » : 3 versions dont la bonne, ordre fixe après tirage, indisponible sans fausses propositions ; le choix remplit les cases.
 8. Une fausse proposition qui n'a pas le même nombre de mots que le passage à trou est refusée par l'éditeur.
 9. « Rejouer la chanson » : avec « Rendre les jokers », le compteur revient à sa valeur d'avant la chanson ; avec « Garder les jokers consommés », il ne change pas.
-10. Scores : tout ou rien, valeur saisie pour « La même chanson » et « Finale », points retirés par « Annuler », chanson rejouée comptée une fois, ajustement, remise à zéro (10.1).
+10. Scores : tout ou rien, valeur saisie pour « La même chanson », points retirés par « Annuler », chanson rejouée comptée une fois, ajustement, remise à zéro (10.1).
+11. Sélection dans la conduite : Maj+clic donne toutes les chansons entre deux, dans l'ordre affiché et avec le filtre de thème (3.1).
 
 ---
 
@@ -358,9 +366,9 @@ Dans les préférences, un onglet « Raccourcis » permet de les modifier :
 | 2 | Écran opérateur : conduite, éditeur de chansons, défilement des lignes | Une chanson tapée dans l'éditeur se déroule à l'écran opérateur, à la souris et au clavier |
 | 3 | Écrans de sortie prompteur et incrustation, plein écran, « Noir », resynchronisation | 2 écrans de sortie suivent l'opérateur sans décalage visible |
 | 4 | Saisie, blocage, révélation, correction, statut | Scénarios tout juste, partiellement faux et cases vides conformes |
-| 5 | Jokers « 2 mots » et « 3 propositions », compteurs par candidat, « Rejouer la chanson » avec choix sur les jokers, tests 6, 7 et 9 | Jokers conformes aux sections 7 et 10 |
+| 5 | Jokers « 2 mots » et « 3 propositions », compteurs par candidat, « Rejouer la chanson » avec choix sur les jokers, tests 6, 7 et 9 ; demandes du formateur : fichier à lancer `Paroles-app.html`, sélection, suppression et export de plusieurs chansons, « Finale » retirée | Jokers conformes aux sections 7 et 10 |
 | 6 | Préférences, raccourcis modifiables, sauvegarde automatique, fichier d'émission, journal | Rechargement en pleine chanson sans perte ; raccourci modifié actif et conservé |
-| 7 | « La même chanson » (souhaitable) | Selon le temps disponible |
+| 7 | « La même chanson » : affrontement des candidats (souhaitable, confirmé par le formateur au lot 5) | Selon le temps disponible |
 
 **Recette finale sur le PC d'exploitation :**
 
@@ -373,7 +381,7 @@ Dans les préférences, un onglet « Raccourcis » permet de les modifier :
 
 ## 15. Livrables
 
-- Le dossier de l'application (`index.html` et ses ressources), prêt à copier.
+- Le dossier de l'application (`Paroles-app.html` et ses ressources), prêt à copier.
 - Un fichier `LISEZMOI.md` : lancement, ouverture des écrans de sortie, déroulé d'une chanson, jokers, raccourcis, format des fichiers `.txt`.
 - 2 chansons d'exemple aux paroles inventées (aucune parole protégée dans le dépôt).
 - Les tests automatisés et la commande pour les lancer.
@@ -415,6 +423,25 @@ Réponses du formateur aux questions de l'étape 1, déjà reportées dans les s
 | 27 | Livraison | Une pull request par lot, fusionnée par le formateur, puis test sur son PC (0) |
 
 Précision ajoutée pendant le lot 1 : un signe de ponctuation isolé entre deux espaces n'est pas un mot (4.3).
+
+Retour du formateur après l'essai de la version 0.5.0 (29 novembre 2026), traité dans la 0.5.1 :
+
+- joker « 2 mots » : cocher un 3e mot décoche automatiquement le plus ancien, pour n'avoir jamais plus de 2 mots cochés (7.1) ;
+- validés : version, joker « 3 propositions », « Annuler » d'un joker, « Rejouer la chanson », jokers par candidat, « Réinitialiser les jokers », sélection, suppression et export de plusieurs chansons.
+
+Lot 4 validé par le formateur le 29 novembre 2026 (version 0.4.4), avec ces décisions pour le lot 5 :
+
+- le fichier à lancer s'appelle `Paroles-app.html` au lieu de `index.html` (0, 15) ;
+- conduite : sélection de plusieurs chansons (clic, Maj+clic, Ctrl+clic), pour supprimer ou exporter plusieurs chansons d'un coup ; export dans un dossier, un `.txt` par chanson ; les boutons d'une seule chanson se grisent (3.1) ;
+- « Finale » est retirée des points en jeu ; « La même chanson » est gardée, avec le système d'affrontement des candidats prévu au lot 7 (10, 10.1, 14).
+
+Précisions ajoutées pendant le lot 5 :
+
+- les boutons de jokers sont à l'étape « Saisie », avec le nombre restant ; un bloc « Jokers de [candidat] » le rappelle à droite (3.1, 7.3) ;
+- le joker « 2 mots » se confirme dans une fenêtre de la page où les 2 mots proposés sont cochés (7.1) ;
+- les 3 versions du joker « 3 propositions » remplacent le passage à trou sur les écrans de sortie ; l'opérateur voit laquelle est la bonne (7.2) ;
+- « Réinitialiser les jokers » est dans « Candidats et scores… » en attendant les préférences du lot 6 ; « Remettre les scores à zéro » rend aussi les jokers (10) ;
+- « Rejouer la chanson » ne pose la question des jokers que si la chanson en a utilisé (10).
 
 Retours du formateur après l'essai de la version 0.4.3 (29 novembre 2026), traités dans la 0.4.4 :
 

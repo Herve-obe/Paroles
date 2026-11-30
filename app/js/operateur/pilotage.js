@@ -20,6 +20,24 @@
     corrige: 'Correction affichée'
   };
 
+  /**
+   * Bouton de joker (section 7.3) : le nombre restant du candidat en jeu ;
+   * grisé quand il ne reste rien, ou que le joker est indisponible pour la
+   * chanson (avec la raison en info-bulle).
+   */
+  function boutonJoker(app, action, libelle) {
+    const P = Paroles;
+    const chanson = app.chansonCourante();
+    const type = action === 'jokerDeuxMots' ? 'deuxMots' : 'troisPropositions';
+    const restant = app.jokersRestants()[type];
+    const b = { action, libelle: libelle + ' (' + restant + ')', style: 'secondaire joker', raccourci: 'aucun' };
+    if (P.jeu.jokersDe(app.jeu)[type]) b.indisponible = 'Déjà utilisé sur cette chanson';
+    else if (type === 'deuxMots' && !P.chanson.deuxMotsDisponible(chanson)) b.indisponible = 'Indisponible : le passage à trou compte 2 mots ou moins';
+    else if (type === 'troisPropositions' && !P.chanson.troisPropositionsDisponible(chanson)) b.indisponible = 'Indisponible : il manque les deux fausses propositions (ou elles n\'ont pas le bon nombre de mots)';
+    else if (restant <= 0) b.indisponible = 'Plus de joker de ce type pour ' + P.emission.nomCandidat(app.emission, P.emission.enJeu(app.emission).candidat);
+    return b;
+  }
+
   /** Boutons de chaque étape : action, libellé, style, raccourci affiché. */
   function boutonsDeLEtape(app, etape) {
     const P = Paroles;
@@ -52,8 +70,8 @@
         return [
           { action: 'validerProposition', libelle: 'Valider la proposition', raccourci: 'aucun', touche: 'Entrée' },
           { action: 'bloquer', libelle: 'Bloquer', style: 'principal' },
-          { action: 'joker2', libelle: 'Joker 2 mots', style: 'secondaire', indisponible: 'Disponible au lot 5' },
-          { action: 'joker3', libelle: 'Joker 3 propositions', style: 'secondaire', indisponible: 'Disponible au lot 5' }
+          boutonJoker(app, 'jokerDeuxMots', 'Joker 2 mots'),
+          boutonJoker(app, 'jokerTroisPropositions', 'Joker 3 propositions')
         ];
       case 'bloque':
         return [
@@ -64,14 +82,14 @@
         return [
           { action: 'corriger', libelle: 'Afficher la correction', style: 'principal' },
           { action: 'chansonSuivante', libelle: 'Chanson suivante', raccourci: 'aucun', toujours: true },
-          { action: 'rejouer', libelle: 'Rejouer la chanson', style: 'secondaire', indisponible: 'Disponible au lot 5' },
+          { action: 'rejouer', libelle: 'Rejouer la chanson', style: 'secondaire', raccourci: 'aucun', toujours: true },
           { action: 'ligneSuivante', libelle: 'Ligne suivante', style: 'secondaire' },
           { action: 'lignePrecedente', libelle: 'Ligne précédente', style: 'secondaire' }
         ];
       case 'corrige':
         return [
           { action: 'chansonSuivante', libelle: 'Chanson suivante', style: 'principal', raccourci: 'aucun', toujours: true },
-          { action: 'rejouer', libelle: 'Rejouer la chanson', style: 'secondaire', indisponible: 'Disponible au lot 5' },
+          { action: 'rejouer', libelle: 'Rejouer la chanson', style: 'secondaire', raccourci: 'aucun', toujours: true },
           { action: 'ligneSuivante', libelle: 'Ligne suivante', style: 'secondaire' },
           { action: 'lignePrecedente', libelle: 'Ligne précédente', style: 'secondaire' }
         ];
@@ -134,6 +152,8 @@
       const action = bouton.dataset.action;
       if (action === 'debloquer') app.debloquer();
       else if (action === 'chansonSuivante') app.chansonSuivante();
+      else if (action === 'rejouer') app.rejouer();
+      else if (action === 'jokerDeuxMots') app.jokerDeuxMots();
       else app.action(action);
     });
     document.getElementById('btn-annuler').addEventListener('click', () => app.annuler());

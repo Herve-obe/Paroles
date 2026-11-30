@@ -21,6 +21,8 @@
       fondIncrustation: '#000000',  // couleur du fond autour du bandeau
       fondBandeau: '#14213d',       // fond opaque du bandeau d'incrustation (bleu nuit)
       accents: 'tolerant',          // comparaison des accents : 'tolerant' ou 'strict'
+      jokers: { deuxMots: 1, troisPropositions: 1 }, // jokers de chaque candidat pour l'émission (0 à 5)
+      rejouerJokers: 'rendre',      // choix proposé par défaut à « Rejouer la chanson » : 'rendre' ou 'garder'
       fonduTitre: 0.6,              // durée du fondu du titre, en secondes
       defilement: 0.35              // durée du défilement des lignes, en secondes (0 = affichage sec)
     };
