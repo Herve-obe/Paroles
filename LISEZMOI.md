@@ -4,9 +4,9 @@ Application locale qui pilote l'affichage des paroles et du jeu depuis la régie
 
 La référence est le cahier des charges : [CDC_Application_Paroles.md](CDC_Application_Paroles.md).
 
-Version 0.6.3 · Édition du 5 décembre 2026. Le numéro de version est affiché en haut à gauche de l'écran opérateur ; l'historique est dans [docs/etat-avancement.md](docs/etat-avancement.md).
+Version 0.7.0 · Édition du 5 décembre 2026. Le numéro de version est affiché en haut à gauche de l'écran opérateur ; l'historique est dans [docs/etat-avancement.md](docs/etat-avancement.md).
 
-> **Version provisoire (lot 6 sur 8).** Disponible : la conduite, l'éditeur de chansons, l'import et l'export `.txt`, le défilement des lignes, les 2 écrans de sortie (prompteur et incrustation), « Noir », la saisie de la proposition, le blocage, la révélation, la correction, les scores des candidats, les jokers, « Rejouer la chanson », les préférences, les raccourcis modifiables, la sauvegarde automatique, le fichier d'émission et le journal. À venir : mode serveur local pour plusieurs postes, OBS et Stream Deck (lot 7), « La même chanson » (lot 8).
+> **Version provisoire (lot 7 sur 8).** Disponible : la conduite, l'éditeur de chansons, l'import et l'export `.txt`, le défilement des lignes, les 2 écrans de sortie (prompteur et incrustation), « Noir », la saisie de la proposition, le blocage, la révélation, la correction, les scores des candidats, les jokers, « Rejouer la chanson », les préférences, les raccourcis modifiables, la sauvegarde automatique, le fichier d'émission, le journal et le mode serveur local (plusieurs postes, OBS, vMix, Stream Deck). À venir : « La même chanson » (lot 8).
 
 ## Lancer l'application
 
@@ -116,6 +116,37 @@ Chaque raccourci a son bouton à l'écran. Les touches actives sont rappelées e
 
 Les raccourcis ne fonctionnent pas quand on tape dans un champ (l'éditeur par exemple). Une touche maintenue enfoncée ne répète pas l'action. Dans les cases de la proposition, les touches restent fixes (Entrée, Ctrl+Entrée, Espace, Tab).
 
+## Mode serveur local (plusieurs postes, OBS, vMix, Stream Deck)
+
+Sans serveur, Paroles fonctionne sur un seul PC (double-clic sur `app/Paroles-app.html`). Le mode serveur relie plusieurs postes du réseau de la régie : un seul écran opérateur pilote, les autres postes affichent les écrans de sortie, OBS ou vMix reçoivent l'incrustation sur fond transparent, et un Stream Deck pilote Paroles même quand sa fenêtre n'est pas au premier plan. Rien ne passe par Internet.
+
+**Démarrer**
+
+1. Sur le PC hôte, double-cliquez sur `Lancer-Paroles-serveur.cmd` (dans le dossier Paroles). Il faut Node.js : un `node.exe` posé à côté de ce fichier, ou Node.js installé sur le PC (le programme en un seul fichier `.exe` est en attente).
+2. Une fenêtre noire s'ouvre et affiche les liens ; **gardez-la ouverte** pendant toute l'émission (la fermer arrête le serveur). L'écran opérateur s'ouvre dans le navigateur (`http://localhost:8080/Paroles-app.html`) ; le bandeau affiche « Mode serveur » (un clic ouvre la page de tous les liens).
+3. Au premier lancement, Windows demande d'autoriser le programme sur le réseau : acceptez pour les **réseaux privés**. Le réseau de la régie doit être déclaré « Privé » dans Windows (Paramètres, Réseau et Internet), sinon les autres postes ne verront pas le serveur.
+
+**Écrans de sortie sur d'autres postes**
+
+- Ouvrez dans Chrome ou Edge le lien affiché, par exemple `http://172.23.0.12:8080/sortie.html?ecran=1` (prompteur) ou `…?ecran=2` (incrustation), puis double-cliquez pour le plein écran. L'écran affiche aussitôt l'état en cours ; ses touches agissent sur l'écran opérateur.
+
+**OBS ou vMix (incrustation avec découpe)**
+
+- Ajoutez une source **navigateur** (OBS : « Navigateur » ; vMix : « Web Browser ») avec l'adresse `http://…:8080/sortie.html?ecran=2&fond=transparent`, en 1920 × 1080. Le fond est vraiment transparent : pas de couleur de découpe, le bandeau garde son fond. Il reste à sortir découpe et remplissage (key et fill) par la carte DeckLink (vMix : sortie externe, « Alpha Channel » sur « Straight » ; ports SDI 1 et 2 regroupés dans Blackmagic Desktop Video Setup), au format du mélangeur.
+
+**Stream Deck (Bitfocus Companion)**
+
+- Dans Companion, module « Generic HTTP », une requête **GET** par bouton : `http://…:8080/action/ligneSuivante`, `…/action/reveler`, etc. Actions : ligneSuivante, lignePrecedente, etapeSuivante, bloquer, reveler, corriger, chansonPrecedente, chansonSuivante, annuler, noir, scores. La liste complète des adresses est sur la page `http://localhost:8080/aide-serveur`.
+- Une commande n'agit pas pendant qu'une fenêtre de Paroles est ouverte (confirmation, éditeur, préférences), comme une touche du clavier.
+
+**Un seul pilote**
+
+- Un second écran opérateur ouvert en même temps (autre onglet, autre poste) est recouvert d'un message : il ne peut pas piloter. « Prendre la main » (avec confirmation) ne sert que si l'écran qui pilote est fermé ou son PC en panne. Le pilote qui recharge sa page (F5) garde la main.
+
+**À savoir**
+
+- Les préférences et la sauvegarde automatique dépendent du lien ouvert : sur le PC hôte, ouvrez toujours le même lien (`http://localhost:8080/Paroles-app.html`). Pour passer une émission du mode autonome au mode serveur : « Enregistrer l'émission », puis « Ouvrir une émission » (le fichier contient aussi les préférences).
+
 ## Format des fichiers `.txt`
 
 Un fichier par chanson, en UTF-8, modifiable dans le Bloc-notes :
@@ -145,9 +176,11 @@ Mais le ferry s'en va, et je reste là
 |:---|:---|
 | `app/` | L'application, à copier sur la clé USB |
 | `app/Paroles-app.html` | Écran opérateur (le fichier à lancer) |
-| `app/sortie.html` | Écran de sortie (ouvert par l'écran opérateur, ne pas ouvrir directement) |
+| `app/sortie.html` | Écran de sortie (ouvert par l'écran opérateur ; en mode serveur, par son lien sur un autre poste ou dans OBS / vMix) |
 | `app/exemples/` | 2 chansons d'exemple aux paroles inventées |
 | `app/polices/` | Police Atkinson Hyperlegible et sa licence (SIL OFL 1.1) |
+| `Lancer-Paroles-serveur.cmd` | Lance le mode serveur local (double-clic sur le PC hôte) |
+| `serveur/` | Le serveur local (un script Node.js, sans dépendance) |
 | `tests/` | Tests automatiques |
 | `CDC_Application_Paroles.md` | Cahier des charges |
 

@@ -2,7 +2,28 @@
 
 Journal des versions livrées, la plus récente en tête (protocole de livraison, étape 3). Chaque version est construite et testée par la CI ; elle n'est « validée » qu'une fois essayée par Hervé.
 
-## Situation actuelle : 0.6.3
+## Situation actuelle : 0.7.0
+
+Livrée le 5 décembre 2026. Lot 7 : mode serveur local.
+
+**Ce qui change**
+
+- Serveur local (dossier `serveur`, un script Node.js sans dépendance), lancé par `Lancer-Paroles-serveur.cmd` : il sert l'application sur le réseau de la régie, affiche les liens, ouvre l'écran opérateur, et propose la page `/aide-serveur`.
+- Écrans de sortie sur d'autres postes, synchronisés (affichage, voyants, touches relayées).
+- Sources navigateur OBS ou vMix à fond vraiment transparent (`&fond=transparent`), pour la découpe key et fill par la DeckLink.
+- Commandes du Stream Deck par Companion : `GET /action/<nom>` (11 actions).
+- Un seul pilote : un second écran opérateur est recouvert d'un message ; « Prendre la main » avec confirmation ; le pilote qui recharge garde la main.
+- Le mode autonome (double-clic sur `app/Paroles-app.html`) ne change pas.
+
+**Pourquoi** : lot 7, demande du formateur en technique vidéo (décision du 30 novembre 2026).
+
+**Ce qui reste ouvert**
+
+- `Paroles-serveur.exe` en un seul fichier : fabrication refusée par les garde-fous de l'outil de développement (copie de Node.js modifiée) ; solution à choisir par Hervé. En attendant : `Lancer-Paroles-serveur.cmd` avec Node.js (node.exe à côté, ou installé).
+- Essai de la 0.7.0 en régie : deux postes, source vMix ou OBS transparente, Companion ; carte probablement DeckLink Duo 2 ; format vidéo du MVS-3000A à relever ; PC hôte à choisir ; réseau déclaré « Privé » dans Windows.
+- Lot 8 : « La même chanson ». Essais Stream Deck à la fin.
+
+## Version 0.6.3 (lot 6 validé le 5 décembre 2026)
 
 Livrée le 5 décembre 2026. Correctif du lot 6 après l'essai complet de la 0.6.2.
 
