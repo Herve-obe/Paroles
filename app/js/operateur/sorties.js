@@ -75,6 +75,8 @@
 
   /** Envoie l'affichage en cours aux écrans et met à jour les aperçus. */
   function diffuser(app) {
+    // Mode serveur : seul l'écran opérateur qui pilote envoie quelque chose (lot 7).
+    if (app.pilote !== true) return;
     // Le menu du fond d'incrustation suit les préférences (modifiables aussi dans « Préférences »).
     const choixFond = document.getElementById('choix-fond');
     if (choixFond.value !== app.preferences.codeFond) choixFond.value = app.preferences.codeFond;
@@ -99,6 +101,13 @@
   }
 
   /** Voyants du bandeau : un par écran de sortie ; un clic ouvre ou ferme cet écran. */
+  /** Mode serveur : un écran opérateur qui ne pilotait pas prend la main (lot 7). */
+  function prendreLaMain() {
+    return fetch('pilote/prendre?client=' + encodeURIComponent(etat.liaison.client), { method: 'POST' })
+      .then((r) => r.ok)
+      .catch(() => false);
+  }
+
   function majVoyants() {
     const app = etat.app;
     const zone = document.getElementById('voyants');
@@ -186,13 +195,22 @@
       etat.fenetres[numero] = null;
       majVoyants();
     } else if (message.type === 'touche') {
-      Paroles.raccourcis.toucheDistante(message);
+      if (etat.app.pilote === true) Paroles.raccourcis.toucheDistante(message);
+    } else if (message.type === 'action') {
+      // Commande d'un Stream Deck reçue par le serveur (GET /action/<nom>) : même
+      // effet que la touche du raccourci, avec les mêmes garde-fous.
+      if (etat.app.pilote === true) Paroles.raccourcis.actionDistante(message.action);
+    } else if (message.type === 'pilote') {
+      etat.app.definirPilote(!!message.pilote, message.adressePilote);
     }
   }
 
   function installer(app) {
     etat.app = app;
-    etat.liaison = Paroles.liaison.creer(recevoir);
+    etat.liaison = Paroles.liaison.creer(recevoir, { role: 'operateur' });
+    // Mode serveur : on attend que le serveur dise si cet écran pilote (lot 7).
+    app.modeServeur = etat.liaison.modeServeur;
+    app.pilote = etat.liaison.modeServeur ? null : true;
     document.getElementById('btn-ouvrir-ecran').addEventListener('click', () => ouvrir());
     document.getElementById('voyants').addEventListener('click', (e) => {
       const voyant = e.target.closest('[data-ecran]');
@@ -222,5 +240,5 @@
     majVoyants();
   }
 
-  Paroles.sorties = { installer, diffuser, ouvrir, fermer, estOuvert };
+  Paroles.sorties = { installer, diffuser, ouvrir, fermer, estOuvert, prendreLaMain };
 })(typeof globalThis !== 'undefined' ? globalThis : window);

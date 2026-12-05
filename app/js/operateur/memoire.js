@@ -51,6 +51,7 @@
   /** Instantané de l'écran opérateur, rangé dans le navigateur. */
   function sauvegarder(app) {
     if (app.repriseEnAttente) return; // ne pas écraser la sauvegarde tant que l'opérateur n'a pas répondu
+    if (app.pilote !== true) return;  // mode serveur : seul l'écran qui pilote sauvegarde (lot 7)
     const P = Paroles;
     const enSaisie = app.jeu && app.jeu.phase === 'saisie';
     const actif = document.activeElement;

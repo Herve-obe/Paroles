@@ -1,11 +1,14 @@
 {
   "name": "paroles",
-  "version": "0.6.3",
+  "version": "0.7.1",
   "private": true,
   "description": "Application locale de pilotage des paroles pour le tournage pédagogique « N'oubliez pas les paroles » (BTS Audiovisuel).",
   "scripts": {
     "test": "node --test \"tests/unitaires/*.test.js\"",
     "test:interface": "node --test --test-concurrency=1 \"tests/interface/*.test.js\"",
-    "verifier": "npm test && npm run test:interface"
+    "verifier": "npm test && npm run test:serveur && npm run test:interface && npm run test:bureau",
+    "test:serveur": "node --test \"tests/serveur/*.test.js\"",
+    "serveur": "node serveur/paroles-serveur.js --sans-navigateur",
+    "test:bureau": "node --test --test-concurrency=1 \"tests/bureau/*.test.js\""
   }
 }

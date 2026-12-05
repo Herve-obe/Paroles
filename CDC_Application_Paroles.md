@@ -8,10 +8,11 @@ Rédaction : Hervé Obejero, formateur. Date : 27 novembre 2026. Mise à jour du
 
 ## 0. Consignes pour le développement (à lire en premier)
 
-- Tu développes une application web **100 % locale et hors ligne**, livrée comme un dossier statique qui s'ouvre par double-clic sur `Paroles-app.html` (nom demandé par le formateur au lot 5, à la place de `index.html`) : pas d'installation, pas de CDN, aucun accès à Internet.
+- Tu développes une application web **100 % locale et hors ligne**, livrée comme un dossier statique qui s'ouvre par double-clic sur `Paroles-app.html` (nom demandé par le formateur au lot 5, à la place de `index.html`) : pas d'installation, pas de CDN, aucun accès à Internet. Depuis le lot 7, une application à installer s'y ajoute (section 2.2) ; le dossier statique reste le secours.
 - **Deux modes de fonctionnement** (décision du formateur du 30 novembre 2026, à la demande du formateur en technique vidéo) :
   - **mode autonome** : double-clic sur `Paroles-app.html`, un seul PC, sans serveur ni réseau (fonctionnement des lots 1 à 6, qui reste toujours possible) ;
   - **mode serveur local** (lot 7, section 2.1) : un petit programme lancé sur un PC de la régie sert l'application sur le réseau local, pour synchroniser plusieurs postes, alimenter OBS et recevoir les commandes d'un Stream Deck. Réseau local seulement : jamais d'accès à Internet.
+- **Application à installer** (décision du formateur du 5 décembre 2026, lot 7, section 2.2) : un seul fichier d'installation, le même sur tous les postes, installe Paroles ; au lancement, chaque poste choisit de travailler seul, de créer une session partagée (il devient l'hôte) ou de rejoindre une session trouvée sur le réseau. Le dossier statique (page web ouverte par double-clic) reste livré et sert de secours.
 - Stack conseillée : HTML, CSS et JavaScript (ou TypeScript compilé) sans framework lourd. Une étape de build est acceptée pendant le développement si le livrable final reste un dossier statique autonome.
 - Code commenté en français, structuré en modules (paroles et éditeur, déroulé du jeu, comparaison, écran opérateur, écrans de sortie, sauvegarde).
 - **Chaque action de l'opérateur a un bouton visible à l'écran.** Les raccourcis clavier sont un plus, jamais le seul moyen d'agir.
@@ -55,14 +56,32 @@ Un opérateur pilote l'application depuis la régie. Elle remplit **six fonction
 
 Demande du formateur en technique vidéo, validée par le formateur : synchroniser plusieurs postes, utiliser Paroles dans OBS, piloter Paroles depuis un Stream Deck. Le canal qui relie aujourd'hui l'écran opérateur à ses écrans de sortie ne fonctionne qu'à l'intérieur d'un même navigateur, sur un même PC : ces trois besoins demandent un serveur sur le réseau local.
 
-- **Programme serveur** : `Paroles-serveur.exe`, un seul fichier, sans installation, lancé par double-clic sur le PC qui héberge l'application. Ce PC n'est pas encore choisi : le serveur affiche lui-même, au démarrage, son adresse sur le réseau et les liens à ouvrir sur les autres postes (par exemple `http://172.23.0.xxx:8080/`). Le port est réglable (8080 par défaut).
+- **Programme serveur** : le serveur (dossier `serveur`, un seul script Node.js, sans aucune dépendance) se lance par double-clic sur `Lancer-Paroles-serveur.cmd`, dans le dossier Paroles, sur le PC qui héberge l'application. Il utilise un `node.exe` placé à côté de ce fichier, ou Node.js installé sur le PC. Le `Paroles-serveur.exe` en un seul fichier prévu au départ est abandonné : sa fabrication (copie de Node.js dans laquelle on injecte le script) a été refusée par les garde-fous de l'outil de développement ; le formateur a choisi à la place l'application à installer (section 2.2), qui contient ce serveur et n'a pas besoin de Node.js. Le lanceur `.cmd` reste le secours. Le PC hôte n'est pas encore choisi : le serveur affiche lui-même, au démarrage, son adresse sur le réseau et les liens à ouvrir sur les autres postes (par exemple `http://172.23.0.xxx:8080/`), et ouvre l'écran opérateur dans le navigateur. Le port est réglable (`--port`, 8080 par défaut ; s'il est pris, le suivant est utilisé). La page `/aide-serveur` regroupe tous les liens.
 - **Rôle du serveur** : il sert le dossier de l'application sur le réseau local, relaie l'état de l'affichage de l'écran opérateur vers tous les écrans de sortie (sur ce PC ou sur un autre poste), et reçoit les commandes du Stream Deck. Il ne fait aucun appel à Internet.
-- **Un seul pilote** : un seul écran opérateur pilote l'émission. Les autres postes n'ouvrent que des écrans de sortie (affichage seul), chacun avec son mode : par exemple, un poste envoie le prompteur, un autre l'incrustation, tous synchronisés. Un second écran opérateur ouvert en même temps ne peut pas piloter (il l'indique clairement).
-- **OBS** : chaque écran de sortie s'ouvre aussi comme **source navigateur d'OBS**, avec un **fond vraiment transparent** (pas de couleur de découpe). OBS sort alors la découpe et le remplissage (key et fill) vers la carte DeckLink (Outils, « Decklink Output », Keyer « External »), ou le signal par NDI. La capture de fenêtre avec le fond magenta reste possible en mode autonome. À vérifier en régie : le modèle de la carte DeckLink (toutes n'ont pas de sortie keyer) et la version d'OBS.
-- **Stream Deck** : chaque action de Paroles a une adresse sur le serveur (par exemple `…/action/reveler`), déclenchée par **Bitfocus Companion** (module « Generic HTTP ») ou par l'action « Site web » du logiciel Elgato : la commande arrive même si la fenêtre de Paroles n'est pas au premier plan. Les raccourcis clavier restent utilisables (en mode autonome, avec la fenêtre au premier plan ; les touches F13 à F24, réglables au lot 6, évitent les conflits).
+- **Un seul pilote** : un seul écran opérateur pilote l'émission. Les autres postes n'ouvrent que des écrans de sortie (affichage seul), chacun avec son mode : par exemple, un poste envoie le prompteur, un autre l'incrustation, tous synchronisés. Un second écran opérateur ouvert en même temps ne peut pas piloter : il est recouvert d'un message qui donne l'adresse du poste qui pilote, ses touches n'agissent sur rien et il n'envoie rien aux écrans. « Prendre la main » (avec confirmation) le fait piloter, par exemple si le PC du pilote est en panne ; l'autre est alors prévenu de la même façon. Le pilote qui recharge sa page (F5) garde la main (10 secondes de délai).
+- **Écrans de sortie sur un autre poste** : chacun ouvre son lien (`…/sortie.html?ecran=1` ou `ecran=2`) et reçoit aussitôt l'affichage en cours ; ses touches agissent sur l'écran opérateur qui pilote, et il apparaît sur les voyants du bandeau.
+- **Repère « Mode serveur »** dans le bandeau de l'écran opérateur ; un clic ouvre la page des liens.
+- **Mémoire du navigateur** : les préférences et la sauvegarde automatique dépendent de l'adresse ouverte. Sur le PC hôte, toujours ouvrir le même lien (`http://localhost:8080/…`) ; pour passer du mode autonome au mode serveur, enregistrer l'émission dans un fichier puis l'ouvrir (le fichier contient aussi les préférences).
+- **OBS ou vMix** : chaque écran de sortie s'ouvre aussi comme **source navigateur d'OBS ou de vMix** (`…/sortie.html?ecran=2&fond=transparent`, 1920 × 1080), avec un **fond vraiment transparent** (pas de couleur de découpe ; le bandeau garde son fond opaque ; aucun texte d'aide). OBS sort alors la découpe et le remplissage (key et fill) vers la carte DeckLink (Outils, « Decklink Output », Keyer « External »), ou le signal par NDI. La capture de fenêtre avec le fond magenta reste possible en mode autonome. À vérifier en régie : le modèle de la carte DeckLink (toutes n'ont pas de sortie keyer) et la version d'OBS.
+- **Stream Deck** : chaque action de Paroles a une adresse sur le serveur (`…/action/<nom>`, requête GET), déclenchée par **Bitfocus Companion** (module « Generic HTTP ») ou par l'action « Site web » du logiciel Elgato : la commande arrive même si la fenêtre de Paroles n'est pas au premier plan. Actions : ligneSuivante, lignePrecedente, etapeSuivante, bloquer, reveler, corriger, chansonPrecedente, chansonSuivante, annuler, noir, scores (« Ouvrir un écran de sortie » est exclue : le navigateur exige un vrai clic). Une commande n'agit pas pendant qu'une fenêtre de l'écran opérateur est ouverte (dialogue, éditeur, préférences), comme un raccourci ; sans écran opérateur qui pilote, le serveur répond par une erreur explicite. Les raccourcis clavier restent utilisables (en mode autonome, avec la fenêtre au premier plan ; les touches F13 à F24, réglables au lot 6, évitent les conflits).
 - **Réseau de la régie** (communiqué par le formateur) : tous les postes ont une adresse IP fixe en `172.23.0.xxx`, masque `255.255.255.0`, passerelle `172.23.0.254`, sur un même VLAN. Le pare-feu de Windows du PC hôte doit autoriser le programme ; le réseau doit être déclaré « privé » dans Windows pour que l'autorisation s'applique.
 - **Sécurité** : le serveur n'est joignable que depuis le réseau local ; toute personne sur le VLAN peut ouvrir un écran de sortie ou déclencher une action. Le VLAN de la régie est réservé à l'émission.
 - **Windows** : le programme n'est pas signé ; au premier lancement, SmartScreen affiche « Windows a protégé votre ordinateur » (« Informations complémentaires », puis « Exécuter quand même »).
+
+### 2.2 Application à installer et sessions partagées (décision du 5 décembre 2026, lot 7)
+
+Demande du formateur : « tout s'installe avec un seul et même fichier sur tous les postes ; ensuite, on décide le poste qui devient l'hôte ; les autres PC ouvrent aussi le logiciel et lancent la session partagée ; les postes d'un même réseau se reconnaissent entre eux ». Solution choisie par le formateur : application de bureau (Electron), page web gardée en secours.
+
+- **Installation** : un seul fichier, `Paroles-setup-X.Y.Z.exe`, le même sur tous les postes. Installation pour l'utilisateur Windows en cours (sans droits d'administrateur), raccourcis sur le bureau et dans le menu Démarrer, désinstallation par les Paramètres de Windows. Node.js n'est pas nécessaire. Le fichier n'est pas signé : SmartScreen l'annonce au premier lancement (2.1).
+- **Accueil** : trois choix.
+  - **Travailler seul** : l'application habituelle, sur ce PC (mode autonome), écrans de sortie en fenêtres comme dans la page web.
+  - **Créer une session partagée** : ce PC devient l'hôte ; il lance le serveur local de la section 2.1 (port 8080, ou le suivant s'il est pris), annonce la session sur le réseau sous le nom du PC, et ouvre l'écran opérateur qui pilote. La barre de titre donne l'adresse de la session.
+  - **Rejoindre une session** : les sessions annoncées sur le réseau apparaissent toutes seules (nom du PC hôte, adresse, version). Le poste choisit son rôle (écran de sortie 1 prompteur, écran de sortie 2 incrustation, ou écran opérateur de secours qui ne pilote pas), puis le moniteur ; l'écran de sortie s'ouvre en plein écran sur ce moniteur. Un même poste peut afficher les deux écrans de sortie. Si aucune session n'apparaît, l'adresse de l'hôte se tape à la main.
+- **Reconnaissance des postes** : l'hôte annonce sa session chaque seconde par diffusion UDP sur le réseau local (port 41234) ; une session qui ne s'annonce plus disparaît de la liste après 4 secondes. Les annonces ne quittent pas le sous-réseau (172.23.0.xxx) ; rien ne passe par Internet.
+- **Pare-feu** : au premier lancement, Windows demande d'autoriser Paroles ; cocher « Réseaux privés » sur chaque poste (l'hôte reçoit les connexions sur le port 8080, chaque poste reçoit les annonces sur le port 41234). Le réseau doit être déclaré « privé » dans Windows.
+- **Une seule fois Paroles par poste** : un second lancement ramène la fenêtre déjà ouverte. Menu « Paroles » (touche Alt) : revenir à l'accueil (ce qui arrête la session ou ferme les écrans de sortie du poste), plein écran (F11), quitter.
+- **OBS, vMix et Stream Deck** : inchangés (2.1) ; ils se relient à l'adresse de l'hôte, qu'il s'agisse de l'application installée ou du lanceur `.cmd`.
+- **Secours** : la page web (double-clic sur `app/Paroles-app.html`) et le lanceur `Lancer-Paroles-serveur.cmd` restent livrés et fonctionnent sans installation.
 
 ---
 
@@ -394,7 +413,7 @@ Dans les préférences, un onglet « Raccourcis » permet de les modifier :
 | 4 | Saisie, blocage, révélation, correction, statut | Scénarios tout juste, partiellement faux et cases vides conformes |
 | 5 | Jokers « 2 mots » et « 3 propositions », compteurs par candidat, « Rejouer la chanson » avec choix sur les jokers, tests 6, 7 et 9 ; demandes du formateur : fichier à lancer `Paroles-app.html`, sélection, suppression et export de plusieurs chansons, « Finale » retirée | Jokers conformes aux sections 7 et 10 |
 | 6 | Préférences, raccourcis modifiables, sauvegarde automatique, fichier d'émission, journal | Rechargement en pleine chanson sans perte ; raccourci modifié actif et conservé |
-| 7 | Mode serveur local (section 2.1) : `Paroles-serveur.exe`, écrans de sortie sur d'autres postes, sources navigateur d'OBS à fond transparent, adresses d'action pour le Stream Deck (Companion) | Deux postes du réseau de la régie synchronisés ; une source OBS transparente ; une action déclenchée depuis le Stream Deck |
+| 7 | Mode serveur local (section 2.1) et application à installer (section 2.2) : `Paroles-setup.exe`, sessions partagées qui se reconnaissent sur le réseau, écrans de sortie sur d'autres postes, sources navigateur d'OBS à fond transparent, adresses d'action pour le Stream Deck (Companion) | Deux postes du réseau de la régie synchronisés ; une source OBS transparente ; une action déclenchée depuis le Stream Deck |
 | 8 | « La même chanson » : affrontement des candidats (souhaitable, confirmé par le formateur au lot 5) | Selon le temps disponible |
 
 **Recette finale sur le PC d'exploitation :**
@@ -412,7 +431,7 @@ Dans les préférences, un onglet « Raccourcis » permet de les modifier :
 - Un fichier `LISEZMOI.md` : lancement, ouverture des écrans de sortie, déroulé d'une chanson, jokers, raccourcis, format des fichiers `.txt`.
 - 2 chansons d'exemple aux paroles inventées (aucune parole protégée dans le dépôt).
 - Les tests automatisés et la commande pour les lancer.
-- Lot 7 : `Paroles-serveur.exe` et, dans le `LISEZMOI.md`, la mise en route du mode serveur (pare-feu, liens à ouvrir), la configuration de la source OBS et celle de Companion pour le Stream Deck.
+- Lot 7 : le fichier d'installation `Paroles-setup-X.Y.Z.exe` (artefact `Paroles-setup-Windows` de la CI), le lanceur de secours `Lancer-Paroles-serveur.cmd` et, dans le `LISEZMOI.md`, l'installation, les sessions partagées, la mise en route du mode serveur (pare-feu, liens à ouvrir), la configuration de la source OBS et celle de Companion pour le Stream Deck.
 
 ---
 
@@ -456,6 +475,24 @@ Retour du formateur après l'essai de la version 0.5.0 (29 novembre 2026), trait
 
 - joker « 2 mots » : cocher un 3e mot décoche automatiquement le plus ancien, pour n'avoir jamais plus de 2 mots cochés (7.1) ;
 - validés : version, joker « 3 propositions », « Annuler » d'un joker, « Rejouer la chanson », jokers par candidat, « Réinitialiser les jokers », sélection, suppression et export de plusieurs chansons.
+
+Lot 6 validé par le formateur le 5 décembre 2026 (version 0.6.3).
+
+Précisions ajoutées pendant le lot 7 (mode serveur local, 2.1) :
+
+- lanceur `Lancer-Paroles-serveur.cmd` et dossier `serveur` ; le `.exe` en un seul fichier est en attente de la décision du formateur ;
+- un seul pilote, « Prendre la main » avec confirmation, délai de 10 secondes au rechargement du pilote ;
+- sources OBS ou vMix : paramètre `&fond=transparent` ;
+- commandes du Stream Deck : liste des actions, bloquées pendant qu'une fenêtre est ouverte ;
+- page `/aide-serveur`, repère « Mode serveur » dans le bandeau ;
+- préférences et sauvegarde propres à l'adresse ouverte : toujours le même lien sur le PC hôte.
+
+Décision du formateur du 5 décembre 2026 (lot 7, version 0.7.1) : parmi les solutions proposées pour remplacer le `.exe` refusé, il choisit une application à installer par un seul fichier sur tous les postes, avec un hôte choisi au lancement et des postes qui se reconnaissent sur le réseau, « à la manière de la session collaborative d'AV Diagram » : application de bureau Electron, page web gardée en secours (0, 2.1, 2.2, 14, 15). Précisions :
+
+- accueil à trois choix (travailler seul, créer une session, rejoindre une session) ;
+- reconnaissance par diffusion UDP sur le port 41234, nom du PC hôte affiché ;
+- rôles d'un poste qui rejoint : écran de sortie 1, écran de sortie 2 (en plein écran sur le moniteur choisi) ou écran opérateur de secours ;
+- installation sans droits d'administrateur ; pare-feu à autoriser en « Réseaux privés » sur chaque poste.
 
 Retours du formateur après l'essai de la version 0.6.2 (5 décembre 2026), traités dans la 0.6.3 :
 

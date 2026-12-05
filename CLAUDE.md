@@ -19,15 +19,15 @@ Application web locale et hors ligne qui pilote l'affichage des paroles du jeu �
 | Textes `src/i18n/` | interface entièrement en français, textes dans le code |
 | Version : 6 endroits | 4 endroits, vérifiés par `tests/unitaires/version.test.js` : `app/js/version.js`, `package.json`, `LISEZMOI.md` (ligne « Version … · Édition du … »), `docs/etat-avancement.md` (« Situation actuelle : X.Y.Z ») |
 | Manuel PDF | `LISEZMOI.md` (mis à jour à chaque changement visible) |
-| `npm run lint && typecheck && test && build` | `npm run verifier` (tests des règles puis tests de l'interface) |
-| Workflow `CI`, jobs check / native / windows-installer / macos | workflow `CI`, job `check` (Ubuntu) : tests des règles, tests de l'interface dans Chromium, artefact |
-| Artefact `AV-Diagram-Windows-test` | artefact `Paroles-app-test` : dossier `Paroles` (`app/` + `LISEZMOI.md`), à extraire puis double-cliquer sur `app/Paroles-app.html` ; pas d'installation |
+| `npm run lint && typecheck && test && build` | `npm run verifier` (tests des règles, du serveur local, de l'interface, puis de l'application de bureau ; celle-ci demande `npm --prefix bureau ci` et, sans écran, `xvfb-run -a`) |
+| Workflow `CI`, jobs check / native / windows-installer / macos | workflow `CI` : job `check` (Ubuntu : règles, serveur, interface dans Chromium, application de bureau sous xvfb, artefact `Paroles-app-test`) ; job `installeur` (windows-latest : fabrication de l'installeur, installation silencieuse vérifiée, artefact `Paroles-setup-Windows`) |
+| Artefact `AV-Diagram-Windows-test` | artefact `Paroles-setup-Windows` : `Paroles-setup-X.Y.Z.exe`, à installer sur chaque poste (application de bureau, dossier `bureau/`, Electron) ; secours : artefact `Paroles-app-test` : dossier `Paroles` (`app/`, `serveur/`, `Lancer-Paroles-serveur.cmd`, `LISEZMOI.md`), à extraire puis double-cliquer sur `app/Paroles-app.html` (mode autonome) ou `Lancer-Paroles-serveur.cmd` (mode serveur) ; pas d'installation |
 | Vérifier la version dans le logiciel | version affichée en haut à gauche de l'écran opérateur (« version X.Y.Z ») |
-| Ce qui ne se vérifie que sur le poste | Windows, Chrome et Edge réels, deux moniteurs, plein écran sur le second écran, touche F1, mise à l'échelle Windows |
+| Ce qui ne se vérifie que sur le poste | Windows, Chrome et Edge réels, deux moniteurs, plein écran sur le second écran, touche F1, mise à l'échelle Windows, SmartScreen et pare-feu, découverte des sessions entre deux vrais PC du VLAN |
 
 ## Règles du projet
 
-- Dossier statique ouvert par double-clic : pas de serveur, pas de CDN, aucun appel réseau, scripts classiques (pas de modules JavaScript, bloqués en `file://`).
+- Dossier statique ouvert par double-clic : pas de CDN, aucun appel à Internet, scripts classiques (pas de modules JavaScript, bloqués en `file://`). Mode serveur local (lot 7) : `serveur/paroles-serveur.js`, Node.js sans dépendance, réseau local seulement ; le mode autonome doit toujours marcher. Application de bureau (lot 7, décision du 5 décembre 2026) : `bureau/` (Electron), qui embarque `app/` et `serveur/` sans les modifier ; la page web reste le secours. Ne jamais fabriquer d'exécutable en injectant du code dans une copie de `node.exe` (refusé par les garde-fous).
 - Chaque action a un bouton visible ; les raccourcis sont un plus.
 - Aucune fenêtre bloquante du navigateur (`alert`, `confirm`) : confirmations dans la page.
 - Aucune parole de chanson protégée dans le dépôt ; ne pas reproduire le logo ni l'habillage du programme télévisé.

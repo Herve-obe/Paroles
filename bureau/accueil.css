@@ -1,0 +1,46 @@
+/* Écran d'accueil de l'application de bureau (lot 7). Mêmes couleurs que l'écran opérateur. */
+:root {
+  --fond: #11161c;
+  --panneau: #1a222b;
+  --panneau-2: #222c37;
+  --bord: #33414f;
+  --texte: #e9eef3;
+  --texte-2: #a9b6c3;
+  --principal: #1f6f7a;
+  --principal-bord: #2a8a97;
+  --antenne: #f4b740;
+  --erreur: #ffb4ae;
+  --ok: #49c26b;
+}
+* { box-sizing: border-box; }
+body { margin: 0; min-height: 100vh; background: var(--fond); color: var(--texte); font: 16px/1.5 "Segoe UI", system-ui, sans-serif; display: flex; flex-direction: column; }
+header { padding: 24px 32px 8px; }
+h1 { margin: 0; font-size: 30px; }
+.version { font-size: 15px; font-weight: 400; color: var(--texte-2); }
+.poste { margin: 4px 0 0; color: var(--texte-2); }
+.choix { flex: 1; display: grid; grid-template-columns: 1fr 1fr; gap: 20px; padding: 16px 32px; align-content: start; }
+.carte { background: var(--panneau); border: 1px solid var(--bord); border-radius: 12px; padding: 20px 22px; display: flex; flex-direction: column; gap: 10px; }
+.carte-large { grid-column: 1 / span 2; }
+.carte h2 { margin: 0; font-size: 21px; }
+.carte p { margin: 0; color: var(--texte-2); }
+button { font: inherit; color: var(--texte); background: var(--panneau-2); border: 1px solid var(--bord); border-radius: 8px; padding: 9px 16px; cursor: pointer; }
+button:hover { border-color: var(--principal-bord); }
+button.principal { background: var(--principal); border-color: var(--principal-bord); font-weight: 700; align-self: flex-start; padding: 11px 22px; }
+select, input { font: inherit; color: var(--texte); background: var(--fond); border: 1px solid var(--bord); border-radius: 6px; padding: 6px 8px; }
+.reglages { display: flex; flex-wrap: wrap; gap: 10px 20px; align-items: center; }
+.reglages label { display: flex; align-items: center; gap: 8px; }
+.reglages label[hidden] { display: none; }
+.sessions { list-style: none; margin: 4px 0 0; padding: 0; display: grid; gap: 8px; }
+.sessions li { display: flex; align-items: center; gap: 14px; padding: 10px 14px; border: 1px solid var(--bord); border-radius: 8px; background: var(--panneau-2); }
+.sessions .nom { font-weight: 700; }
+.sessions .adresse { color: var(--texte-2); font-variant-numeric: tabular-nums; }
+.sessions button { margin-left: auto; }
+.vide { font-style: italic; }
+.manuel summary { cursor: pointer; color: var(--texte-2); }
+.manuel .reglages { margin-top: 10px; }
+.erreur { color: var(--erreur) !important; }
+.erreur[hidden], .sorties[hidden], .vide[hidden] { display: none; }
+.sorties { border-top: 1px solid var(--bord); padding-top: 10px; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.sorties .en-cours { color: var(--ok); font-weight: 700; }
+footer { padding: 8px 32px 20px; color: var(--texte-2); font-size: 14px; }
+code { color: var(--antenne); }
