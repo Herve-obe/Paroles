@@ -2,7 +2,26 @@
 
 Journal des versions livrées, la plus récente en tête (protocole de livraison, étape 3). Chaque version est construite et testée par la CI ; elle n'est « validée » qu'une fois essayée par Hervé.
 
-## Situation actuelle : 0.7.0
+## Situation actuelle : 0.7.1
+
+Livrée le 5 décembre 2026. Lot 7 : application à installer, sessions partagées entre postes.
+
+**Ce qui change**
+
+- Application de bureau (Electron) installée par un seul fichier, le même sur tous les postes : `Paroles-setup-0.7.1.exe` (artefact `Paroles-setup-Windows` de la CI). Pas de Node.js à installer, pas de droits d'administrateur.
+- Accueil à trois choix : travailler seul ; créer une session partagée (ce PC devient l'hôte, lance le serveur de la 0.7.0 et pilote) ; rejoindre une session.
+- Les postes se reconnaissent sur le réseau : l'hôte annonce sa session (diffusion UDP, port 41234) ; les autres postes la voient apparaître sous le nom du PC hôte et la rejoignent comme écran de sortie 1, écran de sortie 2 (plein écran sur le moniteur choisi) ou écran opérateur de secours. Adresse tapée à la main si besoin.
+- La page web et le lanceur `Lancer-Paroles-serveur.cmd` restent livrés, en secours.
+- CI : tests de l'application de bureau (deux instances réelles qui se trouvent et se synchronisent), fabrication de l'installeur sur Windows et installation silencieuse vérifiée.
+
+**Pourquoi** : décision d'Hervé du 5 décembre 2026 (« Electron et page web gardée en secours »), à la place du `Paroles-serveur.exe` refusé.
+
+**Ce qui reste ouvert**
+
+- Essai de la 0.7.1 en régie : installation sur deux postes, pare-feu en « Réseaux privés », session trouvée, sorties synchronisées, source vMix ou OBS transparente, Companion ; carte probablement DeckLink Duo 2 ; format vidéo du MVS-3000A à relever ; PC hôte à choisir.
+- Lot 8 : « La même chanson ». Essais Stream Deck à la fin.
+
+## Version 0.7.0
 
 Livrée le 5 décembre 2026. Lot 7 : mode serveur local.
 

@@ -4,11 +4,38 @@ Application locale qui pilote l'affichage des paroles et du jeu depuis la régie
 
 La référence est le cahier des charges : [CDC_Application_Paroles.md](CDC_Application_Paroles.md).
 
-Version 0.7.0 · Édition du 5 décembre 2026. Le numéro de version est affiché en haut à gauche de l'écran opérateur ; l'historique est dans [docs/etat-avancement.md](docs/etat-avancement.md).
+Version 0.7.1 · Édition du 5 décembre 2026. Le numéro de version est affiché en haut à gauche de l'écran opérateur ; l'historique est dans [docs/etat-avancement.md](docs/etat-avancement.md).
 
-> **Version provisoire (lot 7 sur 8).** Disponible : la conduite, l'éditeur de chansons, l'import et l'export `.txt`, le défilement des lignes, les 2 écrans de sortie (prompteur et incrustation), « Noir », la saisie de la proposition, le blocage, la révélation, la correction, les scores des candidats, les jokers, « Rejouer la chanson », les préférences, les raccourcis modifiables, la sauvegarde automatique, le fichier d'émission, le journal et le mode serveur local (plusieurs postes, OBS, vMix, Stream Deck). À venir : « La même chanson » (lot 8).
+> **Version provisoire (lot 7 sur 8).** Disponible : la conduite, l'éditeur de chansons, l'import et l'export `.txt`, le défilement des lignes, les 2 écrans de sortie (prompteur et incrustation), « Noir », la saisie de la proposition, le blocage, la révélation, la correction, les scores des candidats, les jokers, « Rejouer la chanson », les préférences, les raccourcis modifiables, la sauvegarde automatique, le fichier d'émission, le journal, le mode serveur local (plusieurs postes, OBS, vMix, Stream Deck) et l'application à installer, avec les sessions partagées entre postes. À venir : « La même chanson » (lot 8).
 
-## Lancer l'application
+## Installer Paroles (application de bureau, recommandé)
+
+Un seul fichier, le même sur tous les postes : `Paroles-setup-X.Y.Z.exe`. Node.js n'est pas nécessaire.
+
+**Installer (sur chaque poste)**
+
+1. Double-cliquez sur `Paroles-setup-X.Y.Z.exe`. Windows peut afficher « Windows a protégé votre ordinateur » (le fichier n'est pas signé) : « Informations complémentaires », puis « Exécuter quand même ».
+2. Suivez l'installation (pas besoin d'être administrateur). Un raccourci « Paroles » est créé sur le bureau et dans le menu Démarrer.
+3. Au premier lancement, Windows demande d'autoriser Paroles sur le réseau : cochez **Réseaux privés**, puis « Autoriser ». Le réseau de la régie doit être déclaré « Privé » dans Windows (Paramètres, Réseau et Internet), sinon les postes ne se voient pas.
+4. Pour désinstaller : Paramètres de Windows, Applications, « Paroles ».
+
+**L'accueil : trois choix**
+
+- **Travailler seul** : tout sur ce PC, comme la page web (écran opérateur, écrans de sortie en fenêtres à glisser sur les moniteurs).
+- **Créer une session partagée** (sur le PC hôte, un seul) : ce PC pilote l'émission. La barre de titre affiche l'adresse de la session, par exemple `http://172.23.0.12:8080`, à donner à OBS, vMix et Companion.
+- **Rejoindre une session** (sur les autres postes) : la session de l'hôte apparaît toute seule dans la liste (« Session de » suivi du nom du PC hôte, son adresse et sa version). Choisissez le rôle du poste et le moniteur, puis « Rejoindre » :
+  - **Écran de sortie 1 (prompteur)** ou **Écran de sortie 2 (incrustation)** : l'écran s'ouvre en plein écran sur le moniteur choisi et suit l'hôte. Un même poste peut afficher les deux. « Fermer l'écran » sur l'accueil le ferme ; Échap quitte le plein écran, F11 y revient.
+  - **Écran opérateur de secours** : il ne pilote pas ; « Prendre la main » sert si le PC hôte tombe en panne pendant que le serveur tourne encore (sinon, créez une nouvelle session sur ce poste).
+- Si la session n'apparaît pas (pare-feu, réseau « Public ») : ouvrez « Aucune session trouvée ? », tapez l'adresse de l'hôte (par exemple `172.23.0.12`) et le port (8080).
+
+**À savoir**
+
+- Menu « Paroles » (touche Alt) : revenir à l'accueil (sur l'hôte, cela arrête la session ; sur un autre poste, cela ferme ses écrans de sortie), plein écran, quitter.
+- Paroles ne s'ouvre qu'une fois par poste : un second lancement ramène la fenêtre ouverte.
+- Les postes se reconnaissent par des annonces sur le réseau local (port 41234) ; l'hôte reçoit les connexions sur le port 8080. Rien ne passe par Internet.
+- OBS, vMix et le Stream Deck se règlent comme dans la section « Mode serveur local » ci-dessous, avec l'adresse de l'hôte.
+
+## Lancer la page web (sans installation, secours)
 
 1. Copiez le dossier `app` où vous voulez (clé USB, bureau). Aucune installation, aucun réseau.
 2. Double-cliquez sur `app/Paroles-app.html`. Il s'ouvre dans le navigateur par défaut ; s'il ne s'agit pas de Chrome ou d'Edge : clic droit sur `Paroles-app.html`, « Ouvrir avec », « Google Chrome » ou « Microsoft Edge ». (Jusqu'à la version 0.4.4, ce fichier s'appelait `index.html` : un ancien raccourci vers lui ne fonctionne plus.)
@@ -122,7 +149,9 @@ Sans serveur, Paroles fonctionne sur un seul PC (double-clic sur `app/Paroles-ap
 
 **Démarrer**
 
-1. Sur le PC hôte, double-cliquez sur `Lancer-Paroles-serveur.cmd` (dans le dossier Paroles). Il faut Node.js : un `node.exe` posé à côté de ce fichier, ou Node.js installé sur le PC (le programme en un seul fichier `.exe` est en attente).
+Avec l'application installée, « Créer une session partagée » fait tout cela (section précédente). Sans installation, le lanceur sert de secours :
+
+1. Sur le PC hôte, double-cliquez sur `Lancer-Paroles-serveur.cmd` (dans le dossier Paroles). Il faut Node.js : un `node.exe` posé à côté de ce fichier, ou Node.js installé sur le PC.
 2. Une fenêtre noire s'ouvre et affiche les liens ; **gardez-la ouverte** pendant toute l'émission (la fermer arrête le serveur). L'écran opérateur s'ouvre dans le navigateur (`http://localhost:8080/Paroles-app.html`) ; le bandeau affiche « Mode serveur » (un clic ouvre la page de tous les liens).
 3. Au premier lancement, Windows demande d'autoriser le programme sur le réseau : acceptez pour les **réseaux privés**. Le réseau de la régie doit être déclaré « Privé » dans Windows (Paramètres, Réseau et Internet), sinon les autres postes ne verront pas le serveur.
 
