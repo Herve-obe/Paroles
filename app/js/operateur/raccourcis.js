@@ -126,6 +126,15 @@
     if (action) executer(action);
   }
 
+  /**
+   * Commande d'un Stream Deck reçue par le serveur local (lot 7) : même effet
+   * qu'un raccourci, sauf si un dialogue, l'éditeur ou les préférences sont ouverts.
+   */
+  function actionDistante(action) {
+    if (estBloque() || PAR_DEFAUT.every((a) => a.action !== action)) return;
+    executer(action);
+  }
+
   /** Remplit l'aide-mémoire avec les touches réellement actives (section 11.1). */
   function afficherAideMemoire(conteneur) {
     conteneur.textContent = '';
@@ -144,5 +153,5 @@
     });
   }
 
-  Paroles.raccourcis = { PAR_DEFAUT, nommer, actionDe, touchesDe, definirTable, installer, toucheDistante, afficherAideMemoire, estChampDeSaisie };
+  Paroles.raccourcis = { PAR_DEFAUT, nommer, actionDe, touchesDe, definirTable, installer, toucheDistante, actionDistante, afficherAideMemoire, estChampDeSaisie };
 })(typeof globalThis !== 'undefined' ? globalThis : window);

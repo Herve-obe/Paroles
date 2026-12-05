@@ -355,3 +355,10 @@ body.operateur { display: flex; flex-direction: column; height: 100vh; overflow:
 .boite-dialogue:has(.contenu-journal) { width: min(820px, 100%); }
 .liste-conduite li.liste-vide::before { content: none; } /* pas de numéro devant le message « Aucune chanson » */
 .outils-raccourcis { display: flex; justify-content: flex-start; }
+
+/* ---------- Lot 7 : mode serveur local ---------- */
+.mode-serveur { margin-left: 8px; font-size: 12px; font-weight: 700; padding: 2px 8px; border-radius: 99px; border: 1px solid var(--ok); color: var(--ok); text-decoration: none; }
+.mode-serveur:hover { background: var(--panneau-2); }
+.mode-serveur[hidden] { display: none; }
+/* Un autre écran opérateur pilote : la page est recouverte (au-dessus de tout, sauf des confirmations) */
+.voile-pilote { z-index: 15; background: rgba(5, 8, 10, .9); }

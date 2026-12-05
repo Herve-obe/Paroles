@@ -10,6 +10,12 @@
  *      (cas possible avec Firefox).
  * Un même message peut donc arriver deux fois : chaque message porte un
  * identifiant, et les doublons sont ignorés à la réception.
+ *
+ * Mode serveur local (lot 7, section 2.1) : quand la page est ouverte depuis
+ * Paroles-serveur (adresse en http://), un troisième chemin passe par le
+ * serveur : flux d'événements pour recevoir, requête POST pour envoyer. Il
+ * relie les écrans de sortie des autres postes du réseau, les sources
+ * navigateur d'OBS ou de vMix, et apporte les commandes du Stream Deck.
  */
 (function (racine) {
   'use strict';
@@ -24,7 +30,8 @@
    *   appelée pour chaque message reçu (une seule fois par message), avec la
    *   fenêtre d'origine quand elle est connue.
    */
-  function creer(recevoir) {
+  function creer(recevoir, options) {
+    const o = options || {};
     const prefixe = Math.random().toString(36).slice(2, 8);
     let compteur = 0;
     const recus = new Set();
@@ -48,7 +55,29 @@
     }
     window.addEventListener('message', (e) => traiter(e.data, e.source));
 
+    /* Troisième chemin : le serveur local, si la page vient de lui. */
+    const modeServeur = /^https?:$/.test(location.protocol) && typeof EventSource === 'function';
+    let client = null;
+    if (modeServeur) {
+      // Identifiant gardé par l'onglet : après un rechargement, le pilote est reconnu.
+      const cle = 'paroles.client.' + (o.role || 'sortie') + (o.ecran ? '.' + o.ecran : '');
+      try { client = sessionStorage.getItem(cle); } catch (e) { client = null; }
+      if (!client) {
+        client = (o.role === 'operateur' ? 'op-' : 'so-') + Math.random().toString(36).slice(2, 12);
+        try { sessionStorage.setItem(cle, client); } catch (e) { /* onglet sans mémoire : nouvel identifiant à chaque fois */ }
+      }
+      const flux = new EventSource('evenements?role=' + encodeURIComponent(o.role || 'sortie') +
+        '&ecran=' + encodeURIComponent(o.ecran || '') + '&client=' + encodeURIComponent(client));
+      flux.onmessage = (e) => {
+        try { traiter(JSON.parse(e.data), null); } catch (err) { /* message illisible : ignoré */ }
+      };
+      flux.onerror = () => { if (o.surErreur) o.surErreur(); }; // le navigateur se reconnecte seul
+      flux.onopen = () => { if (o.surConnexion) o.surConnexion(); };
+    }
+
     return {
+      modeServeur,
+      client,
       /**
        * Envoie un message par les deux chemins.
        * @param {object} message
@@ -65,6 +94,14 @@
             if (fenetre && !fenetre.closed) fenetre.postMessage(complet, '*');
           } catch (e) { /* fenêtre en cours de fermeture */ }
         });
+        if (modeServeur) {
+          fetch('message?client=' + encodeURIComponent(client), {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(complet),
+            keepalive: complet.type !== 'etat' // « au revoir » part même si la page se ferme
+          }).catch(() => { /* serveur arrêté ou réseau coupé : les canaux locaux restent */ });
+        }
       }
     };
   }

@@ -26,6 +26,9 @@ jobs:
       - name: Tests des règles (npm test)
         run: npm test
 
+      - name: Tests du serveur local (npm run test:serveur)
+        run: npm run test:serveur
+
       - name: Installation de Playwright et de Chromium (tests seulement)
         run: |
           npm install --no-save playwright@1.63.0
@@ -37,7 +40,7 @@ jobs:
       - name: Préparation du dossier à télécharger
         run: |
           mkdir -p livraison/Paroles
-          cp -r app LISEZMOI.md livraison/Paroles/
+          cp -r app serveur LISEZMOI.md Lancer-Paroles-serveur.cmd livraison/Paroles/
 
       - name: Dossier de l'application à télécharger
         uses: actions/upload-artifact@v6

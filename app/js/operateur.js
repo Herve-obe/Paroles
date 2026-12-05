@@ -32,6 +32,8 @@
     empreinteEnregistree: null, // empreinte de l'émission au dernier « Enregistrer » ou « Ouvrir »
     repriseEnAttente: false,    // la question « Reprendre ? » est posée : pas de sauvegarde automatique
     noir: false,         // bouton « Noir » enfoncé
+    modeServeur: false,  // page ouverte depuis Paroles-serveur (lot 7)
+    pilote: true,        // cet écran opérateur pilote (mode serveur : un seul pilote)
     scoresAffiches: false, // scores à l'antenne à la place des paroles (bouton « Afficher les scores »)
 
     /** La chanson chargée, ou null. */
@@ -119,6 +121,35 @@
     aEnregistrer() {
       if (!app.emission.chansons.length) return false;
       return P.sauvegarde.empreinte(app.emission) !== app.empreinteEnregistree;
+    },
+
+    /**
+     * Mode serveur (lot 7) : le serveur dit si cet écran pilote. Un écran qui
+     * ne pilote pas est recouvert d'un message et n'envoie rien aux écrans.
+     */
+    definirPilote(pilote, adressePilote) {
+      const avant = app.pilote;
+      app.pilote = pilote;
+      document.getElementById('non-pilote').hidden = pilote;
+      document.getElementById('non-pilote-texte').textContent = 'L\'écran opérateur ' +
+        (adressePilote ? 'du poste ' + adressePilote + ' ' : '') + 'pilote déjà cette émission.';
+      if (pilote && avant !== true) {
+        app.noter('Écran opérateur pilote');
+        app.rafraichir(); // les écrans de sortie reçoivent aussitôt l'affichage de ce pilote
+      }
+    },
+
+    /** « Prendre la main » (mode serveur), après confirmation. */
+    async prendreLaMain() {
+      const ok = await P.dialogues.confirmer(
+        'Prendre la main ?',
+        'Cet écran opérateur pilotera l\'émission et l\'autre ne pourra plus rien envoyer aux écrans. ' +
+          'À n\'utiliser que si l\'autre écran est fermé ou son PC en panne.',
+        'Prendre la main',
+        'danger'
+      );
+      if (!ok) return;
+      if (!(await P.sorties.prendreLaMain())) P.dialogues.informer('Impossible de prendre la main', 'Le serveur ne répond pas : vérifiez que Paroles-serveur est lancé, puis rechargez la page.');
     },
 
     /** Jokers restants du candidat en jeu (section 7.3). */
@@ -455,12 +486,16 @@
   P.sorties.installer(app);
   P.raccourcis.installer({
     executer: app.executer,
-    estBloque: () => P.dialogues.estOuvert() || P.editeur.estOuvert() || P.preferencesUI.estOuvert(),
-    // Dialogue, éditeur puis préférences sont prioritaires sur les raccourcis du jeu.
-    avant: (e) => P.dialogues.gererClavier(e) || P.editeur.gererClavier(e) || P.preferencesUI.gererClavier(e)
+    estBloque: () => P.dialogues.estOuvert() || P.editeur.estOuvert() || P.preferencesUI.estOuvert() || app.pilote !== true,
+    // Dialogue, éditeur puis préférences sont prioritaires sur les raccourcis du jeu ;
+    // un écran qui ne pilote pas (mode serveur) n'agit sur rien.
+    avant: (e) => P.dialogues.gererClavier(e) || P.editeur.gererClavier(e) || P.preferencesUI.gererClavier(e) || app.pilote !== true
   });
   P.raccourcis.definirTable(app.preferences.raccourcis);
   P.memoire.installer(app);
+  // Mode serveur (lot 7) : repère dans le bandeau, et « Prendre la main ».
+  document.getElementById('mode-serveur').hidden = !app.modeServeur;
+  document.getElementById('btn-prendre-main').addEventListener('click', () => app.prendreLaMain());
 
   // Numéro de version, à vérifier avant tout essai (protocole de livraison).
   document.getElementById('version').textContent = 'version ' + P.VERSION;

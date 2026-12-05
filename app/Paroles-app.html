@@ -14,7 +14,8 @@
 
   <!-- ============ Bandeau du haut (section 3.1) ============ -->
   <header class="bandeau">
-    <div class="bandeau-nom"><span id="nom-emission">Paroles</span> <span class="version" id="version" title="Version de l'application"></span></div>
+    <div class="bandeau-nom"><span id="nom-emission">Paroles</span> <span class="version" id="version" title="Version de l'application"></span>
+      <a id="mode-serveur" class="mode-serveur" href="aide-serveur" target="_blank" rel="noopener" hidden title="Liens des écrans de sortie, des sources OBS et vMix, et des commandes du Stream Deck">Mode serveur</a></div>
     <div class="voyants" id="voyants"></div>
     <div class="bandeau-boutons">
       <button type="button" id="btn-ouvrir-ecran">Ouvrir un écran de sortie</button>
@@ -123,6 +124,16 @@
   <!-- Fenêtres affichées dans la page (éditeur, confirmations) -->
   <div id="editeur" class="voile" hidden></div>
   <div id="preferences" class="voile" hidden></div>
+  <!-- Mode serveur (lot 7) : un autre écran opérateur pilote déjà l'émission -->
+  <div id="non-pilote" class="voile voile-pilote" hidden>
+    <div class="boite boite-dialogue" role="dialog" aria-modal="true" aria-labelledby="non-pilote-titre">
+      <h2 id="non-pilote-titre">Un autre écran opérateur pilote l'émission</h2>
+      <div class="contenu"><p id="non-pilote-texte"></p>
+        <p>Cette page ne peut pas piloter, pour que deux opérateurs ne se contredisent jamais à l'antenne.
+          « Prendre la main » ne sert que si l'autre écran est fermé ou son PC en panne.</p></div>
+      <div class="actions"><button type="button" class="danger" id="btn-prendre-main">Prendre la main</button></div>
+    </div>
+  </div>
   <div id="dialogue" class="voile voile-dialogue" hidden></div>
   <div id="notifications" class="notifications" aria-live="polite"></div>
   <div id="depot" class="depot" hidden>Déposez les fichiers .txt (ou le dossier) pour les importer</div>
