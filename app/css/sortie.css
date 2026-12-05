@@ -79,7 +79,7 @@
   top: 50%;
   margin-top: -.62em;
   white-space: nowrap;
-  font-size: 72px;
+  font-size: calc(72px * var(--echelle-texte, 1));
   line-height: 1.24;
   padding: 0 .5em;
   border-radius: .3em;
@@ -91,17 +91,21 @@
 .scene .statut-sortie.visible { opacity: 1; }
 .scene .statut-sortie.bonne { background: var(--juste); }
 .scene .statut-sortie.mauvaise { background: var(--faux); }
-.scene[data-mode="incrustation"] .statut-sortie { font-size: 48px; }
+.scene[data-mode="incrustation"] .statut-sortie { font-size: calc(48px * var(--echelle-texte, 1)); }
 .scene .titre-sortie { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: center; }
 
 /* ---------- Prompteur : fond sombre, gros caractères, pour le candidat ---------- */
 .scene[data-mode="prompteur"] { background: #000000; }
 .scene[data-mode="prompteur"] .cadre { left: 100px; right: 100px; }
 /* La ligne à chanter est au milieu de l'écran. */
-.scene[data-mode="prompteur"] .ligne-sortie { top: 50%; margin-top: -.62em; font-size: 104px; line-height: 1.24; }
+.scene[data-mode="prompteur"] .ligne-sortie { top: 50%; margin-top: -.62em; font-size: calc(104px * var(--echelle-texte, 1)); line-height: 1.24; }
 .scene[data-mode="prompteur"] .titre-sortie { gap: 30px; }
-.scene[data-mode="prompteur"] .titre { font-size: 124px; }
-.scene[data-mode="prompteur"] .artiste { font-size: 68px; color: #b9c3cf; font-weight: 400; }
+.scene[data-mode="prompteur"] .titre { font-size: calc(124px * var(--echelle-texte, 1)); }
+.scene[data-mode="prompteur"] .artiste { font-size: calc(68px * var(--echelle-texte, 1)); color: #b9c3cf; font-weight: 400; }
+/* Thème et nom du candidat sur l'écran titre (éléments affichés, lot 6). */
+.scene .info-titre { display: block; width: 100%; white-space: nowrap; overflow: hidden; text-align: center; font-weight: 400; color: #9fb0c2; }
+.scene[data-mode="prompteur"] .info-titre { font-size: calc(54px * var(--echelle-texte, 1)); }
+.scene[data-mode="incrustation"] .info-titre { font-size: calc(32px * var(--echelle-texte, 1)); }
 
 /* ---------- Incrustation : bandeau en bas sur fond uni (noir ou vert) ---------- */
 .scene[data-mode="incrustation"] { background: var(--fond-incrustation, #000000); }
@@ -118,10 +122,10 @@
 .scene .bandeau-incrustation.visible { opacity: 1; }
 .scene[data-mode="incrustation"] .calque { left: 56px; right: 56px; }
 /* La ligne à chanter est centrée verticalement dans le bandeau. */
-.scene[data-mode="incrustation"] .ligne-sortie { top: 50%; margin-top: -.6em; font-size: 68px; line-height: 1.2; }
+.scene[data-mode="incrustation"] .ligne-sortie { top: 50%; margin-top: -.6em; font-size: calc(68px * var(--echelle-texte, 1)); line-height: 1.2; }
 .scene[data-mode="incrustation"] .titre-sortie { gap: 6px; }
-.scene[data-mode="incrustation"] .titre { font-size: 64px; }
-.scene[data-mode="incrustation"] .artiste { font-size: 40px; color: #c9d2dc; font-weight: 400; }
+.scene[data-mode="incrustation"] .titre { font-size: calc(64px * var(--echelle-texte, 1)); }
+.scene[data-mode="incrustation"] .artiste { font-size: calc(40px * var(--echelle-texte, 1)); color: #c9d2dc; font-weight: 400; }
 
 /* ---------- Scores à l'antenne (sur demande de l'opérateur) ---------- */
 .scene .scores-sortie { position: absolute; inset: 0; display: flex; justify-content: center; align-items: center; white-space: nowrap; }
@@ -130,7 +134,7 @@
 .scene[data-mode="prompteur"] .scores-sortie {
   flex-direction: column;
   gap: 34px;
-  font-size: 96px;
+  font-size: calc(96px * var(--echelle-texte, 1));
 }
 .scene[data-mode="prompteur"] .score-ligne {
   display: grid;
@@ -141,15 +145,15 @@
 }
 .scene[data-mode="prompteur"] .score-nom { overflow: hidden; text-overflow: ellipsis; }
 /* Incrustation : tous les candidats sur une ligne du bandeau. */
-.scene[data-mode="incrustation"] .scores-sortie { gap: 90px; font-size: 60px; overflow: hidden; }
+.scene[data-mode="incrustation"] .scores-sortie { gap: 90px; font-size: calc(60px * var(--echelle-texte, 1)); overflow: hidden; }
 .scene[data-mode="incrustation"] .score-ligne { display: flex; gap: 24px; }
 
 /* ---------- Joker « 3 propositions » : 3 versions A, B, C (lot 5) ---------- */
 .scene .versions-sortie { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: center; align-items: stretch; }
 .scene .version-ligne { white-space: nowrap; overflow: hidden; text-align: left; }
 .scene .version-lettre { display: inline-block; min-width: 1.5em; margin-right: .35em; padding: 0 .3em; border-radius: .2em; text-align: center; background: var(--propose); color: #1b1405; }
-.scene[data-mode="prompteur"] .versions-sortie { gap: 44px; font-size: 84px; padding: 0 40px; }
-.scene[data-mode="incrustation"] .versions-sortie { gap: 12px; font-size: 54px; }
+.scene[data-mode="prompteur"] .versions-sortie { gap: 44px; font-size: calc(84px * var(--echelle-texte, 1)); padding: 0 40px; }
+.scene[data-mode="incrustation"] .versions-sortie { gap: 12px; font-size: calc(54px * var(--echelle-texte, 1)); }
 
 /* ---------- Fenêtre de sortie ---------- */
 body.sortie {

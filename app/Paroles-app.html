@@ -17,10 +17,14 @@
     <div class="bandeau-nom"><span id="nom-emission">Paroles</span> <span class="version" id="version" title="Version de l'application"></span></div>
     <div class="voyants" id="voyants"></div>
     <div class="bandeau-boutons">
-      <button type="button" id="btn-ouvrir-ecran">Ouvrir un écran de sortie <kbd>F2</kbd></button>
-      <button type="button" id="btn-noir" class="bouton-noir">Noir <kbd>F1</kbd></button>
-      <button type="button" disabled title="Disponible au lot 6">Préférences</button>
-      <button type="button" disabled title="Disponible au lot 6">Enregistrer l'émission</button>
+      <button type="button" id="btn-ouvrir-ecran">Ouvrir un écran de sortie</button>
+      <button type="button" id="btn-noir" class="bouton-noir">Noir</button>
+      <button type="button" id="btn-journal" title="Événements horodatés du tournage, export .csv pour le montage">Journal</button>
+      <button type="button" id="btn-preferences">Préférences</button>
+      <button type="button" id="btn-nouvelle-emission" title="Repartir d'une conduite vide (les préférences sont gardées)">Nouvelle émission</button>
+      <button type="button" id="btn-ouvrir-emission" title="Recharger un fichier d'émission (.json)">Ouvrir une émission</button>
+      <button type="button" id="btn-enregistrer" title="Enregistrer toute l'émission dans un fichier (.json)">Enregistrer l'émission</button>
+      <input type="file" id="emission-import" accept=".json,application/json" hidden>
     </div>
   </header>
 
@@ -57,7 +61,7 @@
       <div class="scores" id="scores">
         <span class="en-jeu-titre">Scores</span>
         <span class="scores-liste" id="scores-liste"></span>
-        <button type="button" id="btn-scores" title="Afficher les scores sur les écrans de sortie">Afficher les scores <kbd>S</kbd></button>
+        <button type="button" id="btn-scores" title="Afficher les scores sur les écrans de sortie">Afficher les scores</button>
       </div>
       <div class="filtre">
         <label>Thème <select id="filtre-theme"></select></label>
@@ -118,6 +122,7 @@
 
   <!-- Fenêtres affichées dans la page (éditeur, confirmations) -->
   <div id="editeur" class="voile" hidden></div>
+  <div id="preferences" class="voile" hidden></div>
   <div id="dialogue" class="voile voile-dialogue" hidden></div>
   <div id="notifications" class="notifications" aria-live="polite"></div>
   <div id="depot" class="depot" hidden>Déposez les fichiers .txt (ou le dossier) pour les importer</div>
@@ -132,7 +137,10 @@
   <script src="js/noyau/emission.js"></script>
   <script src="js/noyau/jeu.js"></script>
   <script src="js/noyau/edition.js"></script>
+  <script src="js/noyau/table-raccourcis.js"></script>
   <script src="js/noyau/preferences.js"></script>
+  <script src="js/noyau/journal.js"></script>
+  <script src="js/noyau/sauvegarde.js"></script>
   <script src="js/noyau/affichage.js"></script>
   <script src="js/commun/liaison.js"></script>
   <script src="js/commun/rendu-paroles.js"></script>
@@ -142,10 +150,12 @@
   <script src="js/operateur/conduite.js"></script>
   <script src="js/operateur/fichiers.js"></script>
   <script src="js/operateur/editeur.js"></script>
+  <script src="js/operateur/preferences-ui.js"></script>
   <script src="js/operateur/chanson-en-cours.js"></script>
   <script src="js/operateur/pilotage.js"></script>
   <script src="js/operateur/proposition.js"></script>
   <script src="js/operateur/sorties.js"></script>
+  <script src="js/operateur/memoire.js"></script>
   <script src="js/operateur.js"></script>
 </body>
 </html>

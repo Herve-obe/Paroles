@@ -3,30 +3,18 @@
  * Référence : cahier des charges, section 11.1.
  *
  * Chaque raccourci déclenche la même action qu'un bouton visible : le
- * clavier est un plus, jamais le seul moyen d'agir. Les touches seront
- * modifiables dans les préférences au lot 6 ; ce module contient la table
- * par défaut des actions disponibles à ce stade.
+ * clavier est un plus, jamais le seul moyen d'agir. Les touches se
+ * modifient dans les préférences (lot 6) : la table vient du module
+ * « tableRaccourcis » du noyau, et l'aide-mémoire montre toujours les
+ * touches réellement actives.
  */
 (function (racine) {
   'use strict';
 
   const Paroles = (racine.Paroles = racine.Paroles || {});
 
-  /* Table par défaut (section 11.1), limitée aux actions déjà disponibles. */
-  const PAR_DEFAUT = [
-    { action: 'ligneSuivante', libelle: 'Ligne suivante', touches: ['Espace', 'Flèche droite'] },
-    { action: 'lignePrecedente', libelle: 'Ligne précédente', touches: ['Flèche gauche'] },
-    { action: 'etapeSuivante', libelle: 'Étape suivante (commencer, première ligne, saisir)', touches: ['Entrée'] },
-    { action: 'bloquer', libelle: 'Bloquer la proposition', touches: ['Ctrl+Entrée'] },
-    { action: 'reveler', libelle: 'Révéler le résultat (justes en vert, faux en rouge)', touches: ['R'] },
-    { action: 'corriger', libelle: 'Afficher la correction', touches: ['Maj+R'] },
-    { action: 'chansonPrecedente', libelle: 'Chanson précédente', touches: ['Flèche haut'] },
-    { action: 'chansonSuivante', libelle: 'Chanson suivante', touches: ['Flèche bas'] },
-    { action: 'annuler', libelle: 'Annuler la dernière action', touches: ['Ctrl+Z'] },
-    { action: 'noir', libelle: 'Noir (second appui : réaffiche)', touches: ['F1'] },
-    { action: 'scores', libelle: 'Afficher les scores à l\'antenne (second appui : les retire)', touches: ['S'] },
-    { action: 'ouvrirEcran', libelle: 'Ouvrir un écran de sortie', touches: ['F2'] }
-  ];
+  /* Table par défaut (section 11.1) : celle du noyau. */
+  const PAR_DEFAUT = Paroles.tableRaccourcis.ACTIONS;
 
   /* Noms en français des touches spéciales. */
   const NOMS = {
@@ -44,6 +32,15 @@
 
   let table = PAR_DEFAUT;
   let executer = () => {};
+
+  /**
+   * Table active : { action: [touches] } venue des préférences, ou null pour
+   * la table par défaut.
+   */
+  function definirTable(touches) {
+    const t = touches ? Paroles.tableRaccourcis.normaliser(touches) : Paroles.tableRaccourcis.creer();
+    table = PAR_DEFAUT.map((a) => ({ action: a.action, libelle: a.libelle, touches: t[a.action] || [] }));
+  }
   let estBloque = () => false;
 
   /**
@@ -132,7 +129,7 @@
   /** Remplit l'aide-mémoire avec les touches réellement actives (section 11.1). */
   function afficherAideMemoire(conteneur) {
     conteneur.textContent = '';
-    table.forEach((r) => {
+    table.filter((r) => r.touches.length).forEach((r) => {
       const dt = document.createElement('dt');
       r.touches.forEach((t, i) => {
         if (i) dt.appendChild(document.createTextNode(' '));
@@ -147,5 +144,5 @@
     });
   }
 
-  Paroles.raccourcis = { PAR_DEFAUT, nommer, actionDe, touchesDe, installer, toucheDistante, afficherAideMemoire, estChampDeSaisie };
+  Paroles.raccourcis = { PAR_DEFAUT, nommer, actionDe, touchesDe, definirTable, installer, toucheDistante, afficherAideMemoire, estChampDeSaisie };
 })(typeof globalThis !== 'undefined' ? globalThis : window);

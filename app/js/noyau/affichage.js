@@ -9,7 +9,9 @@
  *
  * Contenu envoyé :
  *   { noir: bool, type: 'vide' }
- *   { noir: bool, type: 'titre', titre, artiste }
+ *   { noir: bool, type: 'titre', titre, artiste, theme, candidat }
+ *     (artiste, thème et nom du candidat selon les « éléments affichés » des
+ *     préférences, lot 6 ; une information masquée est envoyée vide)
  *   { noir: bool, type: 'paroles', lignes: [ { index, role: 'courante' | 'suivante',
  *       masquer: bool, mots: [ { texte, masque: bool } ] } ] }
  * « index » est le numéro de la ligne dans la chanson : il permet aux écrans
@@ -103,6 +105,8 @@
    * @param {boolean} p.noir          bouton « Noir » enfoncé
    * @param {boolean} [p.ligneSuivante] false pour ne pas montrer la ligne suivante
    * @param {string} [p.accents]       'tolerant' ou 'strict' (lot 4)
+   * @param {object} [p.elements]      éléments affichés (préférences) : artisteTitre, themeTitre, candidatTitre
+   * @param {string} [p.candidat]      nom du candidat en jeu (écran titre)
    * @param {boolean} [p.afficherScores] scores à l'antenne à la place des paroles
    * @param {Array<{nom: string, points: number}>} [p.scores]
    */
@@ -116,7 +120,16 @@
     if (!chanson || !jeu) return { noir, type: 'vide' };
 
     if (jeu.phase === 'chargee') {
-      return jeu.titre ? { noir, type: 'titre', titre: chanson.titre, artiste: chanson.artiste } : { noir, type: 'vide' };
+      if (!jeu.titre) return { noir, type: 'vide' };
+      const el = Object.assign({ artisteTitre: true, themeTitre: false, candidatTitre: false }, p.elements || {});
+      return {
+        noir,
+        type: 'titre',
+        titre: chanson.titre,
+        artiste: el.artisteTitre ? chanson.artiste || '' : '',
+        theme: el.themeTitre ? chanson.theme || '' : '',
+        candidat: el.candidatTitre ? p.candidat || '' : ''
+      };
     }
     if (jeu.phase === 'intro') return { noir, type: 'vide' }; // écran sans paroles entre titre et ligne 1
 
