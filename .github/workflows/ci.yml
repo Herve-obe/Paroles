@@ -1,7 +1,13 @@
 # Intégration continue de « Paroles » (protocole de livraison, étape 7).
-# À chaque envoi sur GitHub : tests des règles, tests de l'interface dans
-# Chromium, puis mise à disposition du dossier de l'application à
-# télécharger (artefact « Paroles-app-test », conservé 30 jours).
+# À chaque envoi sur GitHub :
+#   - check (Ubuntu) : tests des règles, du serveur local, de l'interface
+#     dans Chromium et de l'application de bureau (Electron, écran virtuel) ;
+#     dossier de l'application (page web de secours) à télécharger,
+#     artefact « Paroles-app-test » ;
+#   - installeur (Windows) : fabrication de l'installeur Paroles-setup.exe,
+#     installation silencieuse pour vérifier qu'il s'installe, artefact
+#     « Paroles-setup-Windows ».
+# Les artefacts sont conservés 30 jours.
 name: CI
 
 on:
@@ -13,7 +19,7 @@ jobs:
   check:
     name: check
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 25
     steps:
       - name: Récupération du dépôt
         uses: actions/checkout@v6
@@ -37,14 +43,59 @@ jobs:
       - name: Tests de l'interface (npm run test:interface)
         run: npm run test:interface
 
+      - name: Application de bureau (Electron) pour les tests
+        run: npm --prefix bureau ci
+
+      - name: Tests de l'application de bureau (npm run test:bureau, écran virtuel)
+        run: xvfb-run -a npm run test:bureau
+
       - name: Préparation du dossier à télécharger
         run: |
           mkdir -p livraison/Paroles
           cp -r app serveur LISEZMOI.md Lancer-Paroles-serveur.cmd livraison/Paroles/
 
-      - name: Dossier de l'application à télécharger
+      - name: Dossier de l'application à télécharger (page web de secours)
         uses: actions/upload-artifact@v6
         with:
           name: Paroles-app-test
           path: livraison
+          retention-days: 30
+
+  installeur:
+    name: installeur Windows
+    runs-on: windows-latest
+    needs: check
+    timeout-minutes: 25
+    steps:
+      - name: Récupération du dépôt
+        uses: actions/checkout@v6
+
+      - name: Node.js 22
+        uses: actions/setup-node@v6
+        with:
+          node-version: '22'
+
+      - name: Outils de l'application de bureau (Electron, electron-builder)
+        run: npm --prefix bureau ci
+
+      - name: Fabrication de l'installeur (Paroles-setup.exe)
+        run: npm --prefix bureau run installeur
+
+      - name: Installation silencieuse (vérifie que l'installeur s'installe)
+        shell: pwsh
+        run: |
+          $installeur = Get-ChildItem bureau/dist/Paroles-setup-*.exe | Select-Object -First 1
+          Write-Host "Installeur : $($installeur.Name) ($([math]::Round($installeur.Length / 1MB)) Mo)"
+          Start-Process -FilePath $installeur.FullName -ArgumentList '/S' -Wait
+          $dossier = Join-Path $env:LOCALAPPDATA 'Programs\Paroles'
+          foreach ($f in @('Paroles.exe', 'resources\app\Paroles-app.html', 'resources\serveur\paroles-serveur.js')) {
+            if (-not (Test-Path (Join-Path $dossier $f))) { throw "Absent après installation : $f" }
+            Write-Host "Installé : $f"
+          }
+
+      - name: Installeur à télécharger
+        uses: actions/upload-artifact@v6
+        with:
+          name: Paroles-setup-Windows
+          path: bureau/dist/Paroles-setup-*.exe
           retention-days: 30
