@@ -2,7 +2,24 @@
 
 Journal des versions livrées, la plus récente en tête (protocole de livraison, étape 3). Chaque version est construite et testée par la CI ; elle n'est « validée » qu'une fois essayée par Hervé.
 
-## Situation actuelle : 0.6.2
+## Situation actuelle : 0.6.3
+
+Livrée le 5 décembre 2026. Correctif du lot 6 après l'essai complet de la 0.6.2.
+
+**Ce qui change**
+
+- Onglet « Raccourcis » : « Rétablir les touches par défaut » en haut, au-dessus de la ligne des messages.
+- Plus d'indication de touche (F1, F2, S) sur les boutons du bandeau et sur « Afficher les scores » : elles ne suivaient pas les raccourcis modifiés. L'aide-mémoire montre les touches actives.
+- « Annuler la dernière action » pendant la saisie n'efface plus les cases : la validation est annulée sur les écrans, les mots tapés restent, bordés d'orange.
+
+**Pourquoi** : retours d'Hervé sur le protocole de test complet de la 0.6.2 (tous les autres points validés).
+
+**Ce qui reste ouvert**
+
+- Essai de la 0.6.3 par Hervé, puis validation du lot 6.
+- Lot 7 : mode serveur local ; carte probablement DeckLink Duo 2 (5 BNC, 1080 et 2K), vMix 29 recommandé pour la sortie key et fill, OBS en secours ; format vidéo du MVS-3000A à relever ; PC hôte à choisir. Lot 8 : « La même chanson ». Essais Stream Deck à la fin.
+
+## Version 0.6.2
 
 Livrée le 30 novembre 2026. Correctif du lot 6 après l'essai de la 0.6.1.
 

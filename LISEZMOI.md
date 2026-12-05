@@ -4,7 +4,7 @@ Application locale qui pilote l'affichage des paroles et du jeu depuis la régie
 
 La référence est le cahier des charges : [CDC_Application_Paroles.md](CDC_Application_Paroles.md).
 
-Version 0.6.2 · Édition du 30 novembre 2026. Le numéro de version est affiché en haut à gauche de l'écran opérateur ; l'historique est dans [docs/etat-avancement.md](docs/etat-avancement.md).
+Version 0.6.3 · Édition du 5 décembre 2026. Le numéro de version est affiché en haut à gauche de l'écran opérateur ; l'historique est dans [docs/etat-avancement.md](docs/etat-avancement.md).
 
 > **Version provisoire (lot 6 sur 8).** Disponible : la conduite, l'éditeur de chansons, l'import et l'export `.txt`, le défilement des lignes, les 2 écrans de sortie (prompteur et incrustation), « Noir », la saisie de la proposition, le blocage, la révélation, la correction, les scores des candidats, les jokers, « Rejouer la chanson », les préférences, les raccourcis modifiables, la sauvegarde automatique, le fichier d'émission et le journal. À venir : mode serveur local pour plusieurs postes, OBS et Stream Deck (lot 7), « La même chanson » (lot 8).
 
@@ -62,7 +62,7 @@ Par défaut, l'écran 1 est le **prompteur** (fond noir, gros caractères, la li
    - « Révéler le résultat » (R) : d'un coup, les mots justes passent en vert, les faux en rouge (case vide : `_` rouges). Aucun « Bonne réponse » / « Mauvaise réponse » ne s'affiche : les couleurs suffisent. Le résultat est inscrit dans la conduite, pour l'opérateur (« jouée · bonne réponse »).
    - « Afficher la correction » (Maj+R) : les mots faux sont remplacés par le bon mot, en vert. Rien n'est automatique : c'est vous qui déclenchez la correction. Les mots ne bougent pas : dès la révélation, chaque mot faux garde la place du plus long des deux (mot proposé ou bon mot).
    - Ensuite : « Ligne suivante » affiche la suite de la chanson s'il y en a, « Chanson suivante » charge la chanson suivante de la conduite, « Rejouer la chanson » la remet au début (voir « Jokers »).
-5. « Annuler la dernière action » revient en arrière à tout moment.
+5. « Annuler la dernière action » revient en arrière à tout moment. Pendant la saisie, annuler une validation remet les écrans à la proposition d'avant sans effacer les cases : les mots tapés restent, bordés d'orange (non validés).
 6. « Arrêter la chanson » ferme la chanson en cours et vide les écrans (confirmation si elle a commencé).
 
 Changer de chanson pendant qu'une chanson est en cours demande une confirmation.
@@ -97,7 +97,7 @@ Bouton **« Préférences »** du bandeau, quatre onglets. Les changements s'app
 
 ## Raccourcis clavier
 
-Chaque raccourci a son bouton à l'écran. Les touches actives sont rappelées en bas à droite de l'écran opérateur. Elles se modifient dans « Préférences », onglet « Raccourcis » : « Changer » ou « Ajouter » sur une action, puis appuyez sur la touche voulue ; × retire une touche ; une touche déjà utilisée est signalée (« Remplacer » ou « Annuler ») ; « Rétablir les touches par défaut ». **Stream Deck** : attribuez aux actions les touches F13 à F24 (elles n'existent pas sur les claviers, qui s'arrêtent à F12 : seul le Stream Deck sait les envoyer, donc aucun conflit possible), puis réglez sur le Stream Deck une action « Raccourci » avec ces touches ; au clavier, choisissez d'autres touches ; la fenêtre de Paroles doit être au premier plan (le lot 7 lèvera cette limite). Touches par défaut :
+Chaque raccourci a son bouton à l'écran. Les touches actives sont rappelées en bas à droite de l'écran opérateur. Elles se modifient dans « Préférences », onglet « Raccourcis » : « Changer » ou « Ajouter » sur une action, puis appuyez sur la touche voulue ; × retire une touche ; une touche déjà utilisée est signalée (« Remplacer » ou « Annuler ») ; « Rétablir les touches par défaut » est en haut de l'onglet. Les boutons du bandeau ne portent pas de touche : regardez l'aide-mémoire. **Stream Deck** : attribuez aux actions les touches F13 à F24 (elles n'existent pas sur les claviers, qui s'arrêtent à F12 : seul le Stream Deck sait les envoyer, donc aucun conflit possible), puis réglez sur le Stream Deck une action « Raccourci » avec ces touches ; au clavier, choisissez d'autres touches ; la fenêtre de Paroles doit être au premier plan (le lot 7 lèvera cette limite). Touches par défaut :
 
 | Action | Touche |
 |:---|:---|

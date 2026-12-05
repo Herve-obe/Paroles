@@ -270,6 +270,10 @@
       if (app.jeu.phase === 'saisie' && avant.phase === 'bloque') P.proposition.remplirCases(avant);
       // Joker « 2 mots » annulé : seules ses cases sont rendues, la frappe des autres reste.
       else if (jokerAnnule) P.proposition.remplirCases(app.jeu, (avant.joker || []).filter((k) => (app.jeu.joker || []).indexOf(k) < 0));
+      // Validation annulée pendant la saisie (retour d'essai 0.6.2) : les écrans
+      // reviennent à la proposition d'avant, mais les cases gardent ce qui est
+      // tapé, repéré comme non validé : rien n'est effacé.
+      else if (app.jeu.phase === 'saisie' && avant.phase === 'saisie') { /* cases inchangées */ }
       else if (app.jeu.proposition) P.proposition.remplirCases(app.jeu);
       app.rafraichir();
     },

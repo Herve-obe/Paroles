@@ -159,6 +159,14 @@
       'Les touches F13 à F24, absentes des claviers, conviennent bien à un Stream Deck. ' +
       'N\'essayez pas Ctrl+W ni Alt+F4 : le navigateur ou Windows les exécutent directement.'));
     const table = b.raccourcis || T.creer();
+    // « Rétablir les touches par défaut » en haut de la liste (retour d'essai 0.6.2),
+    // puis la ligne réservée aux messages (touche attendue, déjà prise, refusée).
+    const outils = el('div', 'outils-raccourcis');
+    const defaut = el('button', null, 'Rétablir les touches par défaut');
+    defaut.type = 'button';
+    defaut.dataset.action = 'raccourcisParDefaut';
+    outils.appendChild(defaut);
+    p.appendChild(outils);
     // Message de saisie de touche, au-dessus de la liste pour rester visible.
     const message = el('div', 'message-raccourci');
     message.id = 'message-raccourci';
@@ -192,10 +200,6 @@
       liste.appendChild(rangee);
     });
     p.appendChild(liste);
-    const defaut = el('button', null, 'Rétablir les touches par défaut');
-    defaut.type = 'button';
-    defaut.dataset.action = 'raccourcisParDefaut';
-    p.appendChild(defaut);
     return p;
   }
 

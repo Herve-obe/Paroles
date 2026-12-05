@@ -179,6 +179,17 @@ describe('Raccourcis modifiables (section 11.1)', () => {
     await operateur.click('#preferences button:has-text("Enregistrer")');
   });
 
+  test('« Rétablir les touches par défaut » est en haut, avant la ligne des messages et la liste (retour d\'essai 0.6.2)', async () => {
+    await ouvrirPreferences('raccourcis');
+    const ordre = await operateur.$$eval('#preferences .pref-raccourcis > *', (e) => e.map((x) => x.className || x.tagName));
+    assert.deepEqual(ordre, ['pref-aide', 'outils-raccourcis', 'message-raccourci', 'liste-raccourcis']);
+    await operateur.click('#preferences button:has-text("Annuler")');
+  });
+
+  test('les boutons du bandeau ne portent plus de touche figée (retour d\'essai 0.6.2)', async () => {
+    assert.equal(await operateur.locator('.bandeau-boutons kbd, #btn-scores kbd').count(), 0);
+  });
+
   test('le raccourci modifié est actif et l\'aide-mémoire le montre', async () => {
     assert.match(await aideMemoire(), /F13Révéler le résultat/);
     assert.doesNotMatch(await aideMemoire(), /^RRévéler/m);
@@ -226,10 +237,14 @@ describe('Sauvegarde automatique : rechargement en pleine chanson sans perte (se
     await prompteur.waitForFunction(() => /Et moi tous/.test(Paroles.renduSortie.texteVisible(document.getElementById('scene'))));
   });
 
-  test('« Annuler la dernière action » marche encore après la reprise', async () => {
+  test('« Annuler la dernière action » marche encore après la reprise, sans effacer ce qui est tapé', async () => {
     await operateur.click('#btn-annuler');
     assert.equal(await etape(), 'Étape : Saisie de la proposition');
-    assert.equal(await operateur.inputValue('.case-mot[data-index="0"]'), '', 'la validation de « tous » est annulée');
+    // Retour d'essai 0.6.2 : la validation de « tous » est annulée sur les écrans,
+    // mais les cases gardent la frappe, repérée comme non validée (bordure orange).
+    await prompteur.waitForFunction(() => !/Et moi tous/.test(Paroles.renduSortie.texteVisible(document.getElementById('scene'))));
+    assert.deepEqual(await operateur.$$eval('.case-mot', (c) => c.map((x) => x.value)), ['tous', 'le', '', '']);
+    assert.deepEqual(await operateur.$$eval('.case-mot', (c) => c.map((x) => x.classList.contains('non-valide'))), [true, true, false, false]);
   });
 });
 

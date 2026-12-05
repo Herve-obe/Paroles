@@ -192,7 +192,7 @@
     });
     const bouton = document.getElementById('btn-scores');
     bouton.classList.toggle('actif', !!app.scoresAffiches);
-    bouton.firstChild.textContent = app.scoresAffiches ? 'Retirer les scores ' : 'Afficher les scores ';
+    bouton.textContent = app.scoresAffiches ? 'Retirer les scores' : 'Afficher les scores';
     bouton.title = app.scoresAffiches
       ? 'Les scores sont à l\'antenne : cliquez pour revenir aux paroles'
       : 'Afficher les scores sur les écrans de sortie';

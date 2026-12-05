@@ -354,3 +354,4 @@ body.operateur { display: flex; flex-direction: column; height: 100vh; overflow:
 .table-journal td:first-child { font-variant-numeric: tabular-nums; white-space: nowrap; color: var(--texte-2); }
 .boite-dialogue:has(.contenu-journal) { width: min(820px, 100%); }
 .liste-conduite li.liste-vide::before { content: none; } /* pas de numéro devant le message « Aucune chanson » */
+.outils-raccourcis { display: flex; justify-content: flex-start; }

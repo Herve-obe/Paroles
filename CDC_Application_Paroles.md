@@ -113,7 +113,9 @@ L'écran opérateur ne montre en grand que les boutons utiles à l'étape en cou
 
 « Noir » (vide tous les écrans de sortie, un second clic réaffiche) et « Annuler la dernière action » restent toujours accessibles, ainsi que « Arrêter la chanson » dès qu'une chanson est chargée : elle ferme la chanson et vide les écrans (confirmation dans la page si la chanson a commencé) ; la chanson redevient « à venir » dans la conduite.
 
-**« Annuler la dernière action »** couvre toutes les actions de jeu : changement de ligne, case validée, joker, blocage, mot révélé, bascule juste ou faux. Elle ne revient pas lettre par lettre sur la frappe. L'historique est limité à la chanson en cours.
+**« Annuler la dernière action »** couvre toutes les actions de jeu : changement de ligne, case validée, joker, blocage, mot révélé, bascule juste ou faux. Elle ne revient pas lettre par lettre sur la frappe. L'historique est limité à la chanson en cours. Pendant la saisie, annuler une validation remet les écrans de sortie à la proposition d'avant, mais n'efface jamais ce qui est tapé dans les cases : les mots restent, repérés comme non validés (retour d'essai 0.6.2).
+
+Les boutons du bandeau ne portent pas de touche : les raccourcis sont modifiables, et l'aide-mémoire montre toujours les touches réellement actives (retour d'essai 0.6.2).
 
 ---
 
@@ -346,7 +348,7 @@ Dans les préférences, un onglet « Raccourcis » permet de les modifier :
 - dans les cases de la proposition, les touches restent fixes : Entrée valide, Ctrl+Entrée bloque, Espace et Tab passent à la case suivante ;
 - si la touche est déjà utilisée, l'application le signale et propose de remplacer ou d'annuler ;
 - les combinaisons que le navigateur ou Windows ne laissent pas intercepter (par exemple Ctrl+W, Alt+F4, F11, F12), ainsi qu'Échap et Tab (fermeture des fenêtres, passage d'une case à l'autre), sont refusées avec un message ;
-- un bouton rétablit les touches par défaut ;
+- un bouton « Rétablir les touches par défaut », en haut de l'onglet, au-dessus de la ligne des messages et de la liste ;
 - l'aide-mémoire affiché à l'écran opérateur montre toujours les touches réellement actives.
 
 ---
@@ -454,6 +456,13 @@ Retour du formateur après l'essai de la version 0.5.0 (29 novembre 2026), trait
 
 - joker « 2 mots » : cocher un 3e mot décoche automatiquement le plus ancien, pour n'avoir jamais plus de 2 mots cochés (7.1) ;
 - validés : version, joker « 3 propositions », « Annuler » d'un joker, « Rejouer la chanson », jokers par candidat, « Réinitialiser les jokers », sélection, suppression et export de plusieurs chansons.
+
+Retours du formateur après l'essai de la version 0.6.2 (5 décembre 2026), traités dans la 0.6.3 :
+
+- « Rétablir les touches par défaut » en haut de l'onglet « Raccourcis », au-dessus de la ligne réservée aux messages (11.1) ;
+- plus d'indication de touche (F1, F2, S) sur les boutons du bandeau et sur « Afficher les scores » : elles ne suivaient pas les raccourcis modifiés ; l'aide-mémoire les montre (3.3) ;
+- « Annuler la dernière action » pendant la saisie n'efface plus ce qui est tapé : annuler une validation remet les écrans à la proposition d'avant, les cases gardent leurs mots, repérés comme non validés (3.3) ;
+- validés : nom « Émission JJ/MM », préférences, raccourci modifié et conservé, reprise après rechargement, fichier d'émission, journal.
 
 Retour du formateur après l'essai de la version 0.6.1 (30 novembre 2026), traité dans la 0.6.2 :
 
