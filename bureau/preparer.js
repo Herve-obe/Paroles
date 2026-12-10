@@ -1,7 +1,7 @@
 /*
  * Avant de fabriquer l'installeur : la version de l'application de bureau
  * reprend celle de l'application (package.json à la racine du dépôt), pour
- * que « Paroles-setup-X.Y.Z.exe » porte le bon numéro.
+ * que « Paroles-Setup-X.Y.Z.exe » porte le bon numéro.
  */
 'use strict';
 

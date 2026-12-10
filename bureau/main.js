@@ -1,7 +1,7 @@
 /*
  * Paroles, application de bureau (lot 7, Electron).
  *
- * Installée sur tous les postes par un seul fichier (Paroles-setup.exe), elle
+ * Installée sur tous les postes par un seul fichier (Paroles-Setup.exe), elle
  * ouvre un écran d'accueil à trois choix :
  *   - Travailler seul : l'application habituelle, sur ce PC (mode autonome) ;
  *   - Créer une session partagée : ce PC devient l'hôte ; il lance le serveur
