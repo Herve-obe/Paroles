@@ -72,7 +72,7 @@ Demande du formateur en technique vidéo, validée par le formateur : synchronis
 
 Demande du formateur : « tout s'installe avec un seul et même fichier sur tous les postes ; ensuite, on décide le poste qui devient l'hôte ; les autres PC ouvrent aussi le logiciel et lancent la session partagée ; les postes d'un même réseau se reconnaissent entre eux ». Solution choisie par le formateur : application de bureau (Electron), page web gardée en secours.
 
-- **Installation** : un seul fichier, `Paroles-setup-X.Y.Z.exe`, le même sur tous les postes. Installation pour l'utilisateur Windows en cours (sans droits d'administrateur), raccourcis sur le bureau et dans le menu Démarrer, désinstallation par les Paramètres de Windows. Node.js n'est pas nécessaire. Le fichier n'est pas signé : SmartScreen l'annonce au premier lancement (2.1).
+- **Installation** : un seul fichier, `Paroles-Setup-X.Y.Z.exe`, le même sur tous les postes. Installation pour l'utilisateur Windows en cours (sans droits d'administrateur), raccourcis sur le bureau et dans le menu Démarrer, désinstallation par les Paramètres de Windows. Node.js n'est pas nécessaire. Le fichier n'est pas signé : SmartScreen l'annonce au premier lancement (2.1).
 - **Accueil** : trois choix.
   - **Travailler seul** : l'application habituelle, sur ce PC (mode autonome), écrans de sortie en fenêtres comme dans la page web.
   - **Créer une session partagée** : ce PC devient l'hôte ; il lance le serveur local de la section 2.1 (port 8080, ou le suivant s'il est pris), annonce la session sur le réseau sous le nom du PC, et ouvre l'écran opérateur qui pilote. La barre de titre donne l'adresse de la session.
@@ -413,7 +413,7 @@ Dans les préférences, un onglet « Raccourcis » permet de les modifier :
 | 4 | Saisie, blocage, révélation, correction, statut | Scénarios tout juste, partiellement faux et cases vides conformes |
 | 5 | Jokers « 2 mots » et « 3 propositions », compteurs par candidat, « Rejouer la chanson » avec choix sur les jokers, tests 6, 7 et 9 ; demandes du formateur : fichier à lancer `Paroles-app.html`, sélection, suppression et export de plusieurs chansons, « Finale » retirée | Jokers conformes aux sections 7 et 10 |
 | 6 | Préférences, raccourcis modifiables, sauvegarde automatique, fichier d'émission, journal | Rechargement en pleine chanson sans perte ; raccourci modifié actif et conservé |
-| 7 | Mode serveur local (section 2.1) et application à installer (section 2.2) : `Paroles-setup.exe`, sessions partagées qui se reconnaissent sur le réseau, écrans de sortie sur d'autres postes, sources navigateur d'OBS à fond transparent, adresses d'action pour le Stream Deck (Companion) | Deux postes du réseau de la régie synchronisés ; une source OBS transparente ; une action déclenchée depuis le Stream Deck |
+| 7 | Mode serveur local (section 2.1) et application à installer (section 2.2) : `Paroles-Setup.exe`, sessions partagées qui se reconnaissent sur le réseau, écrans de sortie sur d'autres postes, sources navigateur d'OBS à fond transparent, adresses d'action pour le Stream Deck (Companion) | Deux postes du réseau de la régie synchronisés ; une source OBS transparente ; une action déclenchée depuis le Stream Deck |
 | 8 | « La même chanson » : affrontement des candidats (souhaitable, confirmé par le formateur au lot 5) | Selon le temps disponible |
 
 **Recette finale sur le PC d'exploitation :**
@@ -431,7 +431,8 @@ Dans les préférences, un onglet « Raccourcis » permet de les modifier :
 - Un fichier `LISEZMOI.md` : lancement, ouverture des écrans de sortie, déroulé d'une chanson, jokers, raccourcis, format des fichiers `.txt`.
 - 2 chansons d'exemple aux paroles inventées (aucune parole protégée dans le dépôt).
 - Les tests automatisés et la commande pour les lancer.
-- Lot 7 : le fichier d'installation `Paroles-setup-X.Y.Z.exe` (artefact `Paroles-setup-Windows` de la CI), le lanceur de secours `Lancer-Paroles-serveur.cmd` et, dans le `LISEZMOI.md`, l'installation, les sessions partagées, la mise en route du mode serveur (pare-feu, liens à ouvrir), la configuration de la source OBS et celle de Companion pour le Stream Deck.
+- **Pack de livraison à chaque version** (décision du formateur du 10 décembre 2026, sur le modèle de SynthéGen) : release GitHub `vX.Y.Z` marquée « latest », publiée par la CI, avec des liens fixes vers l'installeur (`…/releases/latest/download/Paroles-Setup.exe`), le pack (`…/Paroles-Pack.zip`) et la page web de secours (`…/Paroles-Secours-page-web.zip`). Le pack contient le dossier `Paroles-X.Y.Z` : installeur, mode d'emploi PDF avec captures d'écran, protocole de test PDF à remplir (OK / NOK, remarques, synthèse et décision, fiches d'anomalie) et document de suggestions PDF à remplir (limites connues, pistes d'amélioration à prioriser, fiches de suggestion, retour d'expérience). Mêmes types de documents, même précision et même mise en page que le pack de SynthéGen.
+- Lot 7 : le fichier d'installation `Paroles-Setup-X.Y.Z.exe` (artefact `Paroles-Setup-Windows` de la CI), le lanceur de secours `Lancer-Paroles-serveur.cmd` et, dans le `LISEZMOI.md`, l'installation, les sessions partagées, la mise en route du mode serveur (pare-feu, liens à ouvrir), la configuration de la source OBS et celle de Companion pour le Stream Deck.
 
 ---
 
@@ -493,6 +494,8 @@ Décision du formateur du 5 décembre 2026 (lot 7, version 0.7.1) : parmi les so
 - reconnaissance par diffusion UDP sur le port 41234, nom du PC hôte affiché ;
 - rôles d'un poste qui rejoint : écran de sortie 1, écran de sortie 2 (en plein écran sur le moniteur choisi) ou écran opérateur de secours ;
 - installation sans droits d'administrateur ; pare-feu à autoriser en « Réseaux privés » sur chaque poste.
+
+Décision du formateur du 10 décembre 2026 (version 0.7.2) : à chaque livraison, un pack sur le modèle de celui de SynthéGen (installeur, mode d'emploi PDF, protocole de test PDF à remplir, document de suggestions PDF), avec les liens « latest » de l'installeur et du pack (15). Les documents sont fabriqués par la CI depuis le dépôt (`docs/pack/`) ; l'installeur prend le nom `Paroles-Setup-X.Y.Z.exe`.
 
 Retours du formateur après l'essai de la version 0.6.2 (5 décembre 2026), traités dans la 0.6.3 :
 

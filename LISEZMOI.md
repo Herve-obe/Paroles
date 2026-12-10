@@ -4,17 +4,29 @@ Application locale qui pilote l'affichage des paroles et du jeu depuis la régie
 
 La référence est le cahier des charges : [CDC_Application_Paroles.md](CDC_Application_Paroles.md).
 
-Version 0.7.1 · Édition du 5 décembre 2026. Le numéro de version est affiché en haut à gauche de l'écran opérateur ; l'historique est dans [docs/etat-avancement.md](docs/etat-avancement.md).
+Version 0.7.2 · Édition du 10 décembre 2026. Le numéro de version est affiché en haut à gauche de l'écran opérateur ; l'historique est dans [docs/etat-avancement.md](docs/etat-avancement.md).
 
 > **Version provisoire (lot 7 sur 8).** Disponible : la conduite, l'éditeur de chansons, l'import et l'export `.txt`, le défilement des lignes, les 2 écrans de sortie (prompteur et incrustation), « Noir », la saisie de la proposition, le blocage, la révélation, la correction, les scores des candidats, les jokers, « Rejouer la chanson », les préférences, les raccourcis modifiables, la sauvegarde automatique, le fichier d'émission, le journal, le mode serveur local (plusieurs postes, OBS, vMix, Stream Deck) et l'application à installer, avec les sessions partagées entre postes. À venir : « La même chanson » (lot 8).
 
+## Télécharger la dernière version
+
+Liens fixes, toujours vers la dernière version publiée :
+
+| Fichier | Lien |
+|:---|:---|
+| Installeur (le même sur tous les postes) | https://github.com/Herve-obe/Paroles/releases/latest/download/Paroles-Setup.exe |
+| Pack complet : installeur, mode d'emploi, protocole de test et suggestions (PDF) | https://github.com/Herve-obe/Paroles/releases/latest/download/Paroles-Pack.zip |
+| Page web de secours (sans installation) | https://github.com/Herve-obe/Paroles/releases/latest/download/Paroles-Secours-page-web.zip |
+
+Le **mode d'emploi** (PDF) détaille tout ce qui suit, avec des captures d'écran. Le **protocole de test** et le document de **suggestions** se remplissent directement dans un lecteur PDF (cases à cocher, zones de texte).
+
 ## Installer Paroles (application de bureau, recommandé)
 
-Un seul fichier, le même sur tous les postes : `Paroles-setup-X.Y.Z.exe`. Node.js n'est pas nécessaire.
+Un seul fichier, le même sur tous les postes : `Paroles-Setup.exe` (dans le pack : `Paroles-Setup-X.Y.Z.exe`). Node.js n'est pas nécessaire.
 
 **Installer (sur chaque poste)**
 
-1. Double-cliquez sur `Paroles-setup-X.Y.Z.exe`. Windows peut afficher « Windows a protégé votre ordinateur » (le fichier n'est pas signé) : « Informations complémentaires », puis « Exécuter quand même ».
+1. Double-cliquez sur `Paroles-Setup.exe`. Windows peut afficher « Windows a protégé votre ordinateur » (le fichier n'est pas signé) : « Informations complémentaires », puis « Exécuter quand même ».
 2. Suivez l'installation (pas besoin d'être administrateur). Un raccourci « Paroles » est créé sur le bureau et dans le menu Démarrer.
 3. Au premier lancement, Windows demande d'autoriser Paroles sur le réseau : cochez **Réseaux privés**, puis « Autoriser ». Le réseau de la régie doit être déclaré « Privé » dans Windows (Paramètres, Réseau et Internet), sinon les postes ne se voient pas.
 4. Pour désinstaller : Paramètres de Windows, Applications, « Paroles ».
@@ -124,7 +136,7 @@ Bouton **« Préférences »** du bandeau, quatre onglets. Les changements s'app
 
 ## Raccourcis clavier
 
-Chaque raccourci a son bouton à l'écran. Les touches actives sont rappelées en bas à droite de l'écran opérateur. Elles se modifient dans « Préférences », onglet « Raccourcis » : « Changer » ou « Ajouter » sur une action, puis appuyez sur la touche voulue ; × retire une touche ; une touche déjà utilisée est signalée (« Remplacer » ou « Annuler ») ; « Rétablir les touches par défaut » est en haut de l'onglet. Les boutons du bandeau ne portent pas de touche : regardez l'aide-mémoire. **Stream Deck** : attribuez aux actions les touches F13 à F24 (elles n'existent pas sur les claviers, qui s'arrêtent à F12 : seul le Stream Deck sait les envoyer, donc aucun conflit possible), puis réglez sur le Stream Deck une action « Raccourci » avec ces touches ; au clavier, choisissez d'autres touches ; la fenêtre de Paroles doit être au premier plan (le lot 7 lèvera cette limite). Touches par défaut :
+Chaque raccourci a son bouton à l'écran. Les touches actives sont rappelées en bas à droite de l'écran opérateur. Elles se modifient dans « Préférences », onglet « Raccourcis » : « Changer » ou « Ajouter » sur une action, puis appuyez sur la touche voulue ; × retire une touche ; une touche déjà utilisée est signalée (« Remplacer » ou « Annuler ») ; « Rétablir les touches par défaut » est en haut de l'onglet. Les boutons du bandeau ne portent pas de touche : regardez l'aide-mémoire. **Stream Deck** : attribuez aux actions les touches F13 à F24 (elles n'existent pas sur les claviers, qui s'arrêtent à F12 : seul le Stream Deck sait les envoyer, donc aucun conflit possible), puis réglez sur le Stream Deck une action « Raccourci » avec ces touches ; au clavier, choisissez d'autres touches ; la fenêtre de Paroles doit être au premier plan. En session partagée, Companion pilote Paroles même quand sa fenêtre n'est pas au premier plan (section « Mode serveur local »). Touches par défaut :
 
 | Action | Touche |
 |:---|:---|
@@ -210,6 +222,7 @@ Mais le ferry s'en va, et je reste là
 | `app/polices/` | Police Atkinson Hyperlegible et sa licence (SIL OFL 1.1) |
 | `Lancer-Paroles-serveur.cmd` | Lance le mode serveur local (double-clic sur le PC hôte) |
 | `serveur/` | Le serveur local (un script Node.js, sans dépendance) |
+| `docs/pack/` | Fabrication des documents PDF du pack (captures d'écran, mode d'emploi, protocole de test, suggestions) |
 | `tests/` | Tests automatiques |
 | `CDC_Application_Paroles.md` | Cahier des charges |
 

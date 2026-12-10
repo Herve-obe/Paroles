@@ -2,7 +2,26 @@
 
 Journal des versions livrées, la plus récente en tête (protocole de livraison, étape 3). Chaque version est construite et testée par la CI ; elle n'est « validée » qu'une fois essayée par Hervé.
 
-## Situation actuelle : 0.7.1
+## Situation actuelle : 0.7.2
+
+Livrée le 10 décembre 2026. Lot 7 : pack de livraison et liens « latest », sur le modèle de SynthéGen (demande d'Hervé du 10 décembre 2026).
+
+**Ce qui change**
+
+- Pack de livraison, comme celui de SynthéGen : `Paroles-Pack.zip` contient le dossier `Paroles-X.Y.Z` avec l'installeur `Paroles-Setup-X.Y.Z.exe`, le mode d'emploi PDF (25 pages, captures d'écran), le protocole de test PDF à remplir (cases OK / NOK, remarques, synthèse, fiches d'anomalie) et le document de suggestions PDF à remplir (priorités, fiches, retour d'expérience).
+- Publication automatique par la CI à chaque version : release GitHub `vX.Y.Z` marquée « latest », avec des liens fixes : `…/releases/latest/download/Paroles-Setup.exe`, `…/Paroles-Pack.zip`, `…/Paroles-Secours-page-web.zip`.
+- Les documents sont fabriqués depuis le dépôt (`docs/pack/`, `npm run docs`) : captures prises sur la vraie application avec les chansons d'exemple, version reprise de `package.json`.
+- L'installeur s'appelle désormais `Paroles-Setup-X.Y.Z.exe` (artefact `Paroles-Setup-Windows`).
+- L'application elle-même ne change pas.
+
+**Pourquoi** : demande d'Hervé du 10 décembre 2026 (mêmes documents que SynthéGen, liens « latest » à chaque livraison).
+
+**Ce qui reste ouvert**
+
+- Essai en régie avec le protocole de test PDF : installation sur deux postes, pare-feu, session partagée, source vMix ou OBS transparente, Companion ; carte probablement DeckLink Duo 2 ; format vidéo du MVS-3000A à relever ; PC hôte à choisir.
+- Lot 8 : « La même chanson ». Essais Stream Deck à la fin.
+
+## Version 0.7.1
 
 Livrée le 5 décembre 2026. Lot 7 : application à installer, sessions partagées entre postes.
 
