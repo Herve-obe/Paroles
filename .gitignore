@@ -1,1 +1,6 @@
 node_modules/
+bureau/node_modules/
+bureau/dist/
+docs/pack/captures/
+docs/pack/sortie/
+__pycache__/

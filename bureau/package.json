@@ -1,0 +1,63 @@
+{
+  "name": "paroles-bureau",
+  "productName": "Paroles",
+  "version": "0.7.2",
+  "private": true,
+  "description": "Paroles, application de bureau : travailler seul, créer ou rejoindre une session partagée sur le réseau local.",
+  "author": "BTS Audiovisuel",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "installeur": "node preparer.js && electron-builder --win nsis --x64 --publish never"
+  },
+  "devDependencies": {
+    "electron": "45.6.1",
+    "electron-builder": "26.18.0"
+  },
+  "build": {
+    "appId": "fr.btsaudiovisuel.paroles",
+    "productName": "Paroles",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "main.js",
+      "preload.js",
+      "decouverte.js",
+      "accueil.html",
+      "accueil.css",
+      "accueil.js",
+      "package.json"
+    ],
+    "extraResources": [
+      {
+        "from": "../app",
+        "to": "app"
+      },
+      {
+        "from": "../serveur",
+        "to": "serveur"
+      }
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "artifactName": "Paroles-Setup-${version}.exe"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Paroles",
+      "language": "1036"
+    }
+  }
+}

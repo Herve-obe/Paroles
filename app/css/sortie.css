@@ -180,3 +180,12 @@ body.sortie.plein-ecran { cursor: none; } /* pas de curseur en plein écran */
   white-space: nowrap;
 }
 .aide-sortie[hidden] { display: none; }
+
+/* ---------- Source navigateur d'OBS ou de vMix (lot 7) : « &fond=transparent » ----------
+   Le fond de la scène et de la page devient transparent : OBS ou vMix gardent
+   l'alpha et sortent découpe et remplissage (key et fill) sans couleur de découpe.
+   Le bandeau d'incrustation garde son fond opaque. */
+html.transparent, body.transparent { background: transparent !important; }
+body.transparent .scene { background: transparent !important; }
+body.transparent .aide-sortie { display: none !important; }
+body.transparent { cursor: none; }
