@@ -128,6 +128,21 @@ async function principal() {
     await op.keyboard.press('Escape');
     await op.waitForSelector('#preferences', { state: 'hidden' });
   }
+  // Habillage (lot 8) : onglet avec le cadre d'essai, puis l'incrustation habillée.
+  await op.click('#btn-preferences');
+  await op.click('#preferences [data-onglet="habillage"]');
+  await op.click('#preferences [data-action="cadreEssai"]');
+  await op.waitForFunction(() => /Cadre d'essai/.test(document.querySelector('#preferences [data-image-etat]').textContent));
+  await capturer(op, 'preferences-habillage');
+  await op.click('#preferences [data-action="enregistrer"]');
+  await op.click('#liste-conduite li[data-id] >> nth=0');
+  await op.click('#btn-charger');
+  await op.click('button[data-action="commencer"]');
+  await op.click('button[data-action="ligneSuivante"]');
+  await capturer(ecrans[1], 'sortie-incrustation-habillage');
+  await op.click('#btn-arreter');
+  if (await op.isVisible('#dialogue')) await op.click('#dialogue button.danger, #dialogue button:has-text("Arrêter")');
+
   await op.click('#btn-candidats');
   await op.waitForSelector('#dialogue:not([hidden])');
   await capturer(op, 'candidats-scores');

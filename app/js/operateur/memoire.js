@@ -255,7 +255,8 @@
   /** « Enregistrer l'émission » : un fichier .json (à appeler depuis un clic). */
   async function enregistrerEmission(app) {
     const P = Paroles;
-    const texte = P.sauvegarde.versFichier(app.emission, app.preferences, P.VERSION);
+    // Les images de l'habillage voyagent avec l'émission (lot 8).
+    const texte = P.sauvegarde.versFichier(app.emission, app.preferences, P.VERSION, null, P.images.pourFichier(app.preferences));
     const r = await P.fichiers.enregistrerFichier(P.sauvegarde.nomFichier(app.emission.nom), texte, 'Émission Paroles', '.json', 'application/json');
     if (!r.ok) return;
     app.empreinteEnregistree = P.sauvegarde.empreinte(app.emission);
@@ -297,6 +298,9 @@
     app.filtreTheme = '';
     app.noir = false;
     app.scoresAffiches = false;
+    if (lu.images) {
+      for (const donnees of Object.values(lu.images)) await P.images.ajouter(donnees);
+    }
     if (lu.preferences) app.appliquerPreferences(lu.preferences);
     app.empreinteEnregistree = P.sauvegarde.empreinte(app.emission);
     app.noter('Émission ouverte', fichier.name);

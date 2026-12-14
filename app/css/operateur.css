@@ -362,3 +362,7 @@ body.operateur { display: flex; flex-direction: column; height: 100vh; overflow:
 .mode-serveur[hidden] { display: none; }
 /* Un autre écran opérateur pilote : la page est recouverte (au-dessus de tout, sauf des confirmations) */
 .voile-pilote { z-index: 15; background: rgba(5, 8, 10, .9); }
+
+/* Onglet « Habillage » des préférences (lot 8) : aperçu de l'incrustation. */
+.pref-habillage .apercu-habillage { max-width: 560px; max-height: none; }
+.pref-image-etat { margin: 0 0 6px; color: var(--texte); }

@@ -39,7 +39,9 @@
       defilement: 0.35,             // durée du défilement des lignes, en secondes (0 à 1 ; 0 = affichage sec)
       rejouerJokers: 'rendre',      // choix proposé par défaut à « Rejouer la chanson » : 'rendre' ou 'garder'
       accents: 'tolerant',          // comparaison des accents : 'tolerant' ou 'strict'
-      raccourcis: null              // touches modifiées (null : table par défaut, section 11.1)
+      raccourcis: null,             // touches modifiées (null : table par défaut, section 11.1)
+      // Habillage de l'incrustation par couches (lot 8) : cadre du bandeau.
+      habillage: Paroles.habillage ? Paroles.habillage.creer() : null
     };
   }
 
@@ -88,6 +90,7 @@
     p.raccourcis = s.raccourcis && typeof s.raccourcis === 'object' && Paroles.tableRaccourcis
       ? Paroles.tableRaccourcis.normaliser(s.raccourcis)
       : null;
+    p.habillage = Paroles.habillage ? Paroles.habillage.normaliser(s.habillage) : null;
     return p;
   }
 

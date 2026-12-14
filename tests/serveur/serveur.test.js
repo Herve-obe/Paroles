@@ -127,6 +127,24 @@ describe('Relais entre l\'écran opérateur et les écrans de sortie', () => {
     tard.fermer();
   });
 
+  test('image de l\'habillage (lot 8) : relayée, puis rejouée avant l\'affichage à un écran qui arrive', async () => {
+    const donnees = 'data:image/png;base64,' + 'A'.repeat(1500000); // une image de l'ordre de 1,1 Mo
+    const r = await requete('POST', '/message?client=op1', { type: 'image', marque: 'paroles', id: 'op1-img', empreinte: '0a1b2c3d-1500022', donnees });
+    assert.equal(r.code, 204);
+    await sortie.attendre((x) => x.type === 'image');
+    const tard = await flux('role=sortie&ecran=1&client=s3');
+    await tard.attendre((x) => x.type === 'etat');
+    const ordre = tard.recus.map((x) => x.type);
+    assert.ok(ordre.indexOf('image') >= 0 && ordre.indexOf('image') < ordre.indexOf('etat'), ordre.join(', '));
+    tard.fermer();
+  });
+
+  test('message de plus de 3 Mo refusé', async () => {
+    const r = await requete('POST', '/message?client=op1', { type: 'image', marque: 'paroles', id: 'op1-gros', empreinte: 'x', donnees: 'A'.repeat(3100000) })
+      .catch(() => ({ code: 'coupé' }));
+    assert.notEqual(r.code, 204);
+  });
+
   test('les écrans de sortie parlent au pilote (présence, touches)', async () => {
     await requete('POST', '/message?client=s1', { type: 'presence', marque: 'paroles', id: 's1-1', ecran: 2 });
     const m = await operateur.attendre((x) => x.type === 'presence');

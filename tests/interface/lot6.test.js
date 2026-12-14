@@ -96,10 +96,10 @@ before(async () => {
 after(async () => { await navigateur.close(); });
 
 describe('Préférences (section 11)', () => {
-  test('« Préférences » ouvre une fenêtre à 4 onglets', async () => {
+  test('« Préférences » ouvre une fenêtre à 5 onglets (« Habillage » depuis le lot 8)', async () => {
     await ouvrirPreferences();
     assert.deepEqual(await operateur.$$eval('#preferences .prefs-onglets button', (b) => b.map((x) => x.textContent)),
-      ['Émission', 'Écrans de sortie', 'Jeu', 'Raccourcis']);
+      ['Émission', 'Écrans de sortie', 'Habillage', 'Jeu', 'Raccourcis']);
   });
 
   test('nom de l\'émission et éléments affichés : appliqués à l\'enregistrement', async () => {

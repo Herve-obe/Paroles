@@ -2,7 +2,26 @@
 
 Journal des versions livrées, la plus récente en tête (protocole de livraison, étape 3). Chaque version est construite et testée par la CI ; elle n'est « validée » qu'une fois essayée par Hervé.
 
-## Situation actuelle : 0.8.0
+## Situation actuelle : 0.8.1
+
+Livrée le 14 décembre 2026. Lot 8, deuxième partie : habillage de l'incrustation par couches, avec un cadre d'essai.
+
+**Ce qui change**
+
+- Écran d'incrustation en couches : fond, image du cadre (ou couleur unie), bord (aucun, filet, halo, les deux), texte. Le prompteur ne change pas.
+- Préférences, nouvel onglet « Habillage » : choisir une image, « Cadre d'essai », retirer l'image ; ajustement (étirer, ajuster, bords préservés) ; bord et arrondi ; position et marge du texte ; aperçu en direct.
+- Sobriété pour le PC de diffusion : pas de vidéo, image de 1,5 Mo et 1920 × 1080 px au plus, halo de 40 px au plus ; image décodée une fois par écran, envoyée une fois aux écrans de sortie ; le serveur la garde pour les écrans qui arrivent.
+- Les images sont gardées sur le PC (base du navigateur) et dans le fichier d'émission.
+
+**Pourquoi** : proposition d'Hervé du 14 décembre 2026 (cadre fourni en fichier par l'équipe graphique, posé sous le texte), avec la consigne de privilégier fluidité et stabilité sur un PC modeste.
+
+**Ce qui reste ouvert**
+
+- Lot 8, suite, après réception de la charte de Fred : police des étudiants, cadres des scores, des thèmes et des chansons, choix des thèmes à l'écran.
+- À vérifier sur le PC de diffusion : fluidité avec l'image des étudiants (protocole de test).
+- Lot 7 : essai en régie avec le protocole de test PDF. Lot 9 : « La même chanson ».
+
+## Version 0.8.0
 
 Livrée le 14 décembre 2026. Lot 8 (retours des étudiants après l'essai de la 0.7.2), première partie : plusieurs passages à trou dans une chanson.
 

@@ -20,6 +20,7 @@
     session: Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
     seq: 0,
     message: null,
+    imagesEnvoyees: new Set(), // empreintes déjà envoyées aux écrans (lot 8)
     fenetres: { 1: null, 2: null },                 // fenêtres ouvertes par cet écran opérateur
     presence: { 1: { vu: 0, plein: false }, 2: { vu: 0, plein: false } }
   };
@@ -68,7 +69,8 @@
         fonduTitre: prefs.fonduTitre,
         defilement: prefs.defilement,
         couleurs: prefs.couleurs,   // couleurs du jeu (préférences, lot 6)
-        taille: prefs.taille        // taille du texte : automatique ou fixe
+        taille: prefs.taille,       // taille du texte : automatique ou fixe
+        habillage: prefs.habillage  // cadre du bandeau d'incrustation (lot 8) : l'image n'y est qu'en empreinte
       }
     };
   }
@@ -80,11 +82,27 @@
     // Le menu du fond d'incrustation suit les préférences (modifiables aussi dans « Préférences »).
     const choixFond = document.getElementById('choix-fond');
     if (choixFond.value !== app.preferences.codeFond) choixFond.value = app.preferences.codeFond;
+    envoyerImages(app);
     etat.message = construireMessage(app);
     etat.liaison.envoyer(etat.message, fenetres());
     // Copie dans la mémoire du navigateur : un écran rechargé l'affiche aussitôt.
     try { localStorage.setItem(CLE_SAUVEGARDE, JSON.stringify(etat.message)); } catch (e) { /* mémoire pleine ou bloquée */ }
     dessinerApercus();
+  }
+
+  /**
+   * Images de l'habillage (lot 8) : chacune part une seule fois, avant le
+   * premier affichage qui s'en sert ; un écran qui arrive les reçoit toutes.
+   */
+  function envoyerImages(app) {
+    if (!Paroles.images) return;
+    Paroles.images.utilisees(app.preferences).forEach((cle) => {
+      if (etat.imagesEnvoyees.has(cle)) return;
+      const donnees = Paroles.images.obtenir(cle);
+      if (!donnees) return;
+      etat.liaison.envoyer({ type: 'image', empreinte: cle, donnees }, fenetres());
+      etat.imagesEnvoyees.add(cle);
+    });
   }
 
   /** Aperçus en temps réel de chaque écran de sortie, à droite de l'écran opérateur. */
@@ -188,7 +206,10 @@
     if (message.type === 'bonjour' || message.type === 'presence') {
       etat.presence[numero] = { vu: Date.now(), plein: !!message.pleinEcran };
       // Un écran qui arrive reçoit tout de suite l'affichage en cours.
-      if (message.type === 'bonjour' && etat.app) diffuser(etat.app);
+      if (message.type === 'bonjour' && etat.app) {
+        etat.imagesEnvoyees.clear(); // il n'a pas encore les images de l'habillage
+        diffuser(etat.app);
+      }
       majVoyants();
     } else if (message.type === 'au-revoir') {
       etat.presence[numero] = { vu: 1, plein: false }; // vu très ancien : fermé

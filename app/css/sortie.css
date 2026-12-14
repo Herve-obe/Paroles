@@ -120,6 +120,17 @@
   transition: opacity var(--fondu-titre, .6s) ease, height .35s ease-out;
 }
 .scene .bandeau-incrustation.visible { opacity: 1; }
+/* Habillage par couches (lot 8) : image du cadre, puis filet, sous le texte.
+   Position, image, bord et marges sont posés par rendu-sortie.js. */
+.scene .bandeau-incrustation .cadre-image,
+.scene .bandeau-incrustation .cadre-bord {
+  position: absolute;
+  inset: 0;
+  box-sizing: border-box;
+  pointer-events: none;
+}
+.scene .bandeau-incrustation .cadre-image { display: none; will-change: transform; } /* dessinée à taille réelle puis mise à l'échelle d'un bloc : pas de jointure visible entre les coins */
+.scene .bandeau-incrustation .cadre-bord { display: none; }
 .scene[data-mode="incrustation"] .calque { left: 56px; right: 56px; }
 /* La ligne à chanter est centrée verticalement dans le bandeau. */
 .scene[data-mode="incrustation"] .ligne-sortie { top: 50%; margin-top: -.6em; font-size: calc(68px * var(--echelle-texte, 1)); line-height: 1.2; }

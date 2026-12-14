@@ -12,6 +12,7 @@ require('../app/js/noyau/emission.js');
 require('../app/js/noyau/jeu.js');
 require('../app/js/noyau/edition.js');
 require('../app/js/noyau/table-raccourcis.js');
+require('../app/js/noyau/habillage.js');
 require('../app/js/noyau/preferences.js');
 require('../app/js/noyau/journal.js');
 require('../app/js/noyau/sauvegarde.js');

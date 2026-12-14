@@ -4,7 +4,7 @@ Application locale qui pilote l'affichage des paroles et du jeu depuis la régie
 
 La référence est le cahier des charges : [CDC_Application_Paroles.md](CDC_Application_Paroles.md).
 
-Version 0.8.0 · Édition du 14 décembre 2026. Le numéro de version est affiché en haut à gauche de l'écran opérateur ; l'historique est dans [docs/etat-avancement.md](docs/etat-avancement.md).
+Version 0.8.1 · Édition du 14 décembre 2026. Le numéro de version est affiché en haut à gauche de l'écran opérateur ; l'historique est dans [docs/etat-avancement.md](docs/etat-avancement.md).
 
 > **Version provisoire (lot 7 sur 8).** Disponible : la conduite, l'éditeur de chansons, l'import et l'export `.txt`, le défilement des lignes, les 2 écrans de sortie (prompteur et incrustation), « Noir », la saisie de la proposition, le blocage, la révélation, la correction, les scores des candidats, les jokers, « Rejouer la chanson », les préférences, les raccourcis modifiables, la sauvegarde automatique, le fichier d'émission, le journal, le mode serveur local (plusieurs postes, OBS, vMix, Stream Deck) et l'application à installer, avec les sessions partagées entre postes. À venir : « La même chanson » (lot 8).
 
@@ -117,10 +117,16 @@ Chaque candidat a, pour toute l'émission, 1 joker « 2 mots » et 1 joker « 3 
 
 ## Préférences
 
-Bouton **« Préférences »** du bandeau, quatre onglets. Les changements s'appliquent quand vous cliquez sur « Enregistrer » ; « Annuler » (ou Échap) les abandonne. Les préférences sont gardées sur ce PC, même pour une nouvelle émission, et voyagent dans le fichier d'émission.
+Bouton **« Préférences »** du bandeau, cinq onglets. Les changements s'appliquent quand vous cliquez sur « Enregistrer » ; « Annuler » (ou Échap) les abandonne. Les préférences sont gardées sur ce PC, même pour une nouvelle émission, et voyagent dans le fichier d'émission.
 
 - **Émission** : nom de l'émission (bandeau ; il est propre à l'émission et enregistré avec elle : chaque nouvelle émission s'appelle « Émission JJ/MM », jour et mois du PC) ; éléments affichés : nom de l'émission, artiste, thème et nom du candidat sur l'écran titre, ligne suivante atténuée, aide-mémoire des raccourcis, aperçus des écrans de sortie.
 - **Écrans de sortie** : mode de chaque écran (prompteur ou incrustation), nombre de lignes, taille du texte (automatique, ou fixe de 50 à 150 %), fond de l'incrustation et du bandeau, couleurs du jeu (proposé, bloqué, juste, faux), durées du fondu du titre et du défilement.
+- **Habillage** (écran d'incrustation seulement, le prompteur ne change pas) : le bandeau est fait de couches, de bas en haut : le fond de l'incrustation, l'image du cadre, le bord, puis le texte. Un aperçu suit chaque réglage.
+  - **Image du cadre** : « Choisir une image… » (PNG avec transparence, ou WebP, JPEG ; 1,5 Mo et 1920 × 1080 px au plus), « Cadre d'essai » (cartouche violet livré avec Paroles, pour essayer), « Retirer l'image » (retour à la couleur unie du bandeau). Pas de vidéo : c'est un choix, pour garder la fluidité sur un PC modeste.
+  - **Ajustement** : « Étirer » (remplit le cadre), « Ajuster » (garde les proportions), « Bords préservés » (les coins restent intacts quand le bandeau grandit pendant le jeu ; indiquez la taille des coins de l'image, en pixels).
+  - **Bord** : aucun (il est déjà dans l'image), filet (couleur, épaisseur), halo (couleur, taille), ou les deux ; arrondi des coins. Un halo n'est propre qu'en source transparente (OBS, vMix, fill et key) : avec un fond vert ou magenta détouré, préférez le filet.
+  - **Position**, en pixels de l'image 1920 × 1080 : distance au bord gauche, distance au bas, largeur, hauteur pour 1 ligne, marge du texte.
+  - L'image est gardée sur ce PC et dans le fichier d'émission : une émission ouverte sur un autre poste retrouve son habillage.
 - **Jeu** : nombre de jokers « 2 mots » et « 3 propositions » par candidat (0 à 5), choix proposé à « Rejouer la chanson », accents tolérants ou stricts, « Réinitialiser les jokers ».
 - **Raccourcis** : voir ci-dessous.
 

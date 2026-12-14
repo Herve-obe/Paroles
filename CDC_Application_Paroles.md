@@ -115,6 +115,16 @@ Une seule fenêtre en 1920 × 1080, en trois zones :
 - Rien d'autre ne s'affiche sur un écran de sortie : pas de curseur, pas de bouton une fois en plein écran.
 - Si un écran de sortie est fermé ou rechargé, il retrouve automatiquement l'affichage en cours à sa réouverture.
 
+#### 3.2.1 Habillage de l'incrustation par couches (décision du 14 décembre 2026, lot 8)
+
+- L'écran d'incrustation est composé de couches, de bas en haut : le fond (noir, vert, bleu, magenta, ou transparent pour OBS et vMix) ; le cadre du bandeau, une image fournie par l'équipe graphique ou, sans image, la couleur unie du bandeau ; le bord (aucun, filet de couleur, halo, filet et halo) ; le texte. Le prompteur ne change pas.
+- Onglet « Habillage » des préférences : « Choisir une image… », « Cadre d'essai » (cartouche violet générique livré avec l'application, pour essayer sans attendre les fichiers), « Retirer l'image » ; ajustement, bord, arrondi, position et marge du texte ; un aperçu de l'incrustation suit chaque réglage.
+- **Ajustement :** « Étirer » remplit le cadre ; « Ajuster » garde les proportions ; « Bords préservés » garde les coins intacts et n'étire que les côtés et le centre (le bandeau grandit pendant le jeu sans déformer les coins arrondis).
+- **Sobriété, pour un PC de diffusion modeste** (demande du formateur) : pas de vidéo ; une image de 1,5 Mo et de 1920 × 1080 px au plus ; halo de 40 px au plus ; l'image est décodée une seule fois par écran et envoyée une seule fois aux écrans de sortie (les messages d'affichage ne portent que son empreinte) ; en mode serveur, le serveur la garde pour les écrans qui arrivent.
+- Les images sont gardées dans la base du navigateur (IndexedDB) de l'écran opérateur et dans le fichier d'émission, pour ouvrir l'émission sur un autre poste avec son habillage.
+- Un halo ou des bords adoucis ne sont propres qu'en source transparente (OBS, vMix, sortie fill et key) ; avec un fond vert ou magenta détouré par chroma key, préférer le filet.
+- Reste à venir au lot 8 avec la charte des étudiants : leur police, les cadres des scores, des thèmes et des chansons, et le choix des thèmes à l'écran, sur le même principe de couches.
+
 ### 3.3 Boutons d'étape
 
 L'écran opérateur ne montre en grand que les boutons utiles à l'étape en cours, pour éviter les erreurs :
@@ -326,7 +336,8 @@ Le résultat calculé est **une suggestion** : avant et pendant la révélation,
 | Nombre de lignes affichées, par mode d'écran | 1, 2, 3 | Prompteur : 2 ; incrustation : 1 |
 | Taille du texte | Automatique ou fixe (50 à 150 % de la taille normale ; une ligne trop longue est toujours réduite pour tenir) | Automatique |
 | Fond de l'incrustation | Noir, vert, bleu, magenta (couleur de découpe pour une capture par OBS ou vMix) ; sur fond bleu, le bandeau passe en gris anthracite. Choix disponible dès la version 0.4.1, sous les aperçus | Noir |
-| Fond du bandeau d'incrustation | Couleur libre (opaque) | Bleu nuit |
+| Fond du bandeau d'incrustation | Couleur libre (opaque) ; sert quand le cadre n'a pas d'image (habillage) | Bleu nuit |
+| Habillage de l'incrustation (lot 8, section 3.2.1) | Image du cadre (PNG, WebP ou JPEG, 1,5 Mo et 1920 × 1080 px au plus, pas de vidéo) ou aucune ; ajustement : étirer, ajuster, bords préservés (taille des coins) ; bord : aucun, filet (couleur, 1 à 12 px), halo (couleur, 2 à 40 px), filet et halo ; arrondi des coins (0 à 80 px) ; position (gauche, bas, largeur, hauteur pour 1 ligne) et marge du texte, en pixels de l'image 1920 × 1080 | Aucune image, bord aucun, arrondi 22 px, gauche 90, bas 70, largeur 1740, hauteur 140, marge 56 (aspect des versions précédentes) |
 | Couleurs | Proposé, bloqué, juste, faux (la correction prend la couleur « juste ») | Jaune, bleu, vert, rouge |
 | Durée du fondu du titre | 0 à 2 s | 0,6 s |
 | Durée du défilement des lignes | 0 à 1 s (0 = affichage sec) | 0,35 s |
@@ -336,7 +347,7 @@ Le résultat calculé est **une suggestion** : avant et pendant la révélation,
 
 Les couleurs et la typographie forment un thème propre à l'émission de l'école : **ne pas reproduire l'habillage ni le logo du programme télévisé**.
 
-Fenêtre « Préférences » (lot 6) : quatre onglets (Émission, Écrans de sortie, Jeu, Raccourcis). Les changements s'appliquent à « Enregistrer » ; « Annuler » ou Échap les abandonne (confirmation s'il y en a) ; « Valeurs par défaut (hors raccourcis) » remet tout à sa valeur de départ sauf les touches. L'onglet « Jeu » a aussi le bouton « Réinitialiser les jokers ». Les préférences sont gardées dans le navigateur (elles valent pour toutes les émissions de ce PC) et dans le fichier d'émission. Les noms et le nombre de candidats restent dans « Candidats et scores… » de la conduite.
+Fenêtre « Préférences » (lot 6) : cinq onglets (Émission, Écrans de sortie, Habillage depuis le lot 8, Jeu, Raccourcis). Les changements s'appliquent à « Enregistrer » ; « Annuler » ou Échap les abandonne (confirmation s'il y en a) ; « Valeurs par défaut (hors raccourcis) » remet tout à sa valeur de départ sauf les touches. L'onglet « Jeu » a aussi le bouton « Réinitialiser les jokers ». Les préférences sont gardées dans le navigateur (elles valent pour toutes les émissions de ce PC) et dans le fichier d'émission. Les noms et le nombre de candidats restent dans « Candidats et scores… » de la conduite.
 
 ### 11.1 Raccourcis clavier
 
@@ -401,6 +412,7 @@ Dans les préférences, un onglet « Raccourcis » permet de les modifier :
 10. Scores : tout ou rien, valeur saisie pour « La même chanson », points retirés par « Annuler », chanson rejouée comptée une fois, ajustement, remise à zéro (10.1).
 11. Sélection dans la conduite : Maj+clic donne toutes les chansons entre deux, dans l'ordre affiché et avec le filtre de thème (3.1).
 12. Plusieurs passages à trou (lot 8) : acceptés à l'import et dans l'éditeur ; un seul jeu pour tous les mots cachés (tout ou rien) ; pendant le jeu, seules les lignes qui ont des mots cachés s'affichent ; une ligne en clair entre deux passages garde sa ponctuation et l'étape « Défilement » (4.1, 5).
+13. Habillage (lot 8) : réglages du cadre ramenés dans leurs bornes ; images refusées (vidéo, plus de 1,5 Mo, plus de 1920 × 1080) ; styles des couches (couleur unie, étirer, ajuster, bords préservés, filet, halo) ; images dans le fichier d'émission ; image rejouée par le serveur aux écrans qui arrivent (3.2.1).
 
 ---
 
@@ -502,7 +514,8 @@ Décision du formateur du 10 décembre 2026 (version 0.7.2) : à chaque livraiso
 Retours du formateur et des étudiants après l'essai de la version 0.7.2 (14 décembre 2026), lot 8 ; « La même chanson » passe au lot 9 (14) :
 
 - **plusieurs passages à trou** dans une même chanson, même s'ils ne se suivent pas : choix « a » du formateur, une seule proposition pour l'ensemble des mots cachés (tout ou rien, jokers et fausses propositions sur l'ensemble) ; pendant le jeu, les écrans ne montrent que les lignes qui ont des mots cachés (4.1, 4.2, 5) ; réalisé dans la 0.8.0 ;
-- **habillage de l'incrustation** aux couleurs des cartons des étudiants : cartouche violet, contour blanc avec léger halo, même police ; pas de grand fond violet étoilé, le fond d'incrustation reste celui des préférences ; seul l'écran d'incrustation change, le prompteur reste en noir et blanc, bien lisible pour le candidat (3.2) ; en attente de la charte graphique précise (police et son fichier, couleurs exactes, positions communes à tous les cartons) demandée au formateur des étudiants chargés des visuels ;
+- **habillage de l'incrustation** aux couleurs des cartons des étudiants : cartouche violet, contour blanc avec léger halo, même police ; pas de grand fond violet étoilé, le fond d'incrustation reste celui des préférences ; seul l'écran d'incrustation change, le prompteur reste en noir et blanc, bien lisible pour le candidat (3.2) ; en attente de la charte graphique précise (police et son fichier, couleurs des textes, fichiers des cadres, positions communes à tous les cartons) demandée au formateur des étudiants chargés des visuels ;
+- **habillage par couches** (proposition du formateur, même jour) : le cadre est un fichier image fourni par l'équipe graphique, posé sous le texte, avec ajustement (étirer, ajuster, bords préservés) et bord réglable (filet, halo, les deux) ; à la demande du formateur, les possibilités sont restreintes pour la fluidité et la stabilité sur un PC modeste : pas de vidéo, image de 1,5 Mo au plus (3.2.1, 11) ; réalisé dans la 0.8.1 pour le bandeau des paroles, avec un cadre d'essai ;
 - **scores** : le chiffre en blanc dans les cadres violets des cartons, dessinés par l'application (position réglable, cadre désactivable si le carton est déjà dessous), candidat 1 à gauche, candidat 2 à droite ; les noms vont dans les bandeaux jaunes des cartons (10.1) ; positions selon la charte ;
 - **choix des thèmes** : en régie, l'opérateur choisit 3 thèmes et 2 chansons par thème, puis envoie à l'écran ; les 3 thèmes s'affichent un par un ; le thème désigné par le candidat passe en surbrillance, les deux autres deviennent légèrement transparents ; on attend la validation du candidat : le thème choisi clignote un court instant, les deux autres disparaissent, il monte en haut et les 2 cartouches de chanson (titre, « Artiste - année ») arrivent dessous ; l'opérateur clique sur la chanson choisie, qui est chargée dans le jeu, prête pour « Afficher le titre » ; une année par chanson (clé `annee` du `.txt`, case « Année » de l'éditeur).
 

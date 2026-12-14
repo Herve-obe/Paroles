@@ -158,13 +158,68 @@
     const paroles = div('calque calque-paroles');
     const statut = div('statut-sortie');
     paroles.appendChild(statut);
+    // Incrustation (lot 8) : couches du cadre sous le texte : image, puis filet.
+    const image = mode === 'incrustation' ? div('cadre-image') : null;
+    const bord = mode === 'incrustation' ? div('cadre-bord') : null;
+    if (image) cadre.append(image, bord);
     cadre.append(titre, paroles);
     scene.appendChild(cadre);
     scene.etatRendu = {
-      mode, cadre, titre, paroles, statut, lignes: new Map(), cleTitre: null, cleStatut: null,
+      mode, cadre, titre, paroles, statut, image, bord, cleHabillage: null, lignes: new Map(), cleTitre: null, cleStatut: null,
       minuteurTitre: null, minuteurParoles: null, minuteurStatut: null, dernierCourant: null
     };
     return scene.etatRendu;
+  }
+
+  /*
+   * Images de l'habillage (lot 8), décodées une seule fois par fenêtre :
+   * empreinte → adresse locale (blob:). L'écran opérateur les envoie une
+   * fois ; les messages « etat » ne portent que l'empreinte.
+   */
+  const IMAGES = new Map();
+
+  /** Enregistre une image (texte « data:… ») sous son empreinte ; vrai si elle est nouvelle. */
+  function definirImage(empreinte, donnees) {
+    if (IMAGES.has(empreinte)) return false;
+    try {
+      const virgule = donnees.indexOf(',');
+      const type = /^data:([^;,]+)/.exec(donnees)[1];
+      const binaire = atob(donnees.slice(virgule + 1));
+      const octets = new Uint8Array(binaire.length);
+      for (let i = 0; i < binaire.length; i += 1) octets[i] = binaire.charCodeAt(i);
+      const url = URL.createObjectURL(new Blob([octets], { type }));
+      IMAGES.set(empreinte, url);
+      // Décodage d'avance : le premier affichage ne saccade pas.
+      const img = new Image();
+      img.src = url;
+      if (img.decode) img.decode().catch(() => {});
+      return true;
+    } catch (e) {
+      return false; // image abîmée : le cadre garde sa couleur unie
+    }
+  }
+
+  /**
+   * Habillage du bandeau d'incrustation : position, image, bord, marges du
+   * texte. Rien n'est touché si les réglages n'ont pas changé.
+   */
+  function appliquerHabillage(r, prefs) {
+    const H = racine.Paroles && racine.Paroles.habillage;
+    if (!H || !r.image) return null;
+    const c = H.normaliserCadre(prefs.habillage && prefs.habillage.bandeau);
+    const url = c.image ? IMAGES.get(c.image.empreinte) || null : null;
+    const fond = prefs.fondBandeau || '#14213d';
+    const cle = JSON.stringify([c, url, fond]);
+    if (r.cleHabillage === cle) return c;
+    r.cleHabillage = cle;
+    const st = H.styles(c, url, fond);
+    Object.assign(r.cadre.style, st.cadre);
+    Object.assign(r.image.style, st.image);
+    Object.assign(r.bord.style, st.bord);
+    Object.assign(r.titre.style, st.texte);
+    Object.assign(r.paroles.style, st.texte);
+    r.cadre.classList.toggle('avec-image', !!url);
+    return c;
   }
 
   /** Texte des points : « 1 point », « 120 points ». */
@@ -419,12 +474,15 @@
     scene.style.setProperty('--fondu-paroles', duree + 's');
     const nombre = nombreDeLignes(prefs, mode);
     if (mode === 'incrustation') {
+      // Habillage par couches (lot 8) : la hauteur pour 1 ligne est réglable.
+      const habillage = appliquerHabillage(r, prefs);
+      const base = (habillage ? habillage.hauteur : HAUTEUR_BANDEAU[1]) * echelleTexte;
       // Le bandeau s'agrandit le temps du jeu pour montrer toutes les lignes du trou (et le statut).
       const surLeTrou = a.type === 'paroles' && a.lignes.length && a.lignes[0].role === 'trou';
-      const hauteur = (surLeTrou
-        ? HAUTEUR_BANDEAU[1] + (a.lignes.length - 1) * PAS_TROU.incrustation + (a.statut ? RANG_STATUT.incrustation : 0)
-        : a.type === 'propositions' ? HAUTEUR_VERSIONS // le bandeau s'agrandit pour les 3 versions
-          : (HAUTEUR_BANDEAU[nombre] || HAUTEUR_BANDEAU[1])) * echelleTexte;
+      const hauteur = surLeTrou
+        ? base + ((a.lignes.length - 1) * PAS_TROU.incrustation + (a.statut ? RANG_STATUT.incrustation : 0)) * echelleTexte
+        : a.type === 'propositions' ? base + (HAUTEUR_VERSIONS - HAUTEUR_BANDEAU[1]) * echelleTexte // le bandeau s'agrandit pour les 3 versions
+          : base + ((HAUTEUR_BANDEAU[nombre] || HAUTEUR_BANDEAU[1]) - HAUTEUR_BANDEAU[1]) * echelleTexte;
       r.cadre.style.height = hauteur + 'px';
     }
     // Couleurs du jeu (réglables au lot 6).
@@ -470,5 +528,5 @@
     scene.style.transform = 'translate(' + decalageX + 'px, ' + decalageY + 'px) scale(' + echelle + ')';
   }
 
-  Paroles.renduSortie = { LARGEUR, HAUTEUR, dessiner, mettreALEchelle, ajusterTailles, texteVisible };
+  Paroles.renduSortie = { LARGEUR, HAUTEUR, dessiner, mettreALEchelle, ajusterTailles, texteVisible, definirImage, imageDisponible: (e) => IMAGES.has(e) };
 })(typeof globalThis !== 'undefined' ? globalThis : window);

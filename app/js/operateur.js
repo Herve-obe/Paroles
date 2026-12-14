@@ -115,6 +115,8 @@
       P.raccourcis.definirTable(app.preferences.raccourcis);
       P.memoire.enregistrerPreferences(app.preferences);
       app.rafraichir();
+      // Les images de l'habillage qui ne servent plus sont oubliées (lot 8).
+      if (app.imagesChargees) P.images.nettoyer(app.preferences);
     },
 
     /** L'émission a-t-elle changé depuis le dernier enregistrement dans un fichier ? */
@@ -508,4 +510,10 @@
   const reprise = P.memoire.preparerReprise(app);
   app.rafraichir();
   P.memoire.proposerReprise(app, reprise);
+  // Images de l'habillage (lot 8) : lues dans la base du navigateur, puis
+  // envoyées aux écrans de sortie avec l'affichage en cours.
+  P.images.charger().then(() => {
+    app.imagesChargees = true;
+    app.rafraichir();
+  });
 })(typeof globalThis !== 'undefined' ? globalThis : window);

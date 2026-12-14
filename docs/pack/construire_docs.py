@@ -237,6 +237,22 @@ def histoire_mode_d_emploi(captures):
         'Les touches frappées sur un écran de sortie agissent sur l\'écran opérateur (Espace : ligne suivante).',
         'Page web de secours : si le navigateur bloque la fenêtre, autoriser les fenêtres pop-up pour cette page.',
     ])
+    h += [CondPageBreak(300), h2('6.3 Habillage de l\'incrustation (couches)'),
+          P('L\'écran d\'incrustation est fait de couches, de bas en haut : le fond de l\'incrustation, l\'image du cadre (ou, sans image, '
+            'la couleur unie du bandeau), le bord, puis le texte. Le prompteur ne change pas. Tout se règle dans <b>Préférences</b>, onglet '
+            '<b>Habillage</b>, avec un aperçu en direct.')]
+    h += fig('sortie-incrustation-habillage', 'incrustation avec le cadre d\'essai : coins préservés et léger halo', hauteur_max=200)
+    h += [tableau(['Réglage', 'Effet'], [
+        ['Image du cadre', '« Choisir une image… » : PNG avec transparence (ou WebP, JPEG), 1,5 Mo et 1920 × 1080 px au plus. « Cadre d\'essai » : '
+         'cartouche violet livré avec Paroles. « Retirer l\'image » : retour à la couleur unie.'],
+        ['Ajustement', 'Étirer (remplit le cadre), Ajuster (garde les proportions), Bords préservés (les coins restent intacts quand le '
+         'bandeau grandit pendant le jeu ; indiquer la taille des coins de l\'image, en pixels).'],
+        ['Bord', 'Aucun (déjà dans l\'image), filet (couleur, 1 à 12 px), halo (couleur, 2 à 40 px), filet et halo ; arrondi des coins (0 à 80 px).'],
+        ['Position', 'En pixels de l\'image 1920 × 1080 : distance au bord gauche, au bas, largeur, hauteur pour 1 ligne, marge du texte.'],
+    ], [22, 78], premiere_gras=True),
+        encadre('Sobriété et découpe', 'Pas de vidéo : c\'est un choix, pour garder la fluidité sur un PC de diffusion modeste. Un halo ou des '
+                'bords adoucis ne sont propres qu\'en source transparente (OBS, vMix, sortie fill et key) ; avec un fond vert ou magenta '
+                'détouré, préférer le filet. L\'image est gardée sur le PC et dans le fichier d\'émission.', 'info')]
 
     # 7. Dérouler une chanson ----------------------------------------------
     h += [PageBreak(), h1('7. Dérouler une chanson'), h2('7.1 Charger, afficher le titre, commencer')]
@@ -312,7 +328,7 @@ def histoire_mode_d_emploi(captures):
 
     # 10. Préférences -------------------------------------------------------
     h += [PageBreak(), h1('10. Préférences'),
-          P('Bouton <b>Préférences</b> du bandeau, quatre onglets. Les changements s\'appliquent avec « Enregistrer » ; « Annuler » (ou Échap) '
+          P('Bouton <b>Préférences</b> du bandeau, cinq onglets. Les changements s\'appliquent avec « Enregistrer » ; « Annuler » (ou Échap) '
             'les abandonne. Les préférences sont gardées sur ce PC, même pour une nouvelle émission, et voyagent dans le fichier d\'émission. '
             '« Valeurs par défaut (hors raccourcis) » remet tout à sa valeur de départ, sauf les touches.'),
           tableau(['Onglet', 'Réglages'], [
@@ -320,11 +336,13 @@ def histoire_mode_d_emploi(captures):
                'l\'émission, artiste, thème et candidat sur l\'écran titre, ligne suivante atténuée, aide-mémoire, aperçus.'],
               ['Écrans de sortie', 'Mode de chaque écran (prompteur ou incrustation), nombre de lignes, taille du texte (automatique ou 50 à 150 %), '
                'fond de l\'incrustation et du bandeau, couleurs du jeu (proposé, bloqué, juste, faux), durées du fondu du titre et du défilement.'],
+              ['Habillage', 'Cadre du bandeau d\'incrustation : image, ajustement, bord, arrondi, position, marge du texte, avec aperçu (chapitre 6.3).'],
               ['Jeu', 'Jokers « 2 mots » et « 3 propositions » par candidat (0 à 5), choix proposé à « Rejouer la chanson », accents tolérants '
                'ou stricts, « Réinitialiser les jokers ».'],
               ['Raccourcis', 'Touches de chaque action (chapitre 15).'],
           ], [20, 80], premiere_gras=True)]
     h += fig('preferences-ecrans', 'Préférences, onglet « Écrans de sortie »', hauteur_max=250)
+    h += fig('preferences-habillage', 'Préférences, onglet « Habillage » : cadre d\'essai et aperçu de l\'incrustation', hauteur_max=250)
 
     # 11. Sauvegarde --------------------------------------------------------
     h += [PageBreak(), h1('11. Sauvegarde, fichier d\'émission et journal')]
@@ -652,6 +670,11 @@ def histoire_protocole():
         ('Raccourcis : changer « Ligne suivante » vers une autre touche, puis recharger.', 'Nouvelle touche active et conservée.'),
         ('Attribuer une touche déjà utilisée.', 'Conflit signalé (« Remplacer » ou « Annuler »).'),
         ('Rétablir les touches par défaut ; Valeurs par défaut.', 'Retour aux réglages d\'origine.'),
+        ('Habillage : « Cadre d\'essai », Enregistrer, dérouler une chanson jusqu\'à la saisie.', 'Cadre violet à l\'incrustation ; coins intacts quand le bandeau grandit ; prompteur inchangé.'),
+        ('Habillage : choisir le PNG des étudiants, régler ajustement, bord et position.', 'Aperçu fidèle ; rendu identique à l\'antenne ; texte bien placé dans le cadre.'),
+        ('Habillage : choisir une vidéo ou une image de plus de 1,5 Mo.', 'Refus avec un message clair ; rien ne change.'),
+        ('Sur le PC de diffusion, avec l\'image des étudiants : défilement rapide pendant 5 min, saisie, révélation.', 'Défilement fluide, aucune saccade ni retard visible.'),
+        ('Recharger l\'écran d\'incrustation ; ouvrir l\'émission enregistrée sur un autre poste.', 'L\'image revient seule ; l\'habillage suit l\'émission.'),
     ])
     h += pr.titre('10. Sauvegarde, fichier d\'émission et journal')
     h += pr.tests('H', [
@@ -840,7 +863,8 @@ def histoire_suggestions():
               ['Installeur non signé', 'Avertissement SmartScreen à l\'installation', '« Exécuter quand même »'],
               ['Installeur pour Windows seulement', 'Pas d\'application installée sur Mac', 'Page web de secours dans Chrome ou Edge'],
               ['Ni son ni synchronisation automatique (hors périmètre du cahier des charges)', 'L\'opérateur suit le chant à l\'oreille', 'Raccourcis et Stream Deck pour un défilement réactif'],
-              ['« La même chanson » sans affrontement des candidats', 'Pas de déroulé dédié', 'Valeur de points saisie à la main (lot 8 prévu)'],
+              ['« La même chanson » sans affrontement des candidats', 'Pas de déroulé dédié', 'Valeur de points saisie à la main (lot 9 prévu)'],
+              ['Habillage : pas de vidéo, image de 1,5 Mo au plus', 'Cadre fixe, pas d\'animation', 'Choix de sobriété pour le PC de diffusion ; image PNG optimisée'],
               ['Pas de sortie SDI ni NDI directe', 'Incrustation key / fill dépendante d\'OBS ou vMix', 'Source navigateur transparente, sortie DeckLink par vMix ou OBS'],
               ['Un seul pilote par session', 'Pas de double opérateur simultané', 'Poste opérateur de secours et « Prendre la main »'],
               ['Reconnaissance limitée au sous-réseau', 'Session invisible depuis un autre réseau', 'Saisie manuelle de l\'adresse de l\'hôte'],
@@ -852,13 +876,14 @@ def histoire_suggestions():
 
     sections = [
         ('3.1 Jeu', 'J', [
-            ('« La même chanson » : affrontement des candidats', 'Déroulé dédié à deux candidats sur la même chanson (prévu au lot 8).', 'Fidélité au jeu, moins de manipulations', 'Moyen'),
-            ('Choix des thèmes à l\'antenne', 'Écran des thèmes proposés au candidat, sélection affichée.', 'Habillage plus vivant', 'Moyen'),
+            ('« La même chanson » : affrontement des candidats', 'Déroulé dédié à deux candidats sur la même chanson (prévu au lot 9).', 'Fidélité au jeu, moins de manipulations', 'Moyen'),
+            ('Choix des thèmes à l\'antenne', 'Écran des thèmes proposés au candidat, sélection affichée (en cours au lot 8).', 'Habillage plus vivant', 'Moyen'),
             ('Révélation mot par mot temporisée', 'Les mots passent au vert ou au rouge un par un, cadence réglable.', 'Suspense à l\'antenne', 'Faible'),
             ('Historique par candidat', 'Chansons jouées, résultats et jokers par candidat, imprimable.', 'Suivi et montage', 'Faible'),
         ]),
         ('3.2 Affichage et habillage', 'A', [
-            ('Habillage personnalisé', 'Logo de l\'école, couleurs et police du bandeau choisis par l\'équipe graphique.', 'Identité visuelle du tournage', 'Moyen'),
+            ('Habillage personnalisé, suite', 'Police de l\'équipe graphique, cadres des scores, des thèmes et des chansons (cadre du bandeau livré en 0.8.1).', 'Identité visuelle du tournage', 'Moyen'),
+            ('Cadres animés (vidéo)', 'Vidéo en boucle avec couche alpha à la place d\'une image, si le PC de diffusion le permet.', 'Habillage plus vivant', 'Moyen'),
             ('Animations du bandeau', 'Entrée et sortie du bandeau (fondu, glissé) réglables.', 'Rendu plus soigné', 'Faible'),
             ('Écran d\'attente', 'Image ou texte affiché entre deux chansons à la place du noir.', 'Moins d\'écran vide', 'Faible'),
             ('Aperçu plein format', 'Agrandir un aperçu de l\'écran opérateur d\'un clic.', 'Contrôle fin sans regarder la sortie', 'Faible'),

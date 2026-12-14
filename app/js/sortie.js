@@ -51,6 +51,13 @@
   const liaison = P.liaison.creer((message) => {
     if (message.type === 'pilote' || message.type === 'action') return; // pour l'écran opérateur seulement
     if (message.type === 'etat') afficher(message);
+    else if (message.type === 'image') {
+      // Image de l'habillage (lot 8) : décodée une fois, puis l'affichage en cours la montre.
+      if (typeof message.empreinte === 'string' && typeof message.donnees === 'string' &&
+        P.renduSortie.definirImage(message.empreinte, message.donnees) && dernier) {
+        P.renduSortie.dessiner(scene, dernier, numero);
+      }
+    }
     else if (message.type === 'appel') signalerPresence(); // l'opérateur vient de (re)démarrer
     else if (message.type === 'fermer' && message.ecran === numero) window.close(); // clic sur le voyant
   }, { role: 'sortie', ecran: numero });

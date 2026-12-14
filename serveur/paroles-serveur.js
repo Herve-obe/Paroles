@@ -51,7 +51,8 @@ const TYPES = {
 };
 
 const DELAI_PILOTE = 10000;  // ms : le pilote qui recharge sa page retrouve la main
-const TAILLE_MAX = 1024 * 1024; // un message ne dépasse pas 1 Mo
+const TAILLE_MAX = 3 * 1000 * 1000; // un message ne dépasse pas 3 Mo (image d'habillage de 1,5 Mo au plus, lot 8)
+const IMAGES_MAX = 8;               // images d'habillage gardées pour les écrans qui arrivent
 
 /** Adresses IPv4 du PC sur le réseau local (ex. 172.23.0.12). */
 function adressesLocales() {
@@ -85,6 +86,7 @@ function creer(options) {
   let pilote = null;         // id du client opérateur qui pilote
   let piloteParti = 0;       // heure où le pilote s'est déconnecté (pour le délai)
   let dernierEtat = null;    // dernier affichage envoyé par le pilote (pour les nouveaux écrans)
+  const images = new Map();  // images d'habillage envoyées par le pilote (lot 8), par empreinte
   let port = 0;
 
   function envoyerA(client, message) {
@@ -155,8 +157,10 @@ function creer(options) {
       // Le premier écran opérateur pilote ; le pilote qui recharge sa page garde la main.
       if (!piloteActif() || pilote === id) pilote = id;
       annoncerPilote();
-    } else if (dernierEtat) {
-      envoyerA(client, dernierEtat); // un écran qui arrive affiche tout de suite l'état en cours
+    } else {
+      // Un écran qui arrive reçoit les images de l'habillage, puis l'état en cours.
+      images.forEach((m) => envoyerA(client, m));
+      if (dernierEtat) envoyerA(client, dernierEtat);
     }
 
     const veille = setInterval(() => { try { res.write(': veille\n\n'); } catch (e) { /* fermé */ } }, 15000);
@@ -184,6 +188,11 @@ function creer(options) {
       // Seul le pilote parle aux écrans de sortie.
       if (id !== pilote) { repondre(res, 409, 'Cet écran opérateur ne pilote pas.'); return; }
       if (message && message.type === 'etat') dernierEtat = message;
+      if (message && message.type === 'image' && typeof message.empreinte === 'string') {
+        images.delete(message.empreinte);
+        images.set(message.empreinte, message);
+        if (images.size > IMAGES_MAX) images.delete(images.keys().next().value);
+      }
       diffuser('sortie', message, id);
       // Les autres onglets du même PC n'en ont pas besoin ; les écrans opérateur ne reçoivent rien de lui.
     } else {

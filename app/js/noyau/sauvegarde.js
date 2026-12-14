@@ -47,21 +47,42 @@
 
   /* ----- Fichier d'émission ----- */
 
-  /** Texte du fichier d'émission (.json). */
-  function versFichier(emission, preferences, version, date) {
-    return JSON.stringify({
+  /**
+   * Texte du fichier d'émission (.json).
+   * @param {object} [images] images de l'habillage (lot 8) : { empreinte: « data:… » } ;
+   *   elles voyagent avec l'émission, pour l'ouvrir sur un autre poste.
+   */
+  function versFichier(emission, preferences, version, date, images) {
+    const donnees = {
       schema: SCHEMA,
       application: APPLICATION,
       version: version || '',
       enregistre: (date || new Date()).toISOString(),
       emission,
       preferences
-    }, null, 2);
+    };
+    if (images && Object.keys(images).length) donnees.images = images;
+    return JSON.stringify(donnees, null, 2);
+  }
+
+  /**
+   * Images de l'habillage lues dans un fichier : seules les images dont
+   * l'empreinte correspond à leur contenu sont gardées (fichier abîmé ou
+   * modifié à la main : l'image est ignorée, le cadre revient à sa couleur).
+   */
+  function lireImages(source) {
+    const images = {};
+    if (!source || typeof source !== 'object' || !Paroles.habillage) return images;
+    Object.keys(source).forEach((cle) => {
+      const d = source[cle];
+      if (typeof d === 'string' && /^data:image\/(png|webp|jpeg);base64,/.test(d) && Paroles.habillage.empreinte(d) === cle) images[cle] = d;
+    });
+    return images;
   }
 
   /**
    * Relit un fichier d'émission.
-   * @returns {{ok: boolean, emission?: object, preferences?: (object|null), erreurs: string[]}}
+   * @returns {{ok: boolean, emission?: object, preferences?: (object|null), images?: object, erreurs: string[]}}
    *   preferences vaut null si le fichier n'en contient pas.
    */
   function lireFichier(texte) {
@@ -81,6 +102,7 @@
       ok: true,
       emission: normaliserEmission(donnees.emission),
       preferences: donnees.preferences ? Paroles.preferences.normaliser(donnees.preferences) : null,
+      images: lireImages(donnees.images),
       erreurs: []
     };
   }
