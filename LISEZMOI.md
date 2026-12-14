@@ -4,7 +4,7 @@ Application locale qui pilote l'affichage des paroles et du jeu depuis la régie
 
 La référence est le cahier des charges : [CDC_Application_Paroles.md](CDC_Application_Paroles.md).
 
-Version 0.7.2 · Édition du 10 décembre 2026. Le numéro de version est affiché en haut à gauche de l'écran opérateur ; l'historique est dans [docs/etat-avancement.md](docs/etat-avancement.md).
+Version 0.8.0 · Édition du 14 décembre 2026. Le numéro de version est affiché en haut à gauche de l'écran opérateur ; l'historique est dans [docs/etat-avancement.md](docs/etat-avancement.md).
 
 > **Version provisoire (lot 7 sur 8).** Disponible : la conduite, l'éditeur de chansons, l'import et l'export `.txt`, le défilement des lignes, les 2 écrans de sortie (prompteur et incrustation), « Noir », la saisie de la proposition, le blocage, la révélation, la correction, les scores des candidats, les jokers, « Rejouer la chanson », les préférences, les raccourcis modifiables, la sauvegarde automatique, le fichier d'émission, le journal, le mode serveur local (plusieurs postes, OBS, vMix, Stream Deck) et l'application à installer, avec les sessions partagées entre postes. À venir : « La même chanson » (lot 8).
 
@@ -94,8 +94,8 @@ Par défaut, l'écran 1 est le **prompteur** (fond noir, gros caractères, la li
    - si le titre était affiché, il disparaît en fondu et l'écran reste sans paroles pendant l'intro ; « Afficher la première ligne » (ou Espace) lance la ligne 1 ;
    - sinon, la ligne 1 s'affiche directement.
    La ligne à l'antenne est surlignée en jaune, la suivante repérée en pointillés. Sur le prompteur, les lignes défilent du bas vers le haut : la ligne à chanter au milieu, la suivante en dessous, plus petite et plus foncée.
-3. « Ligne suivante » / « Ligne précédente » en suivant le chant. Le passage à trou est encadré en violet, les mots à trouver restent lisibles pour l'opérateur.
-4. Le défilement est libre jusqu'à la fin de la chanson, y compris après le passage à trou (ses mots restent masqués par des `_`). « Saisir la proposition » (ou Entrée), au passage à trou ou plus tard, ouvre une case par mot à trouver, et toutes les lignes du trou s'affichent ensemble sur les écrans de sortie (dans l'incrustation, le bandeau s'agrandit le temps du jeu).
+3. « Ligne suivante » / « Ligne précédente » en suivant le chant. Chaque passage à trou est encadré en violet (« Passage à trou 1 sur 2 »… s'il y en a plusieurs), les mots à trouver restent lisibles pour l'opérateur.
+4. Le défilement est libre jusqu'à la fin de la chanson, y compris après le passage à trou (ses mots restent masqués par des `_`). « Saisir la proposition » (ou Entrée), au passage à trou ou plus tard, ouvre une case par mot à trouver, et toutes les lignes du trou s'affichent ensemble sur les écrans de sortie (dans l'incrustation, le bandeau s'agrandit le temps du jeu). Avec plusieurs passages, toutes les cases de tous les passages s'ouvrent ensemble, et les écrans ne montrent que les lignes qui ont des mots cachés : c'est une seule proposition, révélée en une fois, tout ou rien.
    - Tapez un mot par case : Espace ou Tab passe à la case suivante, Maj+Tab revient à la précédente. **La frappe ne s'affiche pas sur les écrans** : **Entrée valide** la proposition, qui apparaît alors en jaune. Le candidat peut changer d'avis : corrigez, puis Entrée à nouveau. Une case modifiée mais pas encore validée a une bordure orange.
    - « Bloquer » (Ctrl+Entrée ; Entrée seule ne bloque jamais) : les cases sont retenues telles qu'elles sont et la proposition passe en bleu. Les cases vides sont permises (elles compteront fausses). À côté de chaque case, la suggestion « Juste » ou « Faux » : un clic la bascule (faute de frappe, mot mal orthographié mais bien chanté). « Débloquer » (avec confirmation) est réservé aux erreurs.
    - « Révéler le résultat » (R) : d'un coup, les mots justes passent en vert, les faux en rouge (case vide : `_` rouges). Aucun « Bonne réponse » / « Mauvaise réponse » ne s'affiche : les couleurs suffisent. Le résultat est inscrit dans la conduite, pour l'opérateur (« jouée · bonne réponse »).
@@ -207,8 +207,8 @@ Mais le ferry s'en va, et je reste là
 ```
 
 - Seul `titre` est obligatoire. `theme` classe la chanson dans la conduite. Le candidat et les points ne s'écrivent pas dans le fichier : ils se choisissent au moment de jouer. Les anciennes lignes `candidat`, `categorie` et `mode` sont ignorées.
-- Les mots à trouver sont entre crochets. Un seul passage à trou par chanson, sur une ou plusieurs lignes qui se suivent. Un crochet se ferme sur la même ligne et entoure des mots entiers.
-- `faux1` et `faux2` (pour le joker « 3 propositions ») doivent avoir exactement le même nombre de mots que le passage à trou.
+- Les mots à trouver sont entre crochets. Une chanson peut avoir plusieurs passages à trou, séparés par des lignes en clair : tous les mots cachés forment une seule proposition. Un crochet se ferme sur la même ligne et entoure des mots entiers.
+- `faux1` et `faux2` (pour le joker « 3 propositions ») doivent avoir exactement le même nombre de mots que l'ensemble des mots à trouver (tous passages compris).
 - Le détail complet est dans la section 4.2 du cahier des charges.
 
 ## Contenu du dossier

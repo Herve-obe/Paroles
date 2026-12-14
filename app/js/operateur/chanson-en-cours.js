@@ -85,20 +85,23 @@
       zone.appendChild(intro);
     }
 
-    // Lignes, avec le passage à trou dans un cadre.
+    // Lignes, avec chaque passage à trou dans un cadre (plusieurs passages
+    // possibles depuis le lot 8 : « Passage à trou 1 sur 2 »…).
     const trou = P.chanson.passage(chanson);
+    const groupes = P.chanson.passages(chanson);
     const suivante = P.jeu.ligneSuivanteIndex(app.jeu, chanson);
     let cadre = null;
     let elementAntenne = null;
 
     chanson.lignes.forEach((ligne, i) => {
-      const dansTrou = trou && i >= trou.debut && i <= trou.fin;
-      if (dansTrou && i === trou.debut) {
+      const rang = groupes.findIndex((g) => i >= g.debut && i <= g.fin);
+      const dansTrou = rang >= 0;
+      if (dansTrou && i === groupes[rang].debut) {
         cadre = document.createElement('div');
         cadre.className = 'cadre-trou';
         const t = document.createElement('div');
         t.className = 'cadre-trou-titre';
-        t.textContent = 'Passage à trou';
+        t.textContent = groupes.length > 1 ? 'Passage à trou ' + (rang + 1) + ' sur ' + groupes.length : 'Passage à trou';
         cadre.appendChild(t);
         zone.appendChild(cadre);
       }

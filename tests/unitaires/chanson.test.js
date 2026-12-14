@@ -81,10 +81,9 @@ if (typeof require === 'function') require('../charger-noyau.js');
       vrai(v.avertissements.some((e) => e.toLowerCase().indexOf('aucun mot') >= 0));
     });
 
-    test('deux passages à trou séparés : erreur dans l\'analyse du texte', () => {
+    test('deux passages à trou séparés : acceptés depuis le lot 8 (décision du 14 décembre 2026)', () => {
       const analyse = chanson.analyserTexte('une [première]\nnormale\nune [autre]');
-      egal(analyse.erreurs.length, 1);
-      egal(analyse.erreurs[0].ligne, 3);
+      egal(analyse.erreurs, []);
     });
 
     test('chanson complète et correcte : ni erreur ni avertissement', () => {

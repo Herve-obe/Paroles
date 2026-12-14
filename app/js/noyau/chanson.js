@@ -169,16 +169,14 @@
 
   /**
    * Analyse des lignes de paroles numérotées : les lignes vides sont
-   * ignorées, et on vérifie qu'il n'y a qu'un seul passage à trou.
+   * ignorées. Plusieurs passages à trou séparés par des lignes en clair sont
+   * permis (décision du 14 décembre 2026, lot 8) : ils forment un seul jeu.
    * @param {Array<{texte: string, numero: number}>} lignesNumerotees
    * @returns {{lignes: Array, erreurs: Array<{ligne: number, message: string}>}}
    */
   function analyserParoles(lignesNumerotees) {
     const lignes = [];
     const erreurs = [];
-    let indexDernierTrou = -1;
-    let numeroDernierTrou = null;
-    let passageEnErreur = false;
 
     lignesNumerotees.forEach((brute) => {
       const contenu = String(brute.texte).trim();
@@ -189,22 +187,7 @@
         erreurs.push({ ligne: brute.numero, message: analyse.erreur });
         return;
       }
-
-      const index = lignes.length;
       lignes.push({ mots: analyse.mots });
-
-      if (analyse.mots.some((m) => m.aTrouver)) {
-        if (indexDernierTrou >= 0 && indexDernierTrou !== index - 1 && !passageEnErreur) {
-          erreurs.push({
-            ligne: brute.numero,
-            message: 'deuxième passage à trou : il est séparé du précédent (ligne ' + numeroDernierTrou +
-              ') par une ligne sans mot à trouver, or il n\'y a qu\'un seul passage à trou par chanson'
-          });
-          passageEnErreur = true;
-        }
-        indexDernierTrou = index;
-        numeroDernierTrou = brute.numero;
-      }
     });
 
     return { lignes, erreurs };
@@ -321,10 +304,35 @@
     return indices;
   }
 
-  /** Première et dernière ligne du passage à trou (index à partir de 0), ou null. */
+  /**
+   * Première et dernière ligne qui contiennent des mots à trouver (index à
+   * partir de 0), ou null. Avec plusieurs passages, des lignes en clair
+   * peuvent se trouver entre les deux.
+   */
   function passage(chanson) {
     const indices = lignesAvecTrou(chanson);
     return indices.length ? { debut: indices[0], fin: indices[indices.length - 1] } : null;
+  }
+
+  /**
+   * Les passages à trou de la chanson (lot 8) : chaque groupe de lignes à
+   * trou qui se suivent, dans l'ordre. Tous forment un seul jeu.
+   * @returns {Array<{debut: number, fin: number}>}
+   */
+  function passages(chanson) {
+    const groupes = [];
+    lignesAvecTrou(chanson).forEach((i) => {
+      const dernier = groupes[groupes.length - 1];
+      if (dernier && dernier.fin === i - 1) dernier.fin = i;
+      else groupes.push({ debut: i, fin: i });
+    });
+    return groupes;
+  }
+
+  /** Vrai si la ligne (index à partir de 0) contient au moins un mot à trouver. */
+  function ligneATrou(chanson, index) {
+    const ligne = chanson.lignes[index];
+    return !!ligne && ligne.mots.some((m) => m.aTrouver && Paroles.mots.estMot(m.texte));
   }
 
   /**
@@ -382,11 +390,6 @@
       // pour être complétée plus tard ; la conduite la signale « sans trou ».
       avertissements.push('Aucun mot à trouver : la chanson n\'a pas de passage à trou pour le jeu. Marquez les mots à trouver avec « Modifier ».');
     } else {
-      const indices = lignesAvecTrou(chanson);
-      if (indices[indices.length - 1] - indices[0] !== indices.length - 1) {
-        erreurs.push('Il y a deux passages à trou séparés : un seul passage par chanson.');
-      }
-
       const indisponible = ' : le joker « 3 propositions » sera indisponible pour cette chanson.';
       const v1 = verifierFausseProposition(chanson.faux1, nb);
       const v2 = verifierFausseProposition(chanson.faux2, nb);
@@ -418,6 +421,9 @@
     texteParoles,
     motsATrouver,
     passage,
+    passages,
+    lignesAvecTrou,
+    ligneATrou,
     sansTrou,
     verifierFausseProposition,
     troisPropositionsDisponible,

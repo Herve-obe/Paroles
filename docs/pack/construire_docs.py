@@ -169,8 +169,8 @@ def histoire_mode_d_emploi(captures):
         ['Bandeau (haut)', 'Nom de l\'émission, version, voyants des écrans de sortie, Ouvrir un écran de sortie, Noir, Journal, Préférences, '
          'Nouvelle émission, Ouvrir une émission, Enregistrer l\'émission. En session partagée : repère « Mode serveur ».'],
         ['Conduite (gauche)', 'Boutons de la conduite, « En jeu » (candidat et points), « Scores », filtre « Thème », liste des chansons.'],
-        ['Chanson (centre)', 'Lignes de la chanson chargée : ligne à l\'antenne surlignée en jaune, suivante en pointillés, passage à trou '
-         'encadré en violet ; aperçus des deux écrans de sortie et choix du fond de l\'incrustation en bas.'],
+        ['Chanson (centre)', 'Lignes de la chanson chargée : ligne à l\'antenne surlignée en jaune, suivante en pointillés, chaque passage à trou '
+         'encadré en violet (« Passage à trou 1 sur 2 »… s\'il y en a plusieurs) ; aperçus des deux écrans de sortie et choix du fond de l\'incrustation en bas.'],
         ['Étape (droite)', 'Étape en cours et ses boutons, Annuler la dernière action, Arrêter la chanson, proposition du candidat, jokers, '
          'aide-mémoire des raccourcis.'],
     ], [22, 78], premiere_gras=True),
@@ -194,7 +194,8 @@ def histoire_mode_d_emploi(captures):
     h += puces([
         '<b>Nouvelle chanson</b> ou <b>Modifier</b> : titre (obligatoire), artiste, thème, note ; une ligne de texte = une ligne à l\'écran.',
         'Sélectionner à la souris les mots à trouver, puis <b>Marquer comme mots à trouver</b> ; <b>Démarquer</b> retire le marquage. '
-        'Un seul passage à trou par chanson, sur une ou plusieurs lignes qui se suivent.',
+        'Une chanson peut avoir <b>plusieurs passages à trou</b>, séparés par des lignes en clair : tous les mots cachés forment '
+        'une seule proposition (une saisie, une révélation, tout ou rien). L\'éditeur indique le nombre de passages.',
         '<b>Fausses propositions</b> 1 et 2 (joker « 3 propositions ») : l\'éditeur indique le nombre de mots attendu et refuse un nombre différent.',
         '<b>Aperçu</b> : la chanson telle qu\'à l\'écran, avec les « _ ».',
     ])
@@ -209,7 +210,8 @@ def histoire_mode_d_emploi(captures):
     h += [h2('5.4 Format des fichiers .txt'),
           P('Un fichier par chanson, en UTF-8, modifiable dans le Bloc-notes. Seul « titre » est obligatoire. Les mots à '
             'trouver sont entre crochets, fermés sur la même ligne et autour de mots entiers. « faux1 » et « faux2 » '
-            'doivent avoir exactement le même nombre de mots que le passage à trou.'),
+            'doivent avoir exactement le même nombre de mots que l\'ensemble des mots à trouver. Une ligne sans crochet entre '
+            'deux lignes à crochets sépare deux passages à trou.'),
           P('<font face="Mono" size="7.6"># titre: Le café du port<br/># artiste: Les Marées Basses<br/>'
             '# theme: Chansons de bord de mer<br/># faux1: tous les matins d\'hiver que le premier bateau<br/>'
             '# faux2: toutes les nuits d\'automne que le petit navire<br/><br/>'
@@ -251,7 +253,8 @@ def histoire_mode_d_emploi(captures):
     h += fig('operateur-saisie', 'saisie : une case par mot, proposition validée (jaune à l\'antenne)', hauteur_max=240)
     h += puces([
         '<b>Saisir la proposition</b> (ou Entrée) ouvre une case par mot à trouver ; toutes les lignes du trou s\'affichent ensemble sur '
-        'les écrans de sortie (le bandeau d\'incrustation s\'agrandit le temps du jeu).',
+        'les écrans de sortie (le bandeau d\'incrustation s\'agrandit le temps du jeu). Avec plusieurs passages, toutes les cases '
+        's\'ouvrent ensemble et les écrans ne montrent que les lignes qui ont des mots cachés.',
         'Taper un mot par case : Espace ou Tab passe à la case suivante, Maj+Tab revient à la précédente. <b>La frappe ne s\'affiche pas '
         'sur les écrans</b> : <b>Entrée valide</b> la proposition, qui apparaît en jaune. Une case modifiée mais pas encore validée a une bordure orange.',
         'Le candidat change d\'avis : corriger, puis Entrée à nouveau.',
@@ -555,7 +558,7 @@ def histoire_protocole():
           tableau(['Élément', 'Usage dans les tests'], [
               ['Paroles-Setup.exe (lien « latest ») et Paroles-Secours-page-web.zip', 'Installation, secours'],
               ['Deux PC Windows 10 / 11 du VLAN de la régie, deux moniteurs au moins sur l\'un d\'eux', 'Session partagée, plein écran'],
-              ['8 chansons en .txt (paroles réelles de l\'émission, gardées hors du dépôt), dont une sans crochets et une sans fausses propositions', 'Import, jeu, jokers'],
+              ['8 chansons en .txt (paroles réelles de l\'émission, gardées hors du dépôt), dont une sans crochets, une sans fausses propositions et une à deux passages à trou séparés par une ligne en clair', 'Import, jeu, jokers'],
               ['Une clé USB', 'Copie de secours, transfert du fichier d\'émission'],
               ['Carte DeckLink, câbles SDI, mélangeur MVS-3000A, moniteur de forme d\'onde', 'Incrustation key / fill'],
               ['vMix 29 ou OBS 32 sur le PC d\'incrustation', 'Source navigateur transparente'],
@@ -615,6 +618,8 @@ def histoire_protocole():
         ('Ligne suivante après la correction.', 'La suite de la chanson s\'affiche.'),
         ('Pendant une saisie, Annuler la dernière action.', 'Validation annulée à l\'antenne, mots tapés conservés (bordure orange).'),
         ('Arrêter la chanson en cours, confirmer.', 'Écrans vidés, chanson fermée.'),
+        ('Chanson à deux passages : Ligne suivante jusqu\'à la ligne en clair entre les deux.', 'Cadres « Passage à trou 1 sur 2 » et « 2 sur 2 » ; la ligne en clair s\'affiche normalement, étape « Défilement ».'),
+        ('Même chanson : Saisir la proposition, bloquer, révéler.', 'Une case par mot caché des deux passages ; l\'antenne ne montre que les lignes à trou ; une seule révélation, tout ou rien.'),
         ('Charger une autre chanson pendant une chanson.', 'Confirmation demandée avant de changer.'),
         ('Proposition entièrement juste, puis mot mal orthographié mais accepté.', 'Points accordés au candidat (tout ou rien).'),
     ])

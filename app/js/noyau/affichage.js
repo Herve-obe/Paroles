@@ -18,7 +18,8 @@
  * de sortie de faire défiler les lignes au lieu de les redessiner.
  *
  * De la saisie à la révélation (lot 4), les lignes du trou sont envoyées
- * ensemble (rôle 'trou'), et chaque mot porte un « etat » :
+ * ensemble (rôle 'trou') ; avec plusieurs passages (lot 8), seulement les
+ * lignes qui ont des mots cachés, et chaque mot porte un « etat » :
  *   'normal' (hors trou), 'vide' (case vide : « _ »), 'propose' (jaune,
  *   proposition validée), 'bloque' (bleu), 'juste' (vert, le bon mot),
  *   'faux' (rouge, le mot proposé), 'corrige' (vert, le bon mot à la place
@@ -58,15 +59,16 @@
    */
   function lignesDuTrou(chanson, jeu, p) {
     const C = Paroles.chanson;
-    const trou = C.passage(chanson);
     const aTrouver = C.motsATrouver(chanson);
     const evaluation = Paroles.jeu.evaluation(jeu, chanson, p.accents);
     const revele = Paroles.jeu.estRevele(jeu);
     const numero = {}; // « ligne:position » → rang du mot à trouver
     aTrouver.forEach((m, k) => { numero[m.ligne + ':' + m.position] = k; });
 
+    // Seules les lignes qui ont des mots cachés : les lignes en clair entre
+    // deux passages (lot 8) ne s'affichent pas pendant le jeu.
     const lignes = [];
-    for (let index = trou.debut; index <= trou.fin; index += 1) {
+    C.lignesAvecTrou(chanson).forEach((index) => {
       const mots = [];
       chanson.lignes[index].mots.forEach((m, position) => {
         const k = numero[index + ':' + position];
@@ -92,7 +94,7 @@
         }
       });
       lignes.push({ index, role: 'trou', masquer: true, mots });
-    }
+    });
 
     return lignes;
   }
@@ -147,9 +149,8 @@
     }
 
     const nombre = p.ligneSuivante === false ? 1 : p.nbLignes || 2;
-    const trou = Paroles.chanson.passage(chanson);
     const lignes = Paroles.jeu.lignesVisibles(jeu, chanson, nombre).map((index, rang) => {
-      const masquer = !!trou && index >= trou.debut && index <= trou.fin && !Paroles.jeu.estRevele(jeu);
+      const masquer = Paroles.chanson.ligneATrou(chanson, index) && !Paroles.jeu.estRevele(jeu);
       return { index, role: rang === 0 ? 'courante' : 'suivante', masquer, mots: motsAffiches(chanson.lignes[index], masquer) };
     });
     return { noir, type: 'paroles', lignes };

@@ -154,9 +154,9 @@
       liste.textContent = mots.map((m) => m.mot).join(' ');
       infos.appendChild(liste);
       infos.appendChild(document.createTextNode(')'));
-      const valid = P.chanson.valider(chanson);
-      if (valid.erreurs.some((e) => e.indexOf('deux passages') >= 0)) {
-        infos.appendChild(P.dialogues.liste(['Il y a deux passages à trou séparés : un seul passage par chanson.'], 'erreur-texte'));
+      const nbPassages = P.chanson.passages(chanson).length;
+      if (nbPassages > 1) {
+        infos.appendChild(document.createTextNode(', en ' + nbPassages + ' passages : une seule proposition pour l\'ensemble'));
       }
     } else {
       infos.textContent = 'Aucun mot à trouver pour l\'instant.';

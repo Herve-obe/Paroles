@@ -2,7 +2,26 @@
 
 Journal des versions livrées, la plus récente en tête (protocole de livraison, étape 3). Chaque version est construite et testée par la CI ; elle n'est « validée » qu'une fois essayée par Hervé.
 
-## Situation actuelle : 0.7.2
+## Situation actuelle : 0.8.0
+
+Livrée le 14 décembre 2026. Lot 8 (retours des étudiants après l'essai de la 0.7.2), première partie : plusieurs passages à trou dans une chanson.
+
+**Ce qui change**
+
+- Une chanson peut avoir plusieurs passages à trou, même s'ils ne se suivent pas : une ligne en clair entre deux lignes à crochets n'est plus une erreur.
+- Tous les mots cachés forment un seul jeu (choix « a » d'Hervé) : une saisie, un blocage, une révélation, tout ou rien ; jokers et fausses propositions sur l'ensemble.
+- Pendant le jeu, les écrans de sortie ne montrent que les lignes qui ont des mots cachés. Pendant le défilement, une ligne en clair entre deux passages s'affiche normalement (étape « Défilement »).
+- Écran opérateur : un cadre par passage, « Passage à trou 1 sur 2 »… ; l'éditeur indique le nombre de passages.
+
+**Pourquoi** : retours des étudiants transmis par Hervé le 14 décembre 2026 (décision du même jour, cahier des charges section 16).
+
+**Ce qui reste ouvert**
+
+- Lot 8, suite : habillage de l'incrustation aux couleurs des cartons, scores dans les cadres violets, choix des 3 thèmes puis des 2 chansons à l'écran. En attente de la charte graphique précise demandée à Fred (police et fichier, couleurs exactes, positions communes à tous les cartons).
+- Lot 7 : essai en régie avec le protocole de test PDF (installation sur deux postes, pare-feu, session partagée, source vMix ou OBS transparente, Companion).
+- Lot 9 : « La même chanson ». Essais Stream Deck à la fin.
+
+## Version 0.7.2
 
 Livrée le 10 décembre 2026. Lot 7 : pack de livraison et liens « latest », sur le modèle de SynthéGen (demande d'Hervé du 10 décembre 2026).
 

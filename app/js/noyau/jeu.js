@@ -145,10 +145,12 @@
     return Paroles.chanson.motsATrouver(chanson).length;
   }
 
-  /** Vrai si la ligne en cours est dans le passage à trou. */
+  /**
+   * Vrai si la ligne en cours contient des mots à trouver. Une ligne en clair
+   * entre deux passages (lot 8) n'est pas dans le trou.
+   */
   function dansLeTrou(etat, chanson) {
-    const trou = Paroles.chanson.passage(chanson);
-    return !!trou && etat.ligne != null && etat.ligne >= trou.debut && etat.ligne <= trou.fin;
+    return etat.ligne != null && Paroles.chanson.ligneATrou(chanson, etat.ligne);
   }
 
   /**

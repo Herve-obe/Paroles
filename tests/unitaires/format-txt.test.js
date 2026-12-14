@@ -199,9 +199,6 @@ if (typeof require === 'function') require('../charger-noyau.js');
       refuse(['# titre: A', 'la [ ? ] suite'], 2, 'vide');
     });
 
-    test('deux passages à trou séparés par une ligne sans crochet (décision 2)', () => {
-      refuse(['# titre: A', 'une [première] ligne', 'une ligne normale', 'une [autre] ligne'], 4, 'passage');
-    });
 
     test('ligne d\'information sans « : »', () => {
       refuse(['# titre Le café', 'la [suite]'], 1, ':');
