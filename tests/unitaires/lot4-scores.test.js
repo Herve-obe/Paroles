@@ -136,27 +136,38 @@ if (typeof require === 'function') require('../charger-noyau.js');
     });
   });
 
-  groupe('Scores à l\'antenne (retour d\'essai 0.4.2)', () => {
+  groupe('Scores à l\'antenne (retour d\'essai 0.4.2, revu en 0.8.2)', () => {
     const chanson = P.chanson.creer({ titre: 'Essai', lignes: P.chanson.analyserTexte('ligne un\nmoi [tous les soirs]').lignes });
-    const scores = [{ nom: 'Alice', points: 50 }, { nom: 'Bruno', points: 0 }];
+    const candidats = [{ nom: 'Alice', points: 50 }, { nom: 'Bruno', points: 0 }];
+    const sur = { candidats, scores: true, noms: false };
 
-    test('sur demande, les écrans de sortie montrent les scores à la place des paroles', () => {
-      const jeu = P.jeu.appliquer(P.jeu.creer(), chanson, 'commencer');
-      const a = P.affichage.calculer({ chanson, jeu, nbLignes: 2, noir: false, scores, afficherScores: true });
-      egal(a, { noir: false, type: 'scores', scores });
+    test('prompteur : les scores demandés remplacent un écran vide ou le titre', () => {
+      const vide = P.affichage.calculer({ chanson: null, jeu: null, noir: false });
+      egal(P.affichage.pourEcran(vide, 'prompteur', sur), { noir: false, type: 'scores', scores: candidats });
+      const titre = { noir: false, type: 'titre', titre: 'Essai', artiste: '', theme: '', candidat: '' };
+      egal(P.affichage.pourEcran(titre, 'prompteur', sur).type, 'scores');
     });
 
-    test('même sans chanson chargée', () => {
-      egal(P.affichage.calculer({ chanson: null, jeu: null, noir: false, scores, afficherScores: true }).type, 'scores');
+    test('prompteur : jamais à la place des paroles (le candidat garde sa ligne)', () => {
+      const jeu = P.jeu.appliquer(P.jeu.creer(), chanson, 'commencer');
+      const a = P.affichage.calculer({ chanson, jeu, nbLignes: 2, noir: false });
+      egal(P.affichage.pourEcran(a, 'prompteur', sur), a);
+    });
+
+    test('incrustation : le contenu ne change pas (les scores sont dans leurs cadres)', () => {
+      const vide = P.affichage.calculer({ chanson: null, jeu: null, noir: false });
+      egal(P.affichage.pourEcran(vide, 'incrustation', sur), vide);
     });
 
     test('« Noir » reste prioritaire', () => {
-      egal(P.affichage.calculer({ chanson: null, jeu: null, noir: true, scores, afficherScores: true }).noir, true);
+      const vide = P.affichage.calculer({ chanson: null, jeu: null, noir: true });
+      egal(P.affichage.pourEcran(vide, 'prompteur', sur).noir, true);
     });
 
-    test('sans la demande, les paroles restent affichées', () => {
-      const jeu = P.jeu.appliquer(P.jeu.creer(), chanson, 'commencer');
-      egal(P.affichage.calculer({ chanson, jeu, nbLignes: 2, noir: false, scores, afficherScores: false }).type, 'paroles');
+    test('sans la demande, rien ne change', () => {
+      const vide = P.affichage.calculer({ chanson: null, jeu: null, noir: false });
+      egal(P.affichage.pourEcran(vide, 'prompteur', { candidats, scores: false }), vide);
+      egal(P.affichage.pourEcran(vide, 'prompteur', undefined), vide);
     });
   });
 

@@ -105,10 +105,12 @@ async function principal() {
   await capturer(ecrans[0], 'sortie-prompteur-joker3');
   await op.click('#btn-annuler');
 
-  // 6. Scores à l'antenne.
+  // 6. Scores et noms à l'antenne (0.8.2) : leurs cadres sur l'incrustation, par-dessus les paroles.
   await op.click('#btn-scores');
+  await op.click('#btn-noms');
   await capturer(ecrans[1], 'sortie-incrustation-scores');
   await op.click('#btn-scores');
+  await op.click('#btn-noms');
 
   // 7. Fenêtres : éditeur, préférences, candidats et scores, journal.
   await op.click('#btn-arreter');
@@ -128,18 +130,30 @@ async function principal() {
     await op.keyboard.press('Escape');
     await op.waitForSelector('#preferences', { state: 'hidden' });
   }
-  // Habillage (lot 8) : onglet avec le cadre d'essai, puis l'incrustation habillée.
+  // Habillage (lot 8, 0.8.2) : cadre d'essai sur le bandeau, les scores et les noms ;
+  // l'onglet avec la grille et le score du candidat 2 choisi, puis l'incrustation habillée.
   await op.click('#btn-preferences');
   await op.click('#preferences [data-onglet="habillage"]');
-  await op.click('#preferences [data-action="cadreEssai"]');
-  await op.waitForFunction(() => /Cadre d'essai/.test(document.querySelector('#preferences [data-image-etat]').textContent));
+  for (const element of ['bandeau', 'scores', 'noms']) {
+    await op.click('#preferences [data-element="' + element + '"]');
+    await op.click('#preferences [data-action="cadreEssai"]');
+    await op.waitForFunction(() => /Cadre d'essai/.test(document.querySelector('#preferences [data-image-etat]').textContent));
+  }
+  await op.click('#preferences [data-element="scores"]');
+  await op.click('#preferences [data-cible="1"]');
+  await op.check('#preferences [name="grille-visible"]');
   await capturer(op, 'preferences-habillage');
+  await op.uncheck('#preferences [name="grille-visible"]');
   await op.click('#preferences [data-action="enregistrer"]');
   await op.click('#liste-conduite li[data-id] >> nth=0');
   await op.click('#btn-charger');
   await op.click('button[data-action="commencer"]');
   await op.click('button[data-action="ligneSuivante"]');
+  await op.click('#btn-scores');
+  await op.click('#btn-noms');
   await capturer(ecrans[1], 'sortie-incrustation-habillage');
+  await op.click('#btn-scores');
+  await op.click('#btn-noms');
   await op.click('#btn-arreter');
   if (await op.isVisible('#dialogue')) await op.click('#dialogue button.danger, #dialogue button:has-text("Arrêter")');
 

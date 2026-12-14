@@ -34,7 +34,9 @@
     noir: false,         // bouton « Noir » enfoncé
     modeServeur: false,  // page ouverte depuis Paroles-serveur (lot 7)
     pilote: true,        // cet écran opérateur pilote (mode serveur : un seul pilote)
-    scoresAffiches: false, // scores à l'antenne à la place des paroles (bouton « Afficher les scores »)
+    scoresAffiches: false, // scores à l'antenne (bouton « Afficher les scores », touche S)
+    nomsAffiches: false,   // noms des candidats à l'antenne (bouton « Afficher les noms », touche N ; 0.8.2)
+    essai: null,           // préférences en cours de réglage, montrées en direct (onglet « Habillage », 0.8.2)
 
     /** La chanson chargée, ou null. */
     chansonCourante() {
@@ -78,9 +80,9 @@
       if (!P.jeu.estRevele(app.jeu) && P.jeu.estRevele(nouvelEtat)) P.emission.noterJeu(app.emission, chanson.id);
       app.historique.memoriser(app.jeu);
       app.jeu = nouvelEtat;
-      // Une action de jeu ramène les paroles à l'antenne : les scores ne
-      // peuvent pas rester affichés par oubli pendant une chanson.
-      app.scoresAffiches = false;
+      // Depuis la 0.8.2, les scores ne cachent plus les paroles (cadres à part
+      // dans l'incrustation ; sur le prompteur, jamais à la place d'une ligne) :
+      // ils restent à l'antenne jusqu'à ce que l'opérateur les retire.
       app.rafraichir();
       // Après « Saisir la proposition », le curseur est dans la première case ;
       // après « Bloquer », il quitte les cases (les raccourcis R et Maj+R redeviennent actifs).
@@ -248,7 +250,6 @@
       P.emission.definirResultat(app.emission, chanson.id, null);
       app.jeu = P.jeu.creer();
       app.historique.vider();
-      app.scoresAffiches = false;
       app.rafraichir();
       P.dialogues.notifier('Chanson remise au début' + (utilises.length ? (choix === 'garder' ? ' : jokers gardés comme consommés.' : ' : jokers rendus.') : '.'));
     },
@@ -332,7 +333,6 @@
       }
       app.courante = id;
       app.selection = id;
-      app.scoresAffiches = false;
       app.jeu = P.jeu.creer();
       app.historique.vider();
       if (P.emission.etat(app.emission, id) !== 'jouee') P.emission.definirEtat(app.emission, id, 'en_cours');
@@ -383,10 +383,17 @@
       app.rafraichir();
     },
 
-    /** « Afficher les scores » : les scores remplacent les paroles à l'antenne ; un second appui les retire. */
+    /** « Afficher les scores » : cadres des scores à l'antenne ; un second appui les retire. */
     basculerScores() {
       app.scoresAffiches = !app.scoresAffiches;
       app.noter(app.scoresAffiches ? 'Scores à l\'antenne' : 'Scores retirés de l\'antenne');
+      app.rafraichir();
+    },
+
+    /** « Afficher les noms » (0.8.2) : noms des candidats à l'antenne ; un second appui les retire. */
+    basculerNoms() {
+      app.nomsAffiches = !app.nomsAffiches;
+      app.noter(app.nomsAffiches ? 'Noms des candidats à l\'antenne' : 'Noms des candidats retirés de l\'antenne');
       app.rafraichir();
     },
 
@@ -427,6 +434,9 @@
           break;
         case 'scores':
           app.basculerScores();
+          break;
+        case 'noms':
+          app.basculerNoms();
           break;
         case 'ouvrirEcran':
           P.sorties.ouvrir();

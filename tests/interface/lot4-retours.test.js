@@ -228,27 +228,26 @@ describe('Scores de l\'émission (retour d\'essai 0.4.2)', () => {
     assert.match(await operateur.textContent('#liste-conduite li[data-id] >> nth=1'), /La même chanson \(80 points\)/);
   });
 
-  test('« Afficher les scores » (S) : les deux écrans montrent les scores à la place des paroles', async () => {
+  test('« Afficher les scores » (S) : cadres des scores sur l\'incrustation, le prompteur garde ses paroles (0.8.2)', async () => {
     await operateur.keyboard.press('s');
-    await prompteur.waitForFunction(() => /Candidat 1 20 points Candidat 2 80 points/.test(Paroles.renduSortie.texteVisible(document.getElementById('scene'))));
-    await incrustation.waitForFunction(() => /Candidat 1 20 points Candidat 2 80 points/.test(Paroles.renduSortie.texteVisible(document.getElementById('scene'))));
+    await incrustation.waitForFunction(() => / 20 80$/.test(Paroles.renduSortie.texteVisible(document.getElementById('scene'))));
+    assert.match(await incrustation.textContent('#scene .element-scores[data-candidat="1"]'), /^20$/);
     assert.match(await operateur.textContent('#entete-chanson'), /Scores à l'antenne/);
     assert.match(await operateur.textContent('#btn-scores'), /Retirer les scores/);
-    // Les scores tiennent dans le bandeau de l'incrustation.
-    const deborde = await incrustation.evaluate(() => {
-      const b = document.querySelector('.scores-sortie');
-      return b.scrollWidth > b.clientWidth + 1;
-    });
-    assert.equal(deborde, false);
+    // Pendant la chanson, le prompteur ne perd jamais ses paroles.
+    assert.doesNotMatch(await prompteur.evaluate(() => Paroles.renduSortie.texteVisible(document.getElementById('scene'))), /points/);
   });
 
-  test('second appui : retour aux paroles ; une action de jeu retire aussi les scores', async () => {
+  test('second appui : les scores sont retirés ; une action de jeu ne les retire plus (0.8.2)', async () => {
     await operateur.click('#btn-scores');
-    await prompteur.waitForFunction(() => !/points/.test(Paroles.renduSortie.texteVisible(document.getElementById('scene'))));
+    await incrustation.waitForFunction(() => !/ 20 80$/.test(Paroles.renduSortie.texteVisible(document.getElementById('scene'))));
     await operateur.click('#btn-scores');
-    await prompteur.waitForFunction(() => /points/.test(Paroles.renduSortie.texteVisible(document.getElementById('scene'))));
+    await incrustation.waitForFunction(() => / 20 80$/.test(Paroles.renduSortie.texteVisible(document.getElementById('scene'))));
     await operateur.click('button[data-action="corriger"]');
-    await prompteur.waitForFunction(() => !/points/.test(Paroles.renduSortie.texteVisible(document.getElementById('scene'))));
+    await incrustation.waitForFunction(() => /soirs/.test(Paroles.renduSortie.texteVisible(document.getElementById('scene'))));
+    assert.match(await incrustation.evaluate(() => Paroles.renduSortie.texteVisible(document.getElementById('scene'))), / 20 80$/);
+    assert.match(await operateur.textContent('#btn-scores'), /Retirer les scores/);
+    await operateur.click('#btn-scores');
     assert.match(await operateur.textContent('#btn-scores'), /Afficher les scores/);
   });
 

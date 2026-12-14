@@ -15,6 +15,8 @@
  *   vient d'être chantée disparaît aussitôt ;
  * - « Noir » coupe tout, sans fondu ;
  * - les scores (sur demande de l'opérateur) apparaissent en fondu, comme le titre ;
+ *   dans l'incrustation (0.8.2), scores et noms des candidats sont dans leurs
+ *   propres cadres, par-dessus le reste, chacun à sa position ;
  * - de même pour les 3 versions du joker « 3 propositions » (lot 5).
  */
 (function (racine) {
@@ -163,9 +165,32 @@
     const bord = mode === 'incrustation' ? div('cadre-bord') : null;
     if (image) cadre.append(image, bord);
     cadre.append(titre, paroles);
+    cadre.dataset.hab = 'bandeau';
+    // Incrustation (0.8.2) : carton de référence (aperçu seulement), bandeau,
+    // cadres des scores et des noms, puis la grille de placement.
+    const reference = mode === 'incrustation' ? div('reference-habillage') : null;
+    if (reference) scene.appendChild(reference);
     scene.appendChild(cadre);
+    const elements = [];
+    let grille = null;
+    if (mode === 'incrustation') {
+      const calque = div('elements-habillage');
+      [['scores', 0], ['scores', 1], ['noms', 0], ['noms', 1]].forEach(([type, i]) => {
+        const e = div('element-hab element-' + type);
+        e.dataset.hab = type;
+        e.dataset.candidat = String(i + 1);
+        const texte = div('element-texte');
+        e.append(div('cadre-image'), div('cadre-bord'), texte);
+        calque.appendChild(e);
+        elements.push({ type, i, el: e, image: e.children[0], bord: e.children[1], texte, cle: null, cleTexte: null });
+      });
+      scene.appendChild(calque);
+      grille = div('grille-habillage');
+      scene.appendChild(grille);
+    }
     scene.etatRendu = {
-      mode, cadre, titre, paroles, statut, image, bord, cleHabillage: null, lignes: new Map(), cleTitre: null, cleStatut: null,
+      mode, cadre, titre, paroles, statut, image, bord, reference, elements, grille, cleHabillage: null, cleReference: null,
+      lignes: new Map(), cleTitre: null, cleStatut: null,
       minuteurTitre: null, minuteurParoles: null, minuteurStatut: null, dernierCourant: null
     };
     return scene.etatRendu;
@@ -220,6 +245,68 @@
     Object.assign(r.paroles.style, st.texte);
     r.cadre.classList.toggle('avec-image', !!url);
     return c;
+  }
+
+  /**
+   * Cadres des scores et cartouches des noms (0.8.2) : aspect, position et
+   * texte de chaque candidat ; visibles sur demande de l'opérateur (boutons
+   * « Afficher les scores » et « Afficher les noms »), ou toujours pendant
+   * l'essai des réglages. Rien n'est touché si rien n'a changé.
+   */
+  function appliquerElements(r, prefs, s) {
+    const H = racine.Paroles && racine.Paroles.habillage;
+    if (!H || !r.elements.length) return;
+    const h = prefs.habillage || {};
+    const sur = s || {};
+    const candidats = Array.isArray(sur.candidats) ? sur.candidats : [];
+    const reglages = { scores: H.normaliserElement('scores', h.scores), noms: H.normaliserElement('noms', h.noms) };
+    r.elements.forEach((x) => {
+      const e = reglages[x.type];
+      const url = e.image ? IMAGES.get(e.image.empreinte) || null : null;
+      const cle = JSON.stringify([e, url, x.i]);
+      if (x.cle !== cle) {
+        x.cle = cle;
+        const st = H.stylesElement(e, url, x.i);
+        Object.assign(x.el.style, st.cadre);
+        Object.assign(x.image.style, st.image);
+        Object.assign(x.bord.style, st.bord);
+        Object.assign(x.texte.style, st.texte);
+        x.cleTexte = null; // taille ou largeur changées : le texte est réajusté
+      }
+      const c = candidats[x.i];
+      const texte = c ? (x.type === 'scores' ? String(c.points) : String(c.nom)) : '';
+      if (x.cleTexte !== texte) {
+        x.cleTexte = texte;
+        x.texte.textContent = texte;
+        // Trop long : le texte est réduit pour tenir dans le cadre (jamais coupé).
+        x.texte.style.fontSize = e.tailleTexte + 'px';
+        const disponible = x.texte.clientWidth;
+        const necessaire = x.texte.scrollWidth;
+        if (disponible > 0 && necessaire > disponible) {
+          x.texte.style.fontSize = Math.floor(e.tailleTexte * (disponible / necessaire) * 0.98) + 'px';
+        }
+      }
+      const demande = x.type === 'scores' ? sur.scores : sur.noms;
+      x.el.classList.toggle('visible', !!c && !!(demande || sur.essai));
+    });
+  }
+
+  /**
+   * Aides de placement : la grille (aperçu de l'onglet « Habillage », ou
+   * essai en direct) et le carton de référence (aperçu seulement, jamais
+   * diffusé sur un écran de sortie).
+   */
+  function appliquerAides(r, aides) {
+    const a = aides || {};
+    const pas = Number(a.grille) || 0;
+    r.grille.style.display = pas > 0 ? 'block' : 'none';
+    if (pas > 0) r.grille.style.backgroundSize = pas + 'px ' + pas + 'px';
+    const cle = a.reference ? a.reference + '|' + a.opacite : '';
+    if (r.cleReference === cle) return;
+    r.cleReference = cle;
+    r.reference.style.display = a.reference ? 'block' : 'none';
+    r.reference.style.backgroundImage = a.reference ? 'url("' + a.reference + '")' : '';
+    r.reference.style.opacity = a.reference ? String((Number(a.opacite) || 50) / 100) : '';
   }
 
   /** Texte des points : « 1 point », « 120 points ». */
@@ -453,7 +540,8 @@
     const prefs = message.preferences;
     const reglage = prefs.ecrans[numeroEcran - 1] || { mode: 'prompteur' };
     const mode = reglage.mode === 'incrustation' ? 'incrustation' : 'prompteur';
-    const a = message.affichage;
+    // Prompteur : les scores demandés remplacent un écran vide ou le titre, jamais les paroles.
+    const a = racine.Paroles.affichage.pourEcran(message.affichage, mode, message.surimpression);
     const fondu = typeof prefs.fonduTitre === 'number' ? prefs.fonduTitre : 0.6;
     const duree = typeof prefs.defilement === 'number' ? prefs.defilement : 0.35;
 
@@ -484,6 +572,9 @@
         : a.type === 'propositions' ? base + (HAUTEUR_VERSIONS - HAUTEUR_BANDEAU[1]) * echelleTexte // le bandeau s'agrandit pour les 3 versions
           : base + ((HAUTEUR_BANDEAU[nombre] || HAUTEUR_BANDEAU[1]) - HAUTEUR_BANDEAU[1]) * echelleTexte;
       r.cadre.style.height = hauteur + 'px';
+      // Scores et noms dans leurs cadres (0.8.2), aides de placement.
+      appliquerElements(r, prefs, message.surimpression);
+      appliquerAides(r, message.aides);
     }
     // Couleurs du jeu (réglables au lot 6).
     if (prefs.couleurs) {
@@ -512,6 +603,11 @@
         .forEach((l) => morceaux.push(texteSansReserve(l)));
       if (r.statut.classList.contains('visible')) morceaux.push(r.statut.textContent);
     }
+    // Incrustation : noms et scores visibles, candidat par candidat (0.8.2).
+    [0, 1].forEach((i) => ['noms', 'scores'].forEach((type) => {
+      const x = (r.elements || []).find((e) => e.i === i && e.type === type);
+      if (x && x.el.classList.contains('visible')) morceaux.push(x.texte.textContent);
+    }));
     return morceaux.join(' ').replace(/\s+/g, ' ').trim();
   }
 
@@ -528,5 +624,6 @@
     scene.style.transform = 'translate(' + decalageX + 'px, ' + decalageY + 'px) scale(' + echelle + ')';
   }
 
-  Paroles.renduSortie = { LARGEUR, HAUTEUR, dessiner, mettreALEchelle, ajusterTailles, texteVisible, definirImage, imageDisponible: (e) => IMAGES.has(e) };
+  Paroles.renduSortie = { LARGEUR, HAUTEUR, dessiner, mettreALEchelle, ajusterTailles, texteVisible, definirImage,
+    imageDisponible: (e) => IMAGES.has(e), urlImage: (e) => IMAGES.get(e) || null };
 })(typeof globalThis !== 'undefined' ? globalThis : window);

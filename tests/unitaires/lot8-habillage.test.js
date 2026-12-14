@@ -17,8 +17,8 @@ if (typeof require === 'function') require('../charger-noyau.js');
   groupe('Lot 8 : habillage de l\'incrustation par couches', () => {
     test('par défaut : aspect des versions précédentes (couleur unie, sans bord)', () => {
       const c = H.creerCadre();
-      egal([c.image, c.bord, c.gauche, c.bas, c.largeur, c.hauteur, c.marge, c.rayon], [null, 'aucun', 90, 70, 1740, 140, 56, 22]);
-      egal(P.preferences.creer().habillage, { bandeau: c });
+      egal([c.style, c.image, c.bord, c.gauche, c.bas, c.largeur, c.hauteur, c.marge, c.rayon], ['couleur', null, 'aucun', 90, 70, 1740, 140, 56, 22]);
+      egal(P.preferences.creer().habillage.bandeau, c);
     });
 
     test('anciennes préférences sans habillage : valeurs par défaut', () => {

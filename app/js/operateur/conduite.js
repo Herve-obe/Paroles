@@ -194,8 +194,14 @@
     bouton.classList.toggle('actif', !!app.scoresAffiches);
     bouton.textContent = app.scoresAffiches ? 'Retirer les scores' : 'Afficher les scores';
     bouton.title = app.scoresAffiches
-      ? 'Les scores sont à l\'antenne : cliquez pour revenir aux paroles'
-      : 'Afficher les scores sur les écrans de sortie';
+      ? 'Les scores sont à l\'antenne : cliquez pour les retirer'
+      : 'Afficher les scores : cadres des scores sur l\'incrustation ; sur le prompteur, à la place d\'un écran vide ou du titre';
+    const noms = document.getElementById('btn-noms');
+    noms.classList.toggle('actif', !!app.nomsAffiches);
+    noms.textContent = app.nomsAffiches ? 'Retirer les noms' : 'Afficher les noms';
+    noms.title = app.nomsAffiches
+      ? 'Les noms des candidats sont à l\'antenne : cliquez pour les retirer'
+      : 'Afficher les noms des candidats sur l\'écran d\'incrustation';
   }
 
   /**
@@ -395,6 +401,7 @@
     // Valeur de « La même chanson » ou « Finale » : prise en compte à chaque frappe.
     document.getElementById('en-jeu-valeur').addEventListener('input', changerEnJeu);
     document.getElementById('btn-scores').addEventListener('click', () => app.basculerScores());
+    document.getElementById('btn-noms').addEventListener('click', () => app.basculerNoms());
     document.getElementById('filtre-theme').addEventListener('change', (e) => {
       app.filtreTheme = e.target.value;
       app.rafraichir();

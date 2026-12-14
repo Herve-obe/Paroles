@@ -138,6 +138,51 @@
 .scene[data-mode="incrustation"] .titre { font-size: calc(64px * var(--echelle-texte, 1)); }
 .scene[data-mode="incrustation"] .artiste { font-size: calc(40px * var(--echelle-texte, 1)); color: #c9d2dc; font-weight: 400; }
 
+/* ---------- Cadres des scores et des noms (0.8.2) ----------
+   Un cadre par candidat, à sa position ; mêmes couches que le bandeau
+   (fond ou image, filet, halo, texte). Position, taille et couleurs sont
+   posées par rendu-sortie.js. Ils apparaissent en fondu, comme le titre. */
+.scene .elements-habillage { position: absolute; inset: 0; pointer-events: none; }
+.scene .element-hab {
+  position: absolute;
+  box-sizing: border-box;
+  overflow: hidden;
+  opacity: 0;
+  transition: opacity var(--fondu-titre, .6s) ease;
+}
+.scene .element-hab.visible { opacity: 1; }
+.scene .element-hab .cadre-image,
+.scene .element-hab .cadre-bord { position: absolute; inset: 0; box-sizing: border-box; display: none; }
+.scene .element-hab .cadre-image { will-change: transform; }
+.scene .element-texte {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  white-space: nowrap;
+  overflow: hidden;
+  line-height: 1.1;
+}
+.scene.noir .elements-habillage { visibility: hidden; }
+/* Aides de placement : carton de référence (aperçu seulement) et grille. */
+.scene .reference-habillage { position: absolute; inset: 0; display: none; background-size: 100% 100%; background-repeat: no-repeat; pointer-events: none; }
+.scene .grille-habillage {
+  position: absolute;
+  inset: 0;
+  display: none;
+  pointer-events: none;
+  /* Lignes de 2 px : encore visibles dans l'aperçu réduit. */
+  background-image: linear-gradient(to right, rgba(255, 255, 255, .3) 2px, transparent 2px),
+    linear-gradient(to bottom, rgba(255, 255, 255, .3) 2px, transparent 2px);
+}
+/* Axes du milieu de l'image, plus visibles. */
+.scene .grille-habillage::before,
+.scene .grille-habillage::after { content: ""; position: absolute; background: rgba(255, 214, 10, .75); }
+.scene .grille-habillage::before { left: 959px; top: 0; bottom: 0; width: 2px; }
+.scene .grille-habillage::after { top: 539px; left: 0; right: 0; height: 2px; }
+
 /* ---------- Scores à l'antenne (sur demande de l'opérateur) ---------- */
 .scene .scores-sortie { position: absolute; inset: 0; display: flex; justify-content: center; align-items: center; white-space: nowrap; }
 .scene .score-points { color: var(--propose); }

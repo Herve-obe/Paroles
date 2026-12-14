@@ -244,6 +244,7 @@
     app.filtreTheme = '';
     app.noir = false;
     app.scoresAffiches = false;
+    app.nomsAffiches = false;
     app.empreinteEnregistree = null;
     app.noter('Nouvelle émission');
     app.rafraichir();
@@ -298,6 +299,7 @@
     app.filtreTheme = '';
     app.noir = false;
     app.scoresAffiches = false;
+    app.nomsAffiches = false;
     if (lu.images) {
       for (const donnees of Object.values(lu.images)) await P.images.ajouter(donnees);
     }

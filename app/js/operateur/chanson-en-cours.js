@@ -24,14 +24,15 @@
     badgeJeu.className = 'badge-en-jeu';
     badgeJeu.textContent = 'En jeu : ' + [P.emission.nomCandidat(app.emission, enJeu.candidat), pointsEnJeu && pointsEnJeu.libelle].filter(Boolean).join(' · ') +
       (pointsEnJeu && pointsEnJeu.points === null ? ' (' + P.emission.pointsEnJeu(app.emission) + ' points)' : '');
-    // Rappel quand les scores remplacent les paroles à l'antenne.
+    // Rappel quand les scores ou les noms des candidats sont à l'antenne.
     const badges = [badgeJeu];
-    if (app.scoresAffiches) {
-      const badgeScores = document.createElement('span');
-      badgeScores.className = 'badge-scores';
-      badgeScores.textContent = 'Scores à l\'antenne';
-      badges.unshift(badgeScores);
-    }
+    [[app.nomsAffiches, 'Noms à l\'antenne'], [app.scoresAffiches, 'Scores à l\'antenne']].forEach(([actif, texte]) => {
+      if (!actif) return;
+      const badge = document.createElement('span');
+      badge.className = 'badge-scores';
+      badge.textContent = texte;
+      badges.unshift(badge);
+    });
 
     if (!chanson) {
       const h2 = document.createElement('h2');

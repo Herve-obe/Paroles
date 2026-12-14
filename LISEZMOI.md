@@ -4,7 +4,7 @@ Application locale qui pilote l'affichage des paroles et du jeu depuis la régie
 
 La référence est le cahier des charges : [CDC_Application_Paroles.md](CDC_Application_Paroles.md).
 
-Version 0.8.1 · Édition du 14 décembre 2026. Le numéro de version est affiché en haut à gauche de l'écran opérateur ; l'historique est dans [docs/etat-avancement.md](docs/etat-avancement.md).
+Version 0.8.2 · Édition du 14 décembre 2026. Le numéro de version est affiché en haut à gauche de l'écran opérateur ; l'historique est dans [docs/etat-avancement.md](docs/etat-avancement.md).
 
 > **Version provisoire (lot 7 sur 8).** Disponible : la conduite, l'éditeur de chansons, l'import et l'export `.txt`, le défilement des lignes, les 2 écrans de sortie (prompteur et incrustation), « Noir », la saisie de la proposition, le blocage, la révélation, la correction, les scores des candidats, les jokers, « Rejouer la chanson », les préférences, les raccourcis modifiables, la sauvegarde automatique, le fichier d'émission, le journal, le mode serveur local (plusieurs postes, OBS, vMix, Stream Deck) et l'application à installer, avec les sessions partagées entre postes. À venir : « La même chanson » (lot 8).
 
@@ -83,7 +83,7 @@ Par défaut, l'écran 1 est le **prompteur** (fond noir, gros caractères, la li
 ## Scores
 
 - **Comptage, tout ou rien** : une bonne réponse rapporte au candidat les points en jeu, une mauvaise réponse (même partielle) 0. Le total de chaque candidat pour toute l'émission s'affiche dans le bloc **« Scores »**, sous « En jeu ». « Annuler la dernière action » après le résultat retire les points ; une chanson rejouée ne compte qu'une fois, avec son dernier résultat.
-- **Scores à l'antenne** : « Afficher les scores » (ou S) remplace les paroles par les noms et les points sur les deux écrans de sortie (un candidat par ligne sur le prompteur, tous sur une ligne dans le bandeau de l'incrustation). Un second appui revient aux paroles ; toute action de jeu (ligne suivante, saisie, révélation…) ou le chargement d'une chanson les retire aussi. Pendant ce temps, l'écran opérateur affiche « Scores à l'antenne ».
+- **Scores et noms à l'antenne** (0.8.2) : « Afficher les scores » (ou S) et « Afficher les noms » (ou N), sous les scores de la conduite, montrent chacun de leur côté les cadres des scores et les cartouches des noms des candidats sur l'écran d'incrustation, par-dessus le reste, sans cacher les paroles. Un second appui les retire ; ils restent à l'antenne tant que vous ne les retirez pas. Sur le prompteur, les scores (un candidat par ligne, avec ses points) ne remplacent qu'un écran vide ou le titre, jamais les paroles du candidat. Pendant ce temps, l'écran opérateur affiche « Scores à l'antenne », « Noms à l'antenne ». Leur aspect et leur place se règlent dans Préférences, onglet « Habillage ».
 - **« Candidats et scores… »** : noms et nombre de candidats (1 à 4), score de chacun, **ajustement** à la main (par exemple `-5` ou `10`), jokers restants, **« Réinitialiser les jokers »** (scores gardés) et **« Remettre les scores à zéro »** (après la générale, par exemple : avec confirmation, tous les résultats sont effacés, les chansons redeviennent « à venir » et les jokers sont rendus).
 - Recharger une chanson déjà jouée ne change pas son résultat tant qu'elle n'a pas recommencé.
 
@@ -121,12 +121,18 @@ Bouton **« Préférences »** du bandeau, cinq onglets. Les changements s'appli
 
 - **Émission** : nom de l'émission (bandeau ; il est propre à l'émission et enregistré avec elle : chaque nouvelle émission s'appelle « Émission JJ/MM », jour et mois du PC) ; éléments affichés : nom de l'émission, artiste, thème et nom du candidat sur l'écran titre, ligne suivante atténuée, aide-mémoire des raccourcis, aperçus des écrans de sortie.
 - **Écrans de sortie** : mode de chaque écran (prompteur ou incrustation), nombre de lignes, taille du texte (automatique, ou fixe de 50 à 150 %), fond de l'incrustation et du bandeau, couleurs du jeu (proposé, bloqué, juste, faux), durées du fondu du titre et du défilement.
-- **Habillage** (écran d'incrustation seulement, le prompteur ne change pas) : le bandeau est fait de couches, de bas en haut : le fond de l'incrustation, l'image du cadre, le bord, puis le texte. Un aperçu suit chaque réglage.
-  - **Image du cadre** : « Choisir une image… » (PNG avec transparence, ou WebP, JPEG ; 1,5 Mo et 1920 × 1080 px au plus), « Cadre d'essai » (cartouche violet livré avec Paroles, pour essayer), « Retirer l'image » (retour à la couleur unie du bandeau). Pas de vidéo : c'est un choix, pour garder la fluidité sur un PC modeste.
-  - **Ajustement** : « Étirer » (remplit le cadre), « Ajuster » (garde les proportions), « Bords préservés » (les coins restent intacts quand le bandeau grandit pendant le jeu ; indiquez la taille des coins de l'image, en pixels).
-  - **Bord** : aucun (il est déjà dans l'image), filet (couleur, épaisseur), halo (couleur, taille), ou les deux ; arrondi des coins. Un halo n'est propre qu'en source transparente (OBS, vMix, fill et key) : avec un fond vert ou magenta détouré, préférez le filet.
-  - **Position**, en pixels de l'image 1920 × 1080 : distance au bord gauche, distance au bas, largeur, hauteur pour 1 ligne, marge du texte.
-  - L'image est gardée sur ce PC et dans le fichier d'émission : une émission ouverte sur un autre poste retrouve son habillage.
+- **Habillage** (écran d'incrustation seulement, le prompteur ne change pas) : trois éléments, chacun fait de couches (le cadre, le contour, puis le texte) : le **bandeau des paroles**, les **scores** (un cadre par candidat) et les **noms des candidats** (un cartouche par candidat). Paroles s'adapte ainsi à la charte de l'équipe des visuels : si les cartons changent, il suffit de déplacer les éléments.
+  - **Aperçu, à gauche** : l'incrustation avec le bandeau, les scores et les noms. Cliquez un élément pour le choisir, faites-le glisser ; dans l'aperçu, les flèches du clavier le déplacent de 1 px (avec Maj, d'un pas de grille). Sa position s'affiche dessous.
+  - **Grille** : case « Grille », pas de 10 à 120 px (les axes du milieu sont en jaune), « Aimanter à la grille » pour le glisser.
+  - **Carton de référence** : l'image d'un carton des étudiants, montrée sous l'aperçu (opacité réglable) pour caler les éléments dessus ; elle n'est jamais diffusée.
+  - **Essai en direct** : la case montre les réglages en cours sur les écrans de sortie, scores, noms et grille visibles, avant « Enregistrer ». À utiliser hors antenne ; l'essai s'arrête à la fermeture de la fenêtre.
+  - **À droite, l'élément choisi** (boutons « Bandeau des paroles », « Scores », « Noms des candidats ») :
+    - **Style** : « Aucun » (texte seul), « Couleur de fond et contour », ou « Image avec transparence » : « Choisir une image… » (PNG avec transparence, ou WebP, JPEG ; sans texte ; 1,5 Mo et 1920 × 1080 px au plus), « Cadre d'essai » (cartouche violet livré avec Paroles, pour essayer), « Retirer l'image ». Pas de vidéo : c'est un choix, pour garder la fluidité sur un PC modeste.
+    - **Ajustement de l'image** : « Étirer » (remplit le cadre), « Ajuster » (garde les proportions), « Bords préservés » (les coins restent intacts quand le cadre s'étire ; indiquez la taille des coins de l'image, en pixels).
+    - **Contour** : aucun (il est déjà dans l'image), filet (couleur, épaisseur), halo (couleur, taille), ou les deux ; arrondi des coins. Un halo n'est propre qu'en source transparente (OBS, vMix, fill et key) : avec un fond vert ou magenta détouré, préférez le filet.
+    - **Texte** : couleur et taille (scores et noms ; un texte trop long est réduit), marge à gauche et à droite.
+    - **Position**, en pixels de l'image 1920 × 1080 : X (bord gauche), Y (bord haut ; pour le bandeau, le haut du bandeau pour 1 ligne, il grandit vers le haut pendant le jeu), largeur, hauteur. Pour les scores et les noms, « Déplacer » : « Candidat 1 », « Candidat 2 » ou « Les deux » (ils gardent leur écart) ; les flèches à l'écran déplacent de 1 px (Maj+clic : un pas de grille). Les deux cadres de score ont le même aspect et la même taille, de même pour les deux noms.
+  - Les images sont gardées sur ce PC et dans le fichier d'émission : une émission ouverte sur un autre poste retrouve son habillage.
 - **Jeu** : nombre de jokers « 2 mots » et « 3 propositions » par candidat (0 à 5), choix proposé à « Rejouer la chanson », accents tolérants ou stricts, « Réinitialiser les jokers ».
 - **Raccourcis** : voir ci-dessous.
 
@@ -157,6 +163,7 @@ Chaque raccourci a son bouton à l'écran. Les touches actives sont rappelées e
 | Annuler la dernière action | Ctrl+Z |
 | Noir (second appui : réaffiche) | F1 |
 | Afficher les scores à l'antenne (second appui : les retire) | S |
+| Afficher les noms des candidats à l'antenne (second appui : les retire) | N |
 | Ouvrir un écran de sortie | F2 |
 
 Les raccourcis ne fonctionnent pas quand on tape dans un champ (l'éditeur par exemple). Une touche maintenue enfoncée ne répète pas l'action. Dans les cases de la proposition, les touches restent fixes (Entrée, Ctrl+Entrée, Espace, Tab).
@@ -183,7 +190,7 @@ Avec l'application installée, « Créer une session partagée » fait tout cela
 
 **Stream Deck (Bitfocus Companion)**
 
-- Dans Companion, module « Generic HTTP », une requête **GET** par bouton : `http://…:8080/action/ligneSuivante`, `…/action/reveler`, etc. Actions : ligneSuivante, lignePrecedente, etapeSuivante, bloquer, reveler, corriger, chansonPrecedente, chansonSuivante, annuler, noir, scores. La liste complète des adresses est sur la page `http://localhost:8080/aide-serveur`.
+- Dans Companion, module « Generic HTTP », une requête **GET** par bouton : `http://…:8080/action/ligneSuivante`, `…/action/reveler`, etc. Actions : ligneSuivante, lignePrecedente, etapeSuivante, bloquer, reveler, corriger, chansonPrecedente, chansonSuivante, annuler, noir, scores, noms. La liste complète des adresses est sur la page `http://localhost:8080/aide-serveur`.
 - Une commande n'agit pas pendant qu'une fenêtre de Paroles est ouverte (confirmation, éditeur, préférences), comme une touche du clavier.
 
 **Un seul pilote**

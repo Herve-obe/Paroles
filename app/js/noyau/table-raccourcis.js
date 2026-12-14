@@ -29,6 +29,7 @@
     { action: 'annuler', libelle: 'Annuler la dernière action', touches: ['Ctrl+Z'] },
     { action: 'noir', libelle: 'Noir (second appui : réaffiche)', touches: ['F1'] },
     { action: 'scores', libelle: 'Afficher les scores à l\'antenne (second appui : les retire)', touches: ['S'] },
+    { action: 'noms', libelle: 'Afficher les noms des candidats à l\'antenne (second appui : les retire)', touches: ['N'] },
     { action: 'ouvrirEcran', libelle: 'Ouvrir un écran de sortie', touches: ['F2'] }
   ];
 

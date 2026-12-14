@@ -2,7 +2,26 @@
 
 Journal des versions livrées, la plus récente en tête (protocole de livraison, étape 3). Chaque version est construite et testée par la CI ; elle n'est « validée » qu'une fois essayée par Hervé.
 
-## Situation actuelle : 0.8.1
+## Situation actuelle : 0.8.2
+
+Livrée le 14 décembre 2026. Lot 8, troisième partie : scores et noms des candidats dans leurs propres cadres, réglables et déplaçables.
+
+**Ce qui change**
+
+- Écran d'incrustation : un cadre de score et un cartouche de nom par candidat (2 candidats pour l'instant), par-dessus le reste, sans cacher les paroles.
+- Boutons « Afficher les scores » (S) et « Afficher les noms » (N), indépendants ; ils restent à l'antenne jusqu'à ce qu'on les retire. Commande `noms` ajoutée pour le Stream Deck.
+- Prompteur : les scores ne remplacent plus qu'un écran vide ou le titre, jamais les paroles ; pas de noms.
+- Onglet « Habillage » refait : bandeau des paroles, scores, noms ; style au choix (aucun, couleur de fond et contour, image avec transparence) ; position X et Y, largeur, hauteur ; chaque candidat seul ou les deux ensemble ; aperçu où l'on clique et fait glisser les éléments, flèches du clavier ; grille aimantée ; carton de référence sous l'aperçu (jamais diffusé) ; essai en direct sur les écrans de sortie.
+
+**Pourquoi** : précision d'Hervé du 14 décembre 2026 : Paroles doit s'adapter à la charte de Fred (on ne lui demande que sa charte et ses fichiers avec couche alpha), avec des éléments déplaçables en voyant le rendu, « un peu comme dans DaVinci Resolve ».
+
+**Ce qui reste ouvert**
+
+- Lot 8, suite, après réception de la charte de Fred : police des étudiants, cartouches des thèmes et des chansons, choix des thèmes à l'écran.
+- À vérifier sur le PC de diffusion : fluidité avec les images des étudiants, placement sur les vrais cartons (protocole de test).
+- Lot 7 : essai en régie avec le protocole de test PDF. Lot 9 : « La même chanson ».
+
+## Version 0.8.1
 
 Livrée le 14 décembre 2026. Lot 8, deuxième partie : habillage de l'incrustation par couches, avec un cadre d'essai.
 

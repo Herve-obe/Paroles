@@ -86,11 +86,16 @@
     return memoire.get(cle) || null;
   }
 
-  /** Empreintes des images utilisées par des préférences. */
-  function utilisees(prefs) {
+  /**
+   * Empreintes des images utilisées par des préférences : bandeau, scores,
+   * noms, et carton de référence (sauf pour les écrans de sortie : il ne
+   * sert qu'à l'aperçu et n'est jamais diffusé).
+   */
+  function utilisees(prefs, diffusees) {
     const h = prefs && prefs.habillage;
     if (!h) return [];
-    return Object.keys(h).map((k) => h[k] && h[k].image && h[k].image.empreinte).filter(Boolean);
+    return Object.keys(h).filter((k) => !(diffusees && k === 'reference'))
+      .map((k) => h[k] && h[k].image && h[k].image.empreinte).filter(Boolean);
   }
 
   /** Images utilisées, prêtes à ranger dans le fichier d'émission. */

@@ -363,6 +363,30 @@ body.operateur { display: flex; flex-direction: column; height: 100vh; overflow:
 /* Un autre écran opérateur pilote : la page est recouverte (au-dessus de tout, sauf des confirmations) */
 .voile-pilote { z-index: 15; background: rgba(5, 8, 10, .9); }
 
-/* Onglet « Habillage » des préférences (lot 8) : aperçu de l'incrustation. */
-.pref-habillage .apercu-habillage { max-width: 560px; max-height: none; }
+/* Onglet « Habillage » des préférences (lot 8, 0.8.2) : aperçu à gauche (il reste
+   visible quand on fait défiler), réglages de l'élément choisi à droite. */
+.boite-preferences:has(.pref-habillage) { width: min(1480px, 100%); height: min(980px, 100%); }
+.pref-habillage { grid-template-columns: minmax(0, 3fr) minmax(340px, 2fr); align-items: start; gap: 18px; max-width: none; }
+.hab-gauche { position: sticky; top: 0; z-index: 1; display: grid; gap: 8px; padding-bottom: 6px; background: var(--panneau); }
+.hab-droite { display: grid; gap: 10px; min-width: 0; }
+.hab-droite .pref-ligne { grid-template-columns: minmax(150px, 210px) minmax(0, 1fr); }
+.pref-habillage .apercu-habillage { max-width: none; max-height: none; cursor: default; }
+.apercu-habillage:focus-visible { outline: 2px solid var(--selection); outline-offset: 2px; }
+/* Dans l'aperçu, on peut cliquer et faire glisser le bandeau, les scores et les noms. */
+.apercu-habillage .elements-habillage { pointer-events: none; }
+.apercu-habillage [data-hab] { pointer-events: auto; cursor: move; touch-action: none; }
+.apercu-habillage .hab-selection { outline: 6px dashed #ffd60a; outline-offset: 6px; }
+.hab-coordonnees { margin: 0; font-variant-numeric: tabular-nums; }
+.hab-outils { display: grid; gap: 6px; }
+.hab-outils-ligne { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; color: var(--texte); }
+.hab-outils .pref-aide { margin: 0; }
+.hab-elements, .hab-cibles { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
+.hab-elements button.actif, .hab-cibles button.actif { background: var(--selection-fond); border-color: var(--selection); color: var(--texte); font-weight: 700; }
+.hab-cibles .pref-libelle { margin-right: 6px; color: var(--texte); }
+.hab-pave { display: flex; gap: 4px; }
+.hab-pave button { min-width: 40px; padding: 4px 8px; }
 .pref-image-etat { margin: 0 0 6px; color: var(--texte); }
+@media (max-width: 1100px) {
+  .pref-habillage { grid-template-columns: minmax(0, 1fr); }
+  .hab-gauche { position: static; }
+}

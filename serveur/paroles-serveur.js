@@ -33,7 +33,7 @@ const os = require('node:os');
    sauf « Ouvrir un écran de sortie » : le navigateur exige un vrai clic). */
 const ACTIONS = [
   'ligneSuivante', 'lignePrecedente', 'etapeSuivante', 'bloquer', 'reveler', 'corriger',
-  'chansonPrecedente', 'chansonSuivante', 'annuler', 'noir', 'scores'
+  'chansonPrecedente', 'chansonSuivante', 'annuler', 'noir', 'scores', 'noms'
 ];
 
 const TYPES = {

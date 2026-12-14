@@ -133,7 +133,7 @@ describe('Lot 8 : habillage de l\'incrustation par couches', () => {
     await operateur.waitForFunction(() => /mon-cadre\.png \(4 × 2 px/.test(document.querySelector('#preferences [data-image-etat]').textContent));
     await operateur.selectOption('#preferences [name="hab-ajustement"]', 'etirer');
     await operateur.selectOption('#preferences [name="hab-bord"]', 'filet');
-    await operateur.fill('#preferences [name="hab-gauche"]', '120');
+    await operateur.fill('#preferences [name="hab-x"]', '120');
     await operateur.click('#preferences [data-action="enregistrer"]');
     await incrustation.waitForFunction(() => document.querySelector('#scene .bandeau-incrustation').style.left === '120px');
     await incrustation.waitForFunction(() => /blob:/.test(document.querySelector('#scene .cadre-image').style.backgroundImage));

@@ -30,8 +30,12 @@
  *   de sortie lui garde la place de ce mot, invisible : rien ne bouge quand
  *   la correction s'affiche (retour d'essai 0.4.2).
  *
- * Scores à l'antenne, sur demande de l'opérateur (retour d'essai 0.4.2) :
- *   { noir: bool, type: 'scores', scores: [ { nom, points } ] }
+ * Scores et noms des candidats (0.8.2) : ils ne remplacent plus les
+ * paroles. Le message de l'opérateur porte à part une « surimpression »
+ *   { candidats: [ { nom, points } ], scores: bool, noms: bool, essai: bool }
+ * L'incrustation les montre dans leurs cadres, par-dessus le reste ; le
+ * prompteur montre les scores en plein écran, mais seulement quand il n'a
+ * pas de paroles à montrer (écran vide ou titre) : voir pourEcran().
  *
  * Jokers (lot 5) : les mots révélés par « 2 mots » ont l'état 'joker'
  * (vert) pendant la saisie et le blocage. Pendant « 3 propositions », les
@@ -109,16 +113,11 @@
    * @param {string} [p.accents]       'tolerant' ou 'strict' (lot 4)
    * @param {object} [p.elements]      éléments affichés (préférences) : artisteTitre, themeTitre, candidatTitre
    * @param {string} [p.candidat]      nom du candidat en jeu (écran titre)
-   * @param {boolean} [p.afficherScores] scores à l'antenne à la place des paroles
-   * @param {Array<{nom: string, points: number}>} [p.scores]
    */
   function calculer(p) {
     const noir = !!p.noir;
     const chanson = p.chanson;
     const jeu = p.jeu;
-    if (p.afficherScores) {
-      return { noir, type: 'scores', scores: (p.scores || []).map((s) => ({ nom: s.nom, points: s.points })) };
-    }
     if (!chanson || !jeu) return { noir, type: 'vide' };
 
     if (jeu.phase === 'chargee') {
@@ -156,5 +155,20 @@
     return { noir, type: 'paroles', lignes };
   }
 
-  Paroles.affichage = { calculer };
+  /**
+   * Contenu montré par un écran selon son mode (0.8.2). Sur le prompteur,
+   * « Afficher les scores » montre les scores en plein écran (un candidat par
+   * ligne) à la place d'un écran vide ou du titre, jamais à la place des
+   * paroles : le candidat ne perd jamais sa ligne. L'incrustation garde son
+   * contenu (les scores y sont dans leurs cadres).
+   * @param {object} a   contenu calculé (calculer)
+   * @param {string} mode 'prompteur' ou 'incrustation'
+   * @param {object} [s]  surimpression { candidats, scores, noms, essai }
+   */
+  function pourEcran(a, mode, s) {
+    if (mode !== 'prompteur' || !s || !s.scores || !(a.type === 'vide' || a.type === 'titre')) return a;
+    return { noir: a.noir, type: 'scores', scores: (s.candidats || []).map((c) => ({ nom: c.nom, points: c.points })) };
+  }
+
+  Paroles.affichage = { calculer, pourEcran };
 })(typeof globalThis !== 'undefined' ? globalThis : window);

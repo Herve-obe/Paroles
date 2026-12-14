@@ -1,6 +1,12 @@
 /*
- * Module « habillage » : cadre du bandeau d'incrustation par couches
- * (décision du 14 décembre 2026, lot 8, section 3.2).
+ * Module « habillage » : éléments de l'incrustation par couches
+ * (décisions du 14 décembre 2026, lot 8, section 3.2.1).
+ *
+ * Trois éléments : le bandeau des paroles, les cadres des scores (un par
+ * candidat) et les cartouches des noms (un par candidat). Chacun a un style
+ * (aucun, couleur de fond et contour, ou image avec transparence) et une
+ * position en pixels sur l'image 1920 × 1080 ; les scores et les noms
+ * partagent leur aspect et leur taille, mais chaque candidat a sa position.
  *
  * Couches de l'écran d'incrustation, de bas en haut :
  *   1. le fond (noir, vert, bleu, magenta, ou transparent pour OBS et vMix) ;
@@ -31,11 +37,17 @@
 
   const AJUSTEMENTS = ['etirer', 'ajuster', 'bords'];
   const BORDS = ['aucun', 'filet', 'halo', 'filet-halo'];
+  const STYLES = ['aucun', 'couleur', 'image']; // rien (texte seul), couleur de fond et contour, image
+  const ELEMENTS = ['bandeau', 'scores', 'noms'];
+  const PAS_GRILLE = [10, 20, 40, 60, 80, 120];
+  const LARGEUR = 1920;
+  const HAUTEUR = 1080;
 
   /** Réglages par défaut du cadre du bandeau : l'aspect des versions 0.3 à 0.8.0. */
   function creerCadre() {
     return {
-      image: null,              // { empreinte, nom, octets, largeur, hauteur } ou null : couleur unie
+      style: 'couleur',         // 'aucun' (texte seul), 'couleur' (fond du bandeau) ou 'image'
+      image: null,              // { empreinte, nom, octets, largeur, hauteur } ou null
       ajustement: 'etirer',     // 'etirer', 'ajuster' ou 'bords' (coins préservés, « 9 tranches »)
       coins: 40,                // taille des coins préservés, en pixels de l'image (mode 'bords')
       bord: 'aucun',            // 'aucun', 'filet', 'halo' ou 'filet-halo'
@@ -78,8 +90,11 @@
   function normaliserCadre(source) {
     const d = creerCadre();
     const s = source && typeof source === 'object' ? source : {};
+    const image = normaliserImage(s.image);
     const c = {
-      image: normaliserImage(s.image),
+      // Réglages d'avant la 0.8.2 (sans style) : une image choisie, sinon la couleur unie.
+      style: parmi(s.style, STYLES, image ? 'image' : 'couleur'),
+      image,
       ajustement: parmi(s.ajustement, AJUSTEMENTS, d.ajustement),
       coins: borne(s.coins, 1, 400, d.coins),
       bord: parmi(s.bord, BORDS, d.bord),
@@ -89,24 +104,186 @@
       tailleHalo: borne(s.tailleHalo, 2, 40, d.tailleHalo),
       rayon: borne(s.rayon, 0, 80, d.rayon),
       gauche: borne(s.gauche, 0, 1800, d.gauche),
-      bas: borne(s.bas, 0, 900, d.bas),
-      largeur: borne(s.largeur, 120, 1920, d.largeur),
+      largeur: borne(s.largeur, 120, LARGEUR, d.largeur),
       hauteur: borne(s.hauteur, 60, 400, d.hauteur),
       marge: borne(s.marge, 0, 300, d.marge)
     };
+    c.bas = borne(s.bas, 0, HAUTEUR - c.hauteur, d.bas);
     // Le cadre reste dans l'image : on réduit la largeur si besoin.
-    if (c.gauche + c.largeur > 1920) c.largeur = Math.max(120, 1920 - c.gauche);
-    if (c.gauche + c.largeur > 1920) c.gauche = 1920 - c.largeur;
+    if (c.gauche + c.largeur > LARGEUR) c.largeur = Math.max(120, LARGEUR - c.gauche);
+    if (c.gauche + c.largeur > LARGEUR) c.gauche = LARGEUR - c.largeur;
     return c;
   }
 
-  /** Habillage complet (un seul cadre pour l'instant : le bandeau d'incrustation). */
+  /*
+   * Cadres des scores et cartouches des noms (0.8.2) : un aspect et une
+   * taille communs aux deux candidats, une position par candidat
+   * (coin en haut à gauche, en pixels). Le chiffre du score et le nom sont
+   * centrés, réduits automatiquement s'ils sont trop longs.
+   */
+  const DEFAUTS_ELEMENT = {
+    scores: { largeur: 200, hauteur: 120, tailleTexte: 72, positions: [{ x: 90, y: 60 }, { x: 1630, y: 60 }] },
+    noms: { largeur: 360, hauteur: 64, tailleTexte: 38, positions: [{ x: 90, y: 196 }, { x: 1470, y: 196 }] }
+  };
+
+  function creerElement(type) {
+    const d = DEFAUTS_ELEMENT[type] || DEFAUTS_ELEMENT.scores;
+    return {
+      style: 'couleur',
+      image: null,
+      ajustement: 'etirer',
+      coins: 40,
+      couleurFond: '#14213d',
+      bord: 'filet',
+      couleurFilet: '#ffffff',
+      epaisseurFilet: 3,
+      couleurHalo: '#ffffff',
+      tailleHalo: 12,
+      rayon: 16,
+      largeur: d.largeur,
+      hauteur: d.hauteur,
+      marge: 12,                // marge intérieure du texte, à gauche et à droite
+      couleurTexte: '#ffffff',
+      tailleTexte: d.tailleTexte,
+      positions: d.positions.map((p) => ({ x: p.x, y: p.y }))
+    };
+  }
+
+  function normaliserElement(type, source) {
+    const d = creerElement(type);
+    const s = source && typeof source === 'object' ? source : {};
+    const e = {
+      style: parmi(s.style, STYLES, d.style),
+      image: normaliserImage(s.image),
+      ajustement: parmi(s.ajustement, AJUSTEMENTS, d.ajustement),
+      coins: borne(s.coins, 1, 400, d.coins),
+      couleurFond: couleur(s.couleurFond, d.couleurFond),
+      bord: parmi(s.bord, BORDS, d.bord),
+      couleurFilet: couleur(s.couleurFilet, d.couleurFilet),
+      epaisseurFilet: borne(s.epaisseurFilet, 1, 12, d.epaisseurFilet),
+      couleurHalo: couleur(s.couleurHalo, d.couleurHalo),
+      tailleHalo: borne(s.tailleHalo, 2, 40, d.tailleHalo),
+      rayon: borne(s.rayon, 0, 80, d.rayon),
+      largeur: borne(s.largeur, 40, LARGEUR, d.largeur),
+      hauteur: borne(s.hauteur, 30, HAUTEUR, d.hauteur),
+      marge: borne(s.marge, 0, 200, d.marge),
+      couleurTexte: couleur(s.couleurTexte, d.couleurTexte),
+      tailleTexte: borne(s.tailleTexte, 12, 300, d.tailleTexte),
+      positions: []
+    };
+    const positions = Array.isArray(s.positions) ? s.positions : [];
+    e.positions = d.positions.map((p, i) => {
+      const q = positions[i] && typeof positions[i] === 'object' ? positions[i] : {};
+      const maxX = LARGEUR - e.largeur;
+      const maxY = HAUTEUR - e.hauteur;
+      return { x: borne(q.x, 0, maxX, Math.min(p.x, maxX)), y: borne(q.y, 0, maxY, Math.min(p.y, maxY)) };
+    });
+    return e;
+  }
+
+  /** Grille de placement de l'aperçu (et de l'essai en direct). */
+  function normaliserGrille(source) {
+    const s = source && typeof source === 'object' ? source : {};
+    return {
+      visible: s.visible === true,
+      pas: parmi(Number(s.pas), PAS_GRILLE, 40),
+      aimanter: s.aimanter !== false
+    };
+  }
+
+  /** Carton de référence : image montrée sous l'aperçu pour caler les éléments, jamais diffusée. */
+  function normaliserReference(source) {
+    const s = source && typeof source === 'object' ? source : {};
+    return { image: normaliserImage(s.image), opacite: borne(s.opacite, 10, 100, 50) };
+  }
+
+  /** Habillage complet : bandeau, scores, noms, grille, carton de référence. */
   function creer() {
-    return { bandeau: creerCadre() };
+    return {
+      bandeau: creerCadre(),
+      scores: creerElement('scores'),
+      noms: creerElement('noms'),
+      grille: normaliserGrille(null),
+      reference: normaliserReference(null)
+    };
   }
   function normaliser(source) {
     const s = source && typeof source === 'object' ? source : {};
-    return { bandeau: normaliserCadre(s.bandeau) };
+    return {
+      bandeau: normaliserCadre(s.bandeau),
+      scores: normaliserElement('scores', s.scores),
+      noms: normaliserElement('noms', s.noms),
+      grille: normaliserGrille(s.grille),
+      reference: normaliserReference(s.reference)
+    };
+  }
+
+  /* ----- Placement (aperçu de l'onglet « Habillage ») -----
+   * Une cible désigne ce qu'on déplace :
+   *   { element: 'bandeau' }
+   *   { element: 'scores' | 'noms', candidat: 0 | 1 }           un seul candidat
+   *   { element: 'scores' | 'noms', candidat: 'deux', ref: 0|1 } les deux ensemble
+   * Les positions sont celles du coin en haut à gauche, en pixels de
+   * l'image 1920 × 1080 ; pour le bandeau, à sa hauteur pour 1 ligne
+   * (il grandit vers le haut pendant le jeu).
+   */
+
+  /** Valeur ramenée sur la grille. */
+  function aimanter(v, pas) {
+    return pas > 0 ? Math.round(v / pas) * pas : v;
+  }
+
+  /** Position (x, y) de la cible. */
+  function positionDe(h, cible) {
+    if (cible.element === 'bandeau') {
+      const b = h.bandeau;
+      return { x: b.gauche, y: HAUTEUR - b.bas - b.hauteur };
+    }
+    const e = h[cible.element];
+    const i = cible.candidat === 'deux' ? (cible.ref === 1 ? 1 : 0) : (cible.candidat === 1 ? 1 : 0);
+    return { x: e.positions[i].x, y: e.positions[i].y };
+  }
+
+  /**
+   * Place la cible en (x, y), dans les limites de l'image. Pour « les deux »,
+   * le candidat de référence va en (x, y) et l'autre suit du même
+   * déplacement ; si l'un des deux sortirait de l'image, ils s'arrêtent
+   * ensemble (leur écart ne change jamais). Modifie h et le rend.
+   */
+  function placer(h, cible, x, y) {
+    if (cible.element === 'bandeau') {
+      const b = h.bandeau;
+      b.gauche = borne(x, 0, LARGEUR - b.largeur, b.gauche);
+      b.bas = borne(HAUTEUR - b.hauteur - y, 0, HAUTEUR - b.hauteur, b.bas);
+      return h;
+    }
+    const e = h[cible.element];
+    const maxX = LARGEUR - e.largeur;
+    const maxY = HAUTEUR - e.hauteur;
+    if (cible.candidat !== 'deux') {
+      const p = e.positions[cible.candidat === 1 ? 1 : 0];
+      p.x = borne(x, 0, maxX, p.x);
+      p.y = borne(y, 0, maxY, p.y);
+      return h;
+    }
+    const ref = e.positions[cible.ref === 1 ? 1 : 0];
+    let dx = Math.round(Number(x) - ref.x);
+    let dy = Math.round(Number(y) - ref.y);
+    if (!Number.isFinite(dx)) dx = 0;
+    if (!Number.isFinite(dy)) dy = 0;
+    // Déplacement permis pour que les deux restent dans l'image.
+    e.positions.forEach((p) => {
+      dx = Math.min(Math.max(dx, -p.x), maxX - p.x);
+      dy = Math.min(Math.max(dy, -p.y), maxY - p.y);
+    });
+    e.positions.forEach((p) => { p.x += dx; p.y += dy; });
+    return h;
+  }
+
+  /** Déplace la cible de (dx, dy) pixels. */
+  function deplacer(h, cible, dx, dy) {
+    const p = positionDe(h, cible);
+    return placer(h, cible, p.x + dx, p.y + dy);
   }
 
   /**
@@ -149,24 +326,23 @@
   }
 
   /**
-   * Styles des couches du cadre, prêts à poser sur les éléments.
-   * Chaque propriété est toujours présente (vide si inutile), pour qu'un
-   * changement de réglage efface proprement le précédent.
-   * @param {object} c       réglages du cadre (normalisés)
-   * @param {string|null} url adresse de l'image décodée, ou null (couleur unie)
-   * @param {string} fond     couleur unie du bandeau sans image
+   * Styles des couches d'un cadre (fond, image, bord, halo), communs au
+   * bandeau et aux éléments. Chaque propriété est toujours présente (vide si
+   * inutile), pour qu'un changement de réglage efface proprement le précédent.
+   * @param {object} c        réglages (normalisés)
+   * @param {string|null} url adresse de l'image décodée, ou null
+   * @param {string} fond     couleur de fond du style « couleur »
+   * @param {number} hauteur  hauteur du cadre (pour borner les coins préservés)
    */
-  function styles(c, url, fond) {
-    const avecImage = !!url && !!c.image;
-    const halo = c.bord === 'halo' || c.bord === 'filet-halo';
-    const filet = c.bord === 'filet' || c.bord === 'filet-halo';
+  function couches(c, url, fond, hauteur) {
+    const avecImage = c.style === 'image' && !!url && !!c.image;
+    const avecBord = c.style !== 'aucun';
+    const halo = avecBord && (c.bord === 'halo' || c.bord === 'filet-halo');
+    const filet = avecBord && (c.bord === 'filet' || c.bord === 'filet-halo');
     const cadre = {
-      left: c.gauche + 'px',
-      right: 'auto',
-      bottom: c.bas + 'px',
-      width: c.largeur + 'px',
       borderRadius: c.rayon + 'px',
-      background: avecImage ? 'transparent' : fond,
+      // Image pas encore reçue par l'écran (ou pas encore choisie) : la couleur en attendant.
+      background: c.style === 'couleur' || (c.style === 'image' && !avecImage) ? fond : 'transparent',
       boxShadow: halo ? '0 0 ' + c.tailleHalo + 'px ' + Math.round(c.tailleHalo / 3) + 'px ' + c.couleurHalo : 'none'
     };
     const image = {
@@ -182,12 +358,14 @@
     if (avecImage) {
       const u = 'url("' + url + '")';
       if (c.ajustement === 'bords') {
-        // Coins préservés : jamais plus de la moitié de l'image ni du cadre.
-        const k = Math.max(1, Math.min(c.coins, Math.floor((Math.min(c.image.largeur, c.image.hauteur) - 1) / 2),
-          Math.floor(c.hauteur / 2), Math.floor(c.largeur / 2)));
+        // Coins préservés : la découpe prend au plus la moitié de l'image ; à
+        // l'écran, un coin prend au plus la moitié du cadre (un cadre bas,
+        // comme un nom, réduit ses coins au lieu de les rogner).
+        const decoupe = Math.max(1, Math.min(c.coins, Math.floor((Math.min(c.image.largeur, c.image.hauteur) - 1) / 2)));
+        const k = Math.max(1, Math.min(decoupe, Math.floor(hauteur / 2), Math.floor(c.largeur / 2)));
         image.borderStyle = 'solid';
         image.borderWidth = k + 'px';
-        image.borderImage = u + ' ' + k + ' fill / ' + k + 'px / 0 stretch';
+        image.borderImage = u + ' ' + decoupe + ' fill / ' + k + 'px / 0 stretch';
       } else {
         image.backgroundImage = u;
         image.backgroundSize = c.ajustement === 'ajuster' ? 'contain' : '100% 100%';
@@ -200,13 +378,41 @@
       border: filet ? c.epaisseurFilet + 'px solid ' + c.couleurFilet : '',
       borderRadius: c.rayon + 'px'
     };
-    const texte = { left: c.marge + 'px', right: c.marge + 'px' };
-    return { cadre, image, bord, texte };
+    return { cadre, image, bord };
+  }
+
+  /**
+   * Styles du bandeau des paroles, prêts à poser sur ses couches.
+   * @param {object} c       réglages du bandeau (normalisés)
+   * @param {string|null} url adresse de l'image décodée, ou null
+   * @param {string} fond     couleur du bandeau (onglet « Écrans de sortie »)
+   */
+  function styles(c, url, fond) {
+    const st = couches(c, url, fond, c.hauteur);
+    Object.assign(st.cadre, { left: c.gauche + 'px', right: 'auto', bottom: c.bas + 'px', width: c.largeur + 'px' });
+    st.texte = { left: c.marge + 'px', right: c.marge + 'px' };
+    return st;
+  }
+
+  /**
+   * Styles d'un cadre de score ou d'un cartouche de nom, pour un candidat.
+   * @param {object} e        réglages de l'élément (normalisés)
+   * @param {string|null} url adresse de l'image décodée, ou null
+   * @param {number} i        0 (candidat 1) ou 1 (candidat 2)
+   */
+  function stylesElement(e, url, i) {
+    const p = e.positions[i] || e.positions[0];
+    const st = couches(e, url, e.couleurFond, e.hauteur);
+    Object.assign(st.cadre, { left: p.x + 'px', top: p.y + 'px', width: e.largeur + 'px', height: e.hauteur + 'px' });
+    st.texte = { left: e.marge + 'px', right: e.marge + 'px', color: e.couleurTexte, fontSize: e.tailleTexte + 'px' };
+    return st;
   }
 
   Paroles.habillage = {
-    LIMITES, AJUSTEMENTS, BORDS,
-    creer, normaliser, creerCadre, normaliserCadre, normaliserImage,
-    empreinte, tailleLisible, verifierImage, styles
+    LIMITES, AJUSTEMENTS, BORDS, STYLES, ELEMENTS, PAS_GRILLE,
+    creer, normaliser, creerCadre, normaliserCadre, creerElement, normaliserElement, normaliserImage,
+    normaliserGrille, normaliserReference,
+    aimanter, positionDe, placer, deplacer,
+    empreinte, tailleLisible, verifierImage, styles, stylesElement
   };
 })(typeof globalThis !== 'undefined' ? globalThis : window);

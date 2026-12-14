@@ -140,35 +140,83 @@
   }
 
   /*
-   * Onglet « Habillage » (lot 8) : cadre du bandeau d'incrustation par
-   * couches. Un aperçu de l'incrustation suit chaque réglage. Pas de vidéo,
-   * pour garder la fluidité sur le PC de diffusion.
+   * Onglet « Habillage » (lot 8, 0.8.2) : bandeau des paroles, cadres des
+   * scores et cartouches des noms de l'incrustation. À gauche, l'aperçu de
+   * l'incrustation (on y clique un élément pour le choisir, on le fait
+   * glisser, les flèches du clavier le déplacent), avec la grille et le
+   * carton de référence ; à droite, les réglages de l'élément choisi.
+   * Pas de vidéo, pour garder la fluidité sur le PC de diffusion.
    */
+  const ELEMENTS_HAB = [['bandeau', 'Bandeau des paroles'], ['scores', 'Scores'], ['noms', 'Noms des candidats']];
+
+  function bouton(texte, attributs) {
+    const b = el('button', null, texte);
+    b.type = 'button';
+    Object.keys(attributs || {}).forEach((k) => { b.dataset[k] = attributs[k]; });
+    return b;
+  }
+
+  function caseACocher(nom, libelle, coche) {
+    const label = el('label', 'pref-case');
+    const c = el('input');
+    c.type = 'checkbox';
+    c.name = nom;
+    c.checked = !!coche;
+    label.append(c, document.createTextNode(' ' + libelle));
+    return label;
+  }
+
+  /** Ce qu'on déplace : l'élément choisi, et pour les scores et les noms, un candidat ou les deux. */
+  function cibleCourante() {
+    const s = session;
+    if (s.element === 'bandeau') return { element: 'bandeau' };
+    return { element: s.element, candidat: s.cible, ref: s.ref };
+  }
+
   function panneauHabillage(b) {
     const H = Paroles.habillage;
-    const c = b.habillage.bandeau;
+    const h = b.habillage;
     const p = el('div', 'pref-panneau pref-habillage');
-    p.appendChild(el('p', 'pref-aide',
-      'Cadre du bandeau d\'incrustation (paroles, titre, scores), par couches : fond de l\'incrustation, image du cadre, bord, puis le texte. ' +
-      'Le prompteur ne change pas.'));
 
+    // Colonne de gauche : aperçu et aides de placement (restent visibles quand on fait défiler les réglages).
+    const gauche = el('div', 'hab-gauche');
     const apercu = el('div', 'apercu-cadre apercu-habillage');
-    const scene = el('div', 'scene');
-    apercu.appendChild(scene);
-    p.appendChild(apercu);
+    apercu.tabIndex = 0;
+    apercu.title = 'Cliquez un élément pour le choisir, faites-le glisser. Flèches du clavier : 1 px ; avec Maj : un pas de grille.';
+    apercu.appendChild(el('div', 'scene'));
+    installerApercu(apercu);
+    gauche.appendChild(apercu);
+    const coordonnees = el('p', 'pref-aide hab-coordonnees');
+    coordonnees.dataset.coordonnees = '';
+    gauche.appendChild(coordonnees);
 
-    const gImage = el('fieldset', 'pref-groupe');
-    gImage.appendChild(el('legend', null, 'Image du cadre'));
-    const etat = el('p', 'pref-image-etat');
-    etat.dataset.imageEtat = '';
-    gImage.appendChild(etat);
-    const boutons = el('div', 'groupe');
-    [['choisirImage', 'Choisir une image…'], ['cadreEssai', 'Cadre d\'essai'], ['retirerImage', 'Retirer l\'image']].forEach(([action, texte]) => {
-      const bouton = el('button', null, texte);
-      bouton.type = 'button';
-      bouton.dataset.action = action;
-      boutons.appendChild(bouton);
-    });
+    const outils = el('div', 'hab-outils');
+    const lGrille = el('div', 'hab-outils-ligne');
+    lGrille.append(caseACocher('grille-visible', 'Grille', h.grille.visible),
+      el('span', 'pref-aide', 'pas'), choix('grille-pas', H.PAS_GRILLE.map((v) => [v, v + ' px']), h.grille.pas),
+      caseACocher('grille-aimanter', 'Aimanter à la grille', h.grille.aimanter));
+    outils.appendChild(lGrille);
+    const lRef = el('div', 'hab-outils-ligne');
+    lRef.append(el('span', null, 'Carton de référence'), bouton('Choisir…', { action: 'choisirReference' }),
+      bouton('Retirer', { action: 'retirerReference' }), el('span', 'pref-aide', 'opacité'),
+      choix('reference-opacite', [[25, '25 %'], [50, '50 %'], [75, '75 %'], [100, '100 %']], h.reference.opacite));
+    outils.appendChild(lRef);
+    const etatRef = el('p', 'pref-aide');
+    etatRef.dataset.referenceEtat = '';
+    outils.appendChild(etatRef);
+    outils.appendChild(caseACocher('essai-direct', 'Essai en direct sur l\'écran d\'incrustation (scores, noms et grille visibles)', session.essai));
+    outils.appendChild(el('p', 'pref-aide',
+      'Le carton de référence (image d\'un carton des étudiants) est montré sous l\'aperçu pour caler les éléments : il n\'est jamais diffusé. ' +
+      'L\'essai en direct montre les réglages sur les écrans de sortie avant « Enregistrer » : à utiliser hors antenne ; il s\'arrête à la fermeture de cette fenêtre.'));
+    gauche.appendChild(outils);
+    p.appendChild(gauche);
+
+    // Colonne de droite : réglages de l'élément choisi.
+    const droite = el('div', 'hab-droite');
+    p.appendChild(droite);
+    remplirDroite(droite, b);
+
+    // Champ de fichier caché, commun aux images des éléments et au carton de référence.
     const champ = el('input');
     champ.type = 'file';
     champ.accept = H.LIMITES.types.join(',');
@@ -178,65 +226,190 @@
       if (champ.files.length) choisirImage(champ.files[0]);
       champ.value = '';
     });
-    boutons.appendChild(champ);
-    gImage.appendChild(boutons);
-    gImage.appendChild(el('p', 'pref-aide',
-      'PNG avec transparence (ou WebP, JPEG), 1,5 Mo et 1920 × 1080 px au plus. Sans image, le cadre prend la couleur unie du bandeau ' +
-      '(onglet « Écrans de sortie »). Les vidéos ne sont pas proposées, pour garder la fluidité sur un PC modeste.'));
-    gImage.appendChild(ligne('Ajustement de l\'image', choix('hab-ajustement', [['etirer', 'Étirer (remplit le cadre)'],
-      ['ajuster', 'Ajuster (garde les proportions)'], ['bords', 'Bords préservés (coins intacts)']], c.ajustement),
-    'Bords préservés : seuls les côtés et le centre s\'étirent, les coins arrondis ne se déforment pas quand le bandeau grandit.'));
-    gImage.appendChild(ligne('Taille des coins préservés (px de l\'image)', nombre('hab-coins', c.coins, 1, 400, 1)));
-    p.appendChild(gImage);
-
-    const gBord = el('fieldset', 'pref-groupe');
-    gBord.appendChild(el('legend', null, 'Bord du cadre'));
-    gBord.appendChild(ligne('Bord', choix('hab-bord', [['aucun', 'Aucun (déjà dans l\'image)'], ['filet', 'Filet de couleur'],
-      ['halo', 'Halo'], ['filet-halo', 'Filet et halo']], c.bord)));
-    gBord.appendChild(ligne('Couleur du filet', couleur('hab-couleurFilet', c.couleurFilet)));
-    gBord.appendChild(ligne('Épaisseur du filet (px)', nombre('hab-epaisseurFilet', c.epaisseurFilet, 1, 12, 1), '1 à 12 px.'));
-    gBord.appendChild(ligne('Couleur du halo', couleur('hab-couleurHalo', c.couleurHalo)));
-    gBord.appendChild(ligne('Taille du halo (px)', nombre('hab-tailleHalo', c.tailleHalo, 2, 40, 1),
-      '2 à 40 px. Un halo n\'est propre qu\'en source transparente (OBS, vMix, fill et key) : avec un fond vert ou magenta détouré, préférez le filet.'));
-    gBord.appendChild(ligne('Arrondi des coins du cadre (px)', nombre('hab-rayon', c.rayon, 0, 80, 1), '0 à 80 px ; le même que celui de l\'image.'));
-    p.appendChild(gBord);
-
-    const gPos = el('fieldset', 'pref-groupe');
-    gPos.appendChild(el('legend', null, 'Position dans l\'image 1920 × 1080 (en pixels)'));
-    gPos.appendChild(ligne('Distance au bord gauche', nombre('hab-gauche', c.gauche, 0, 1800, 1)));
-    gPos.appendChild(ligne('Distance au bas de l\'image', nombre('hab-bas', c.bas, 0, 900, 1)));
-    gPos.appendChild(ligne('Largeur', nombre('hab-largeur', c.largeur, 120, 1920, 1)));
-    gPos.appendChild(ligne('Hauteur pour 1 ligne', nombre('hab-hauteur', c.hauteur, 60, 400, 1), 'Le bandeau grandit vers le haut pendant le jeu.'));
-    gPos.appendChild(ligne('Marge du texte, à gauche et à droite', nombre('hab-marge', c.marge, 0, 300, 1)));
-    p.appendChild(gPos);
+    p.appendChild(champ);
     return p;
   }
 
-  /** Grise les réglages inutiles et redessine l'aperçu de l'onglet « Habillage ». */
+  /** Réglages de l'élément choisi (colonne de droite de l'onglet « Habillage »). */
+  function remplirDroite(droite, b) {
+    const s = session;
+    const H = Paroles.habillage;
+    const bandeau = s.element === 'bandeau';
+    const e = b.habillage[s.element];
+    droite.textContent = '';
+
+    const choixElement = el('div', 'hab-elements');
+    choixElement.setAttribute('role', 'tablist');
+    ELEMENTS_HAB.forEach(([cle, libelle]) => {
+      const bt = bouton(libelle, { element: cle });
+      bt.setAttribute('role', 'tab');
+      bt.classList.toggle('actif', cle === s.element);
+      bt.setAttribute('aria-selected', cle === s.element ? 'true' : 'false');
+      choixElement.appendChild(bt);
+    });
+    droite.appendChild(choixElement);
+    droite.appendChild(el('p', 'pref-aide', bandeau
+      ? 'Bandeau des paroles, du titre et des 3 versions. Le prompteur ne change pas.'
+      : (s.element === 'scores' ? 'Cadres des scores : le chiffre, centré.' : 'Cartouches des noms des candidats, centrés.') +
+        ' Même aspect et même taille pour les deux candidats ; chacun a sa position.'));
+
+    const gStyle = el('fieldset', 'pref-groupe');
+    gStyle.appendChild(el('legend', null, 'Style'));
+    gStyle.appendChild(ligne('Style', choix('hab-style', [['aucun', 'Aucun : texte seul'], ['couleur', 'Couleur de fond et contour'],
+      ['image', 'Image avec transparence']], e.style)));
+    gStyle.appendChild(bandeau
+      ? ligne('Couleur de fond', couleur('fondBandeau', b.fondBandeau),
+        'La même que dans l\'onglet « Écrans de sortie ». Sur un fond vert ou bleu détouré, gardez un fond : sans fond, les mots verts seraient découpés.')
+      : ligne('Couleur de fond', couleur('hab-couleurFond', e.couleurFond)));
+    const etat = el('p', 'pref-image-etat');
+    etat.dataset.imageEtat = '';
+    gStyle.appendChild(etat);
+    const boutons = el('div', 'groupe');
+    boutons.append(bouton('Choisir une image…', { action: 'choisirImage' }), bouton('Cadre d\'essai', { action: 'cadreEssai' }),
+      bouton('Retirer l\'image', { action: 'retirerImage' }));
+    gStyle.appendChild(boutons);
+    gStyle.appendChild(el('p', 'pref-aide',
+      'PNG avec transparence (ou WebP, JPEG), sans texte, 1,5 Mo et 1920 × 1080 px au plus. Pas de vidéo, pour garder la fluidité sur un PC modeste.'));
+    gStyle.appendChild(ligne('Ajustement de l\'image', choix('hab-ajustement', [['etirer', 'Étirer (remplit le cadre)'],
+      ['ajuster', 'Ajuster (garde les proportions)'], ['bords', 'Bords préservés (coins intacts)']], e.ajustement),
+    'Bords préservés : seuls les côtés et le centre s\'étirent, les coins arrondis ne se déforment pas.'));
+    gStyle.appendChild(ligne('Taille des coins préservés (px de l\'image)', nombre('hab-coins', e.coins, 1, 400, 1)));
+    droite.appendChild(gStyle);
+
+    const gBord = el('fieldset', 'pref-groupe');
+    gBord.appendChild(el('legend', null, 'Contour'));
+    gBord.appendChild(ligne('Contour', choix('hab-bord', [['aucun', 'Aucun (déjà dans l\'image)'], ['filet', 'Filet de couleur'],
+      ['halo', 'Halo'], ['filet-halo', 'Filet et halo']], e.bord)));
+    gBord.appendChild(ligne('Couleur du filet', couleur('hab-couleurFilet', e.couleurFilet)));
+    gBord.appendChild(ligne('Épaisseur du filet (px)', nombre('hab-epaisseurFilet', e.epaisseurFilet, 1, 12, 1), '1 à 12 px.'));
+    gBord.appendChild(ligne('Couleur du halo', couleur('hab-couleurHalo', e.couleurHalo)));
+    gBord.appendChild(ligne('Taille du halo (px)', nombre('hab-tailleHalo', e.tailleHalo, 2, 40, 1),
+      '2 à 40 px. Un halo n\'est propre qu\'en source transparente (OBS, vMix, fill et key) : avec un fond vert ou magenta détouré, préférez le filet.'));
+    gBord.appendChild(ligne('Arrondi des coins (px)', nombre('hab-rayon', e.rayon, 0, 80, 1), '0 à 80 px ; le même que celui de l\'image.'));
+    droite.appendChild(gBord);
+
+    const gTexte = el('fieldset', 'pref-groupe');
+    gTexte.appendChild(el('legend', null, 'Texte'));
+    if (!bandeau) {
+      gTexte.appendChild(ligne('Couleur du texte', couleur('hab-couleurTexte', e.couleurTexte)));
+      gTexte.appendChild(ligne('Taille du texte (px)', nombre('hab-tailleTexte', e.tailleTexte, 12, 300, 1),
+        '12 à 300 px ; un texte trop long est réduit pour tenir dans le cadre.'));
+    } else {
+      gTexte.appendChild(el('p', 'pref-aide', 'Taille du texte : onglet « Écrans de sortie ».'));
+    }
+    gTexte.appendChild(ligne('Marge du texte, à gauche et à droite (px)', nombre('hab-marge', e.marge, 0, bandeau ? 300 : 200, 1)));
+    droite.appendChild(gTexte);
+
+    const gPos = el('fieldset', 'pref-groupe');
+    gPos.appendChild(el('legend', null, 'Position dans l\'image 1920 × 1080 (en pixels)'));
+    if (!bandeau) {
+      const cibles = el('div', 'hab-cibles');
+      cibles.appendChild(el('span', 'pref-libelle', 'Déplacer'));
+      [['0', 'Candidat 1'], ['1', 'Candidat 2'], ['deux', 'Les deux']].forEach(([v, libelle]) => {
+        const bt = bouton(libelle, { cible: v });
+        bt.classList.toggle('actif', String(s.cible) === v);
+        bt.setAttribute('aria-pressed', String(s.cible) === v ? 'true' : 'false');
+        cibles.appendChild(bt);
+      });
+      gPos.appendChild(cibles);
+    }
+    const pos = H.positionDe(b.habillage, cibleCourante());
+    gPos.appendChild(ligne('X (bord gauche)', nombre('hab-x', pos.x, 0, 1920, 1)));
+    gPos.appendChild(ligne('Y (bord haut)', nombre('hab-y', pos.y, 0, 1080, 1), bandeau
+      ? 'Haut du bandeau pour 1 ligne : il grandit vers le haut pendant le jeu.'
+      : (s.cible === 'deux' ? 'Position du candidat ' + (s.ref + 1) + ' ; l\'autre suit du même déplacement.' : '')));
+    const pave = el('div', 'hab-pave');
+    [['←', '-1,0', 'Vers la gauche'], ['↑', '0,-1', 'Vers le haut'], ['↓', '0,1', 'Vers le bas'], ['→', '1,0', 'Vers la droite']].forEach(([t, d, titre]) => {
+      const bt = bouton(t, { deplacer: d });
+      bt.title = titre + ' : 1 px (Maj+clic : un pas de grille)';
+      pave.appendChild(bt);
+    });
+    // Une ligne sans <label> : un clic sur le libellé ne doit pas actionner une flèche.
+    const lignePave = el('div', 'pref-ligne');
+    lignePave.append(el('span', 'pref-libelle', 'Déplacer pas à pas'), pave,
+      el('span', 'pref-aide', 'Ou faites glisser l\'élément dans l\'aperçu, ou utilisez les flèches du clavier dans l\'aperçu.'));
+    gPos.appendChild(lignePave);
+    gPos.appendChild(ligne('Largeur', nombre('hab-largeur', e.largeur, bandeau ? 120 : 40, 1920, 1)));
+    gPos.appendChild(ligne(bandeau ? 'Hauteur pour 1 ligne' : 'Hauteur', nombre('hab-hauteur', e.hauteur, bandeau ? 60 : 30, bandeau ? 400 : 1080, 1)));
+    droite.appendChild(gPos);
+  }
+
+  function redessinerDroite() {
+    const s = session;
+    const droite = s && s.voile.querySelector('.hab-droite');
+    if (!droite) return;
+    remplirDroite(droite, s.brouillon);
+    majHabillage();
+  }
+
+  /** Candidats montrés dans l'aperçu : ceux de l'émission, toujours au moins deux. */
+  function candidatsApercu() {
+    const liste = Paroles.emission.scores(session.app.emission).map((c) => ({ nom: c.nom, points: c.points }));
+    while (liste.length < 2) liste.push({ nom: 'Candidat ' + (liste.length + 1), points: 0 });
+    return liste;
+  }
+
+  /** Grise les réglages inutiles, met à jour les positions et redessine l'aperçu de l'onglet « Habillage ». */
   function majHabillage() {
     const s = session;
     const corps = s && s.voile.querySelector('.pref-habillage');
     if (!corps) return;
     const P = Paroles;
-    const c = s.brouillon.habillage.bandeau;
+    const H = P.habillage;
+    const h = s.brouillon.habillage;
+    const e = h[s.element];
     const champ = (n) => corps.querySelector('[name="' + n + '"]');
-    champ('hab-coins').disabled = c.ajustement !== 'bords';
-    const filet = c.bord === 'filet' || c.bord === 'filet-halo';
-    const halo = c.bord === 'halo' || c.bord === 'filet-halo';
+    const image = e.style === 'image';
+    champ('hab-ajustement').disabled = !image;
+    champ('hab-coins').disabled = !image || e.ajustement !== 'bords';
+    const fond = champ('hab-couleurFond') || champ('fondBandeau');
+    fond.disabled = e.style !== 'couleur';
+    const filet = e.style !== 'aucun' && (e.bord === 'filet' || e.bord === 'filet-halo');
+    const halo = e.style !== 'aucun' && (e.bord === 'halo' || e.bord === 'filet-halo');
+    champ('hab-bord').disabled = e.style === 'aucun';
+    champ('hab-rayon').disabled = e.style === 'aucun';
     champ('hab-couleurFilet').disabled = !filet;
     champ('hab-epaisseurFilet').disabled = !filet;
     champ('hab-couleurHalo').disabled = !halo;
     champ('hab-tailleHalo').disabled = !halo;
     const etat = corps.querySelector('[data-image-etat]');
-    etat.textContent = c.image
-      ? 'Image : ' + c.image.nom + ' (' + c.image.largeur + ' × ' + c.image.hauteur + ' px, ' + P.habillage.tailleLisible(c.image.octets) + ')'
-      : 'Aucune image : cadre de couleur unie.';
-    corps.querySelector('[data-action="retirerImage"]').disabled = !c.image;
+    etat.textContent = e.image
+      ? 'Image : ' + e.image.nom + ' (' + e.image.largeur + ' × ' + e.image.hauteur + ' px, ' + H.tailleLisible(e.image.octets) + ')' +
+        (image ? '' : ' : pas utilisée avec ce style')
+      : (image ? 'Aucune image choisie : choisissez une image.' : 'Aucune image.');
+    corps.querySelector('[data-action="retirerImage"]').disabled = !e.image;
+    const ref = h.reference;
+    corps.querySelector('[data-reference-etat]').textContent = ref.image
+      ? 'Carton : ' + ref.image.nom + ' (' + ref.image.largeur + ' × ' + ref.image.hauteur + ' px)'
+      : 'Aucun carton de référence.';
+    corps.querySelector('[data-action="retirerReference"]').disabled = !ref.image;
+    champ('grille-pas').disabled = !h.grille.visible;
+    champ('grille-aimanter').disabled = !h.grille.visible;
+    champ('reference-opacite').disabled = !ref.image;
+
+    // Positions : les champs X et Y suivent les déplacements (sauf celui qu'on est en train de taper).
+    const pos = H.positionDe(h, cibleCourante());
+    [['hab-x', pos.x], ['hab-y', pos.y], ['hab-largeur', e.largeur], ['hab-hauteur', e.hauteur]].forEach(([n, v]) => {
+      const c = champ(n);
+      if (c && document.activeElement !== c && c.value !== String(v)) c.value = String(v);
+    });
+    const nom = { bandeau: 'Bandeau des paroles', scores: 'Score', noms: 'Nom' }[s.element];
+    const qui = s.element === 'bandeau' ? '' : (s.cible === 'deux' ? ' (les deux candidats)' : ' du candidat ' + (s.cible + 1));
+    corps.querySelector('[data-coordonnees]').textContent = nom + qui + ' : X ' + pos.x + ', Y ' + pos.y +
+      ', ' + e.largeur + ' × ' + e.hauteur + ' px';
+
+    // Aperçu : une ligne d'exemple, les scores et les noms toujours visibles.
     const b = P.preferences.normaliser(s.brouillon);
     const scene = corps.querySelector('.apercu-habillage .scene');
     const exemple = 'Exemple de ligne de paroles à l\'écran'.split(' ').map((t) => ({ texte: t, masque: false }));
     P.renduSortie.dessiner(scene, {
       affichage: { noir: false, type: 'paroles', lignes: [{ index: 0, role: 'courante', masquer: false, mots: exemple }] },
+      surimpression: { candidats: candidatsApercu(), scores: true, noms: true, essai: true },
+      aides: {
+        grille: h.grille.visible ? h.grille.pas : 0,
+        reference: ref.image ? P.renduSortie.urlImage(ref.image.empreinte) : null,
+        opacite: ref.opacite
+      },
       preferences: {
         ecrans: [{ mode: 'incrustation' }], nbLignes: { incrustation: 1 }, fondIncrustation: b.fondIncrustation,
         fondBandeau: b.fondBandeau, fonduTitre: 0, defilement: 0, couleurs: b.couleurs, taille: b.taille, habillage: b.habillage
@@ -244,11 +417,107 @@
     }, 1);
     const cadre = scene.parentElement;
     P.renduSortie.mettreALEchelle(scene, cadre.clientWidth, cadre.clientHeight);
+    // L'élément choisi est entouré dans l'aperçu.
+    scene.querySelectorAll('.hab-selection').forEach((x) => x.classList.remove('hab-selection'));
+    scene.querySelectorAll('[data-hab="' + s.element + '"]').forEach((x) => {
+      if (s.element === 'bandeau' || s.cible === 'deux' || Number(x.dataset.candidat) === s.cible + 1) x.classList.add('hab-selection');
+    });
+
+    // Essai en direct : les écrans de sortie montrent les réglages en cours.
+    if (s.essai) {
+      s.app.essai = b;
+      P.sorties.diffuser(s.app);
+    }
   }
 
-  /** Une image choisie par l'opérateur : vérifiée, gardée, posée dans le brouillon. */
+  /** Une seule mise à jour par image affichée pendant un glisser (fluidité). */
+  function planifierMaj() {
+    const s = session;
+    if (!s || s.majPrevue) return;
+    s.majPrevue = true;
+    requestAnimationFrame(() => {
+      if (!session) return;
+      session.majPrevue = false;
+      majHabillage();
+    });
+  }
+
+  /**
+   * Aperçu de l'onglet « Habillage » : un clic choisit un élément (et le
+   * candidat), un glisser le déplace (aimanté à la grille si elle est
+   * visible et aimantée) ; les flèches du clavier le déplacent de 1 px,
+   * avec Maj d'un pas de grille.
+   */
+  function installerApercu(apercu) {
+    const H = Paroles.habillage;
+    apercu.addEventListener('pointerdown', (e) => {
+      const s = session;
+      const cible = s && e.target.closest('[data-hab]');
+      if (!cible || !apercu.contains(cible) || e.button !== 0) return;
+      e.preventDefault();
+      apercu.focus();
+      const element = cible.dataset.hab;
+      const i = Number(cible.dataset.candidat || 1) - 1;
+      const change = s.element !== element || (element !== 'bandeau' && s.cible !== 'deux' && s.cible !== i);
+      s.element = element;
+      if (element !== 'bandeau') {
+        s.ref = i;
+        if (s.cible !== 'deux') s.cible = i;
+      }
+      if (change) redessinerDroite();
+      const scene = apercu.querySelector('.scene');
+      const echelle = scene.getBoundingClientRect().width / 1920 || 1;
+      const depart = H.positionDe(s.brouillon.habillage, cibleCourante());
+      const x0 = e.clientX;
+      const y0 = e.clientY;
+      try { apercu.setPointerCapture(e.pointerId); } catch (err) { /* pointeur déjà relâché */ }
+      const bouger = (ev) => {
+        if (!session) return;
+        const h = session.brouillon.habillage;
+        let x = depart.x + (ev.clientX - x0) / echelle;
+        let y = depart.y + (ev.clientY - y0) / echelle;
+        if (h.grille.visible && h.grille.aimanter) {
+          x = H.aimanter(x, h.grille.pas);
+          y = H.aimanter(y, h.grille.pas);
+        }
+        H.placer(h, cibleCourante(), Math.round(x), Math.round(y));
+        session.modifie = true;
+        planifierMaj();
+      };
+      const lacher = () => {
+        apercu.removeEventListener('pointermove', bouger);
+        apercu.removeEventListener('pointerup', lacher);
+        apercu.removeEventListener('pointercancel', lacher);
+      };
+      apercu.addEventListener('pointermove', bouger);
+      apercu.addEventListener('pointerup', lacher);
+      apercu.addEventListener('pointercancel', lacher);
+      planifierMaj();
+    });
+    apercu.addEventListener('keydown', (e) => {
+      const d = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key];
+      if (!d || !session) return;
+      e.preventDefault();
+      e.stopPropagation(); // les flèches ne pilotent pas le jeu ici
+      deplacerCible(d[0], d[1], e.shiftKey);
+    });
+  }
+
+  /** Déplace l'élément choisi de (dx, dy) : 1 px, ou un pas de grille avec Maj. */
+  function deplacerCible(dx, dy, grand) {
+    const s = session;
+    const h = s.brouillon.habillage;
+    const pas = grand ? h.grille.pas : 1;
+    Paroles.habillage.deplacer(h, cibleCourante(), dx * pas, dy * pas);
+    s.modifie = true;
+    planifierMaj();
+  }
+
+  /** Une image choisie par l'opérateur : vérifiée, gardée, posée dans le brouillon (élément ou carton de référence). */
   async function choisirImage(fichier) {
     const P = Paroles;
+    const pour = session ? session.fichierPour : 'element';
+    if (session) session.fichierPour = 'element';
     const lu = await P.images.lireFichier(fichier);
     if (!session) return;
     if (!lu.ok) {
@@ -256,15 +525,23 @@
       return;
     }
     await P.images.ajouter(lu.donnees);
-    poserImage(lu.image);
+    if (pour === 'reference') {
+      session.brouillon.habillage.reference.image = lu.image;
+      session.modifie = true;
+      majHabillage();
+    } else {
+      poserImage(lu.image);
+    }
   }
 
+  /** Pose (ou retire) l'image de l'élément choisi ; avec une image, le style passe à « Image ». */
   function poserImage(image, reglages) {
     const s = session;
     if (!s) return;
-    Object.assign(s.brouillon.habillage.bandeau, reglages || {}, { image });
+    const e = s.brouillon.habillage[s.element];
+    Object.assign(e, reglages || {}, { image, style: image ? 'image' : (e.style === 'image' ? 'couleur' : e.style) });
     s.modifie = true;
-    dessiner();
+    redessinerDroite();
   }
 
   function panneauJeu(b) {
@@ -374,14 +651,37 @@
     else if (n === 'jokers3') b.jokers.troisPropositions = Number(v);
     else if (n === 'rejouerJokers') b.rejouerJokers = v;
     else if (n === 'accents') b.accents = v;
-    else if (n.indexOf('hab-') === 0) {
-      const cle = n.slice(4);
-      b.habillage.bandeau[cle] = champ.type === 'number' ? Number(v) : v;
+    else if (n === 'hab-x' || n === 'hab-y') {
+      const H = Paroles.habillage;
+      const pos = H.positionDe(b.habillage, cibleCourante());
+      if (champ.value === '') return; // on attend la suite de la frappe
+      H.placer(b.habillage, cibleCourante(), n === 'hab-x' ? Number(v) : pos.x, n === 'hab-y' ? Number(v) : pos.y);
+    } else if (n.indexOf('hab-') === 0) {
+      if (champ.type === 'number' && champ.value === '') return;
+      b.habillage[session.element][n.slice(4)] = champ.type === 'number' ? Number(v) : v;
+      b.habillage = Paroles.habillage.normaliser(b.habillage); // bornes, éléments gardés dans l'image
+    } else if (n === 'grille-visible' || n === 'grille-aimanter') b.habillage.grille[n === 'grille-visible' ? 'visible' : 'aimanter'] = v;
+    else if (n === 'grille-pas') b.habillage.grille.pas = Number(v);
+    else if (n === 'reference-opacite') b.habillage.reference.opacite = Number(v);
+    else if (n === 'essai-direct') {
+      // Essai en direct : pas une préférence, il s'arrête à la fermeture de la fenêtre.
+      session.essai = v;
+      if (!v) arreterEssai();
+      majHabillage();
+      return;
     } else return;
     session.modifie = true;
-    if (n.indexOf('hab-') === 0) majHabillage();
+    if (n.indexOf('hab-') === 0 || n.indexOf('grille-') === 0 || n.indexOf('reference-') === 0 || n === 'fondBandeau') majHabillage();
     // Le fond du bandeau suit le fond de l'incrustation : on redessine pour le montrer.
     if (n === 'codeFond' || n === 'tailleMode') dessiner();
+  }
+
+  /** Fin de l'essai en direct : les écrans de sortie reprennent les préférences enregistrées. */
+  function arreterEssai() {
+    const app = session && session.app;
+    if (!app || !app.essai) return;
+    app.essai = null;
+    Paroles.sorties.diffuser(app);
   }
 
   /* ----- Raccourcis : capture d'une touche ----- */
@@ -455,7 +755,11 @@
     const brouillon = P.preferences.normaliser(JSON.parse(JSON.stringify(app.preferences)));
     if (!brouillon.raccourcis) brouillon.raccourcis = P.tableRaccourcis.creer();
     brouillon.nomEmission = app.emission.nom; // modifié ici, mais rangé dans l'émission
-    session = { app, brouillon, onglet: onglet || 'emission', modifie: false, capture: null, voile };
+    session = {
+      app, brouillon, onglet: onglet || 'emission', modifie: false, capture: null, voile,
+      // Onglet « Habillage » : élément choisi, candidat déplacé (0, 1 ou 'deux'), essai en direct.
+      element: 'bandeau', cible: 0, ref: 0, essai: false, fichierPour: 'element', majPrevue: false
+    };
     const barre = voile.querySelector('.prefs-onglets');
     ONGLETS.forEach((o) => {
       const b = el('button', null, o.libelle);
@@ -502,6 +806,27 @@
       dessiner();
       return;
     }
+    // Onglet « Habillage » : élément choisi, candidat à déplacer, flèches pas à pas.
+    const element = e.target.closest('[data-element]');
+    if (element) {
+      s.element = element.dataset.element;
+      redessinerDroite();
+      return;
+    }
+    const cible = e.target.closest('[data-cible]');
+    if (cible) {
+      const v = cible.dataset.cible;
+      s.cible = v === 'deux' ? 'deux' : Number(v);
+      if (v !== 'deux') s.ref = Number(v);
+      redessinerDroite();
+      return;
+    }
+    const fleche = e.target.closest('[data-deplacer]');
+    if (fleche) {
+      const d = fleche.dataset.deplacer.split(',').map(Number);
+      deplacerCible(d[0], d[1], e.shiftKey);
+      return;
+    }
     const bouton = e.target.closest('[data-action]');
     if (!bouton) return;
     switch (bouton.dataset.action) {
@@ -546,14 +871,27 @@
         await P.conduite.reinitialiserJokers(s.app);
         break;
       case 'choisirImage':
+        s.fichierPour = 'element';
         s.voile.querySelector('#habillage-fichier').click();
+        break;
+      case 'choisirReference':
+        s.fichierPour = 'reference';
+        s.voile.querySelector('#habillage-fichier').click();
+        break;
+      case 'retirerReference':
+        s.brouillon.habillage.reference.image = null;
+        s.modifie = true;
+        majHabillage();
         break;
       case 'cadreEssai': {
         // Cadre d'essai : cartouche violet à contour clair, coins préservés, léger halo.
+        // L'arrondi suit la taille des coins, réduite pour un cadre bas (scores, noms).
         const E = P.CADRE_ESSAI;
         const cle = await P.images.ajouter(E.donnees);
+        const hauteur = s.brouillon.habillage[s.element].hauteur;
+        const rayon = Math.round(44 * Math.min(E.coins, Math.floor(hauteur / 2)) / E.coins);
         poserImage({ empreinte: cle, nom: E.nom, octets: E.octets, largeur: E.largeur, hauteur: E.hauteur },
-          { ajustement: 'bords', coins: E.coins, bord: 'halo', couleurHalo: '#d9c2ff', tailleHalo: 14, rayon: 44 });
+          { ajustement: 'bords', coins: E.coins, bord: 'halo', couleurHalo: '#d9c2ff', tailleHalo: s.element === 'bandeau' ? 14 : 10, rayon });
         break;
       }
       case 'retirerImage':
@@ -580,6 +918,7 @@
       const ok = await Paroles.dialogues.confirmer('Abandonner les changements ?', 'Les préférences modifiées ne seront pas appliquées.', 'Abandonner', 'danger');
       if (!ok || !session) return;
     }
+    arreterEssai();
     session.voile.hidden = true;
     session.voile.textContent = '';
     session = null;

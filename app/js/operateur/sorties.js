@@ -40,6 +40,10 @@
   function construireMessage(app) {
     const chanson = app.chansonCourante();
     const prefs = app.preferences;
+    // Essai en direct des réglages de l'onglet « Habillage » (0.8.2) : les
+    // écrans montrent l'habillage en cours de réglage, scores et noms visibles.
+    const essai = app.essai;
+    const habillage = essai ? essai.habillage : prefs.habillage;
     return {
       type: 'etat',
       session: etat.session,
@@ -56,21 +60,27 @@
         candidat: Paroles.emission.nomCandidat(app.emission, Paroles.emission.enJeu(app.emission).candidat),
         noir: app.noir,
         accents: prefs.accents,
-        // Scores à l'antenne, sur demande de l'opérateur (retour d'essai 0.4.2).
-        afficherScores: app.scoresAffiches,
-        scores: Paroles.emission.scores(app.emission),
         textesStatut: prefs.textesStatut
       }),
+      // Scores et noms des candidats, sur demande de l'opérateur (0.8.2).
+      surimpression: {
+        candidats: Paroles.emission.scores(app.emission).map((s) => ({ nom: s.nom, points: s.points })),
+        scores: !!app.scoresAffiches,
+        noms: !!app.nomsAffiches,
+        essai: !!essai
+      },
+      // Grille de placement, seulement pendant l'essai en direct.
+      aides: { grille: essai && habillage.grille && habillage.grille.visible ? habillage.grille.pas : 0 },
       preferences: {
         ecrans: prefs.ecrans,
         nbLignes: prefs.nbLignes,
         fondIncrustation: prefs.fondIncrustation,
-        fondBandeau: prefs.fondBandeau,
+        fondBandeau: essai ? essai.fondBandeau : prefs.fondBandeau,
         fonduTitre: prefs.fonduTitre,
         defilement: prefs.defilement,
         couleurs: prefs.couleurs,   // couleurs du jeu (préférences, lot 6)
         taille: prefs.taille,       // taille du texte : automatique ou fixe
-        habillage: prefs.habillage  // cadre du bandeau d'incrustation (lot 8) : l'image n'y est qu'en empreinte
+        habillage                   // bandeau, scores et noms de l'incrustation (lot 8) : les images n'y sont qu'en empreinte
       }
     };
   }
@@ -96,7 +106,8 @@
    */
   function envoyerImages(app) {
     if (!Paroles.images) return;
-    Paroles.images.utilisees(app.preferences).forEach((cle) => {
+    const cles = Paroles.images.utilisees(app.preferences, true).concat(app.essai ? Paroles.images.utilisees(app.essai, true) : []);
+    cles.forEach((cle) => {
       if (etat.imagesEnvoyees.has(cle)) return;
       const donnees = Paroles.images.obtenir(cle);
       if (!donnees) return;

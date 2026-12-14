@@ -237,22 +237,35 @@ def histoire_mode_d_emploi(captures):
         'Les touches frappées sur un écran de sortie agissent sur l\'écran opérateur (Espace : ligne suivante).',
         'Page web de secours : si le navigateur bloque la fenêtre, autoriser les fenêtres pop-up pour cette page.',
     ])
-    h += [CondPageBreak(300), h2('6.3 Habillage de l\'incrustation (couches)'),
-          P('L\'écran d\'incrustation est fait de couches, de bas en haut : le fond de l\'incrustation, l\'image du cadre (ou, sans image, '
-            'la couleur unie du bandeau), le bord, puis le texte. Le prompteur ne change pas. Tout se règle dans <b>Préférences</b>, onglet '
-            '<b>Habillage</b>, avec un aperçu en direct.')]
-    h += fig('sortie-incrustation-habillage', 'incrustation avec le cadre d\'essai : coins préservés et léger halo', hauteur_max=200)
+    h += [CondPageBreak(300), h2('6.3 Habillage de l\'incrustation : bandeau, scores, noms'),
+          P('L\'écran d\'incrustation a trois éléments, chacun fait de couches (le cadre, le contour, puis le texte) : le <b>bandeau des '
+            'paroles</b>, les <b>scores</b> (un cadre par candidat, le chiffre) et les <b>noms des candidats</b> (un cartouche par candidat). '
+            'Paroles s\'adapte ainsi à la charte de l\'équipe des visuels : si les cartons changent, on déplace les éléments. Le prompteur ne '
+            'change pas. Tout se règle dans <b>Préférences</b>, onglet <b>Habillage</b>.')]
+    h += fig('preferences-habillage', 'onglet « Habillage » : aperçu avec la grille à gauche, réglages de l\'élément choisi à droite', hauteur_max=250)
     h += [tableau(['Réglage', 'Effet'], [
-        ['Image du cadre', '« Choisir une image… » : PNG avec transparence (ou WebP, JPEG), 1,5 Mo et 1920 × 1080 px au plus. « Cadre d\'essai » : '
-         'cartouche violet livré avec Paroles. « Retirer l\'image » : retour à la couleur unie.'],
+        ['Aperçu (gauche)', 'Incrustation avec le bandeau, les scores et les noms. Un clic choisit un élément, un glisser le déplace ; dans '
+         'l\'aperçu, les flèches du clavier le déplacent de 1 px (Maj : un pas de grille). Sa position s\'affiche dessous.'],
+        ['Grille', 'Case « Grille », pas de 10 à 120 px (axes du milieu en jaune) ; « Aimanter à la grille » pour le glisser.'],
+        ['Carton de référence', 'Image d\'un carton des étudiants sous l\'aperçu (opacité 25 à 100 %), pour caler les éléments. Jamais diffusée.'],
+        ['Essai en direct', 'Montre les réglages en cours sur les écrans de sortie (scores, noms et grille visibles), avant « Enregistrer ». '
+         'Hors antenne seulement ; s\'arrête à la fermeture de la fenêtre.'],
+        ['Élément', 'Boutons « Bandeau des paroles », « Scores », « Noms des candidats ».'],
+        ['Style', '« Aucun » (texte seul), « Couleur de fond et contour », « Image avec transparence » : « Choisir une image… » (PNG avec '
+         'transparence, ou WebP, JPEG ; sans texte ; 1,5 Mo et 1920 × 1080 px au plus), « Cadre d\'essai » (cartouche violet livré avec '
+         'Paroles), « Retirer l\'image ».'],
         ['Ajustement', 'Étirer (remplit le cadre), Ajuster (garde les proportions), Bords préservés (les coins restent intacts quand le '
-         'bandeau grandit pendant le jeu ; indiquer la taille des coins de l\'image, en pixels).'],
-        ['Bord', 'Aucun (déjà dans l\'image), filet (couleur, 1 à 12 px), halo (couleur, 2 à 40 px), filet et halo ; arrondi des coins (0 à 80 px).'],
-        ['Position', 'En pixels de l\'image 1920 × 1080 : distance au bord gauche, au bas, largeur, hauteur pour 1 ligne, marge du texte.'],
+         'cadre s\'étire ; indiquer la taille des coins de l\'image, en pixels).'],
+        ['Contour', 'Aucun (déjà dans l\'image), filet (couleur, 1 à 12 px), halo (couleur, 2 à 40 px), filet et halo ; arrondi des coins (0 à 80 px).'],
+        ['Texte', 'Scores et noms : couleur et taille (un texte trop long est réduit) ; marge à gauche et à droite.'],
+        ['Position', 'En pixels de l\'image 1920 × 1080 : X (bord gauche), Y (bord haut ; bandeau : haut pour 1 ligne, il grandit vers le haut), '
+         'largeur, hauteur. Scores et noms : « Déplacer » Candidat 1, Candidat 2 ou Les deux (écart gardé) ; flèches à l\'écran : 1 px '
+         '(Maj+clic : un pas de grille).'],
     ], [22, 78], premiere_gras=True),
         encadre('Sobriété et découpe', 'Pas de vidéo : c\'est un choix, pour garder la fluidité sur un PC de diffusion modeste. Un halo ou des '
                 'bords adoucis ne sont propres qu\'en source transparente (OBS, vMix, sortie fill et key) ; avec un fond vert ou magenta '
-                'détouré, préférer le filet. L\'image est gardée sur le PC et dans le fichier d\'émission.', 'info')]
+                'détouré, préférer le filet. Les images sont gardées sur le PC et dans le fichier d\'émission.', 'info')]
+    h += fig('sortie-incrustation-habillage', 'incrustation avec le cadre d\'essai sur le bandeau, les scores et les noms', hauteur_max=200)
 
     # 7. Dérouler une chanson ----------------------------------------------
     h += [PageBreak(), h1('7. Dérouler une chanson'), h2('7.1 Charger, afficher le titre, commencer')]
@@ -318,13 +331,14 @@ def histoire_mode_d_emploi(captures):
     h += puces([
         '<b>Tout ou rien</b> : une bonne réponse rapporte les points en jeu, une mauvaise (même partielle) 0. Le total de chaque candidat '
         's\'affiche dans le bloc « Scores ». « Annuler » après le résultat retire les points ; une chanson rejouée ne compte qu\'une fois, avec son dernier résultat.',
-        '<b>Afficher les scores</b> (ou S) remplace les paroles par les noms et les points sur les deux écrans de sortie ; un second appui, '
-        'ou toute action de jeu, revient aux paroles.',
+        '<b>Afficher les scores</b> (ou S) et <b>Afficher les noms</b> (ou N), sous les scores de la conduite : chacun montre ou retire les '
+        'cadres des scores ou les cartouches des noms sur l\'incrustation, par-dessus le reste, sans cacher les paroles ; ils restent à '
+        'l\'antenne jusqu\'au second appui. Sur le prompteur, les scores ne remplacent qu\'un écran vide ou le titre, jamais les paroles.',
         '<b>Candidats et scores…</b> : noms et nombre de candidats (1 à 4), ajustement à la main (par exemple -5 ou 10), jokers restants, '
         '« Réinitialiser les jokers » (scores gardés), « Remettre les scores à zéro » (avec confirmation : résultats effacés, chansons « à venir », jokers rendus).',
     ])
     h += fig('candidats-scores', 'fenêtre « Candidats et scores »', hauteur_max=230)
-    h += fig('sortie-incrustation-scores', 'scores à l\'antenne, dans le bandeau d\'incrustation', hauteur_max=160)
+    h += fig('sortie-incrustation-scores', 'scores et noms à l\'antenne, dans leurs cadres, avec le titre', hauteur_max=160)
 
     # 10. Préférences -------------------------------------------------------
     h += [PageBreak(), h1('10. Préférences'),
@@ -336,13 +350,13 @@ def histoire_mode_d_emploi(captures):
                'l\'émission, artiste, thème et candidat sur l\'écran titre, ligne suivante atténuée, aide-mémoire, aperçus.'],
               ['Écrans de sortie', 'Mode de chaque écran (prompteur ou incrustation), nombre de lignes, taille du texte (automatique ou 50 à 150 %), '
                'fond de l\'incrustation et du bandeau, couleurs du jeu (proposé, bloqué, juste, faux), durées du fondu du titre et du défilement.'],
-              ['Habillage', 'Cadre du bandeau d\'incrustation : image, ajustement, bord, arrondi, position, marge du texte, avec aperçu (chapitre 6.3).'],
+              ['Habillage', 'Bandeau des paroles, scores et noms de l\'incrustation : style, image, contour, texte, position X et Y, grille, '
+               'carton de référence, essai en direct (chapitre 6.3).'],
               ['Jeu', 'Jokers « 2 mots » et « 3 propositions » par candidat (0 à 5), choix proposé à « Rejouer la chanson », accents tolérants '
                'ou stricts, « Réinitialiser les jokers ».'],
               ['Raccourcis', 'Touches de chaque action (chapitre 15).'],
           ], [20, 80], premiere_gras=True)]
     h += fig('preferences-ecrans', 'Préférences, onglet « Écrans de sortie »', hauteur_max=250)
-    h += fig('preferences-habillage', 'Préférences, onglet « Habillage » : cadre d\'essai et aperçu de l\'incrustation', hauteur_max=250)
 
     # 11. Sauvegarde --------------------------------------------------------
     h += [PageBreak(), h1('11. Sauvegarde, fichier d\'émission et journal')]
@@ -417,6 +431,7 @@ def histoire_mode_d_emploi(captures):
               ['annuler', 'Annuler la dernière action', 'Annuler la dernière action'],
               ['noir', 'Noir (second appui : réaffiche)', 'Noir'],
               ['scores', 'Scores à l\'antenne (second appui : les retire)', 'Afficher les scores'],
+              ['noms', 'Noms des candidats à l\'antenne (second appui : les retire)', 'Afficher les noms'],
           ], [32, 40, 28], premiere_gras=True)]
     h += puces([
         'Une commande n\'agit pas pendant qu\'une fenêtre de l\'écran opérateur est ouverte (confirmation, éditeur, préférences), comme une touche du clavier.',
@@ -443,6 +458,7 @@ def histoire_mode_d_emploi(captures):
               ['Annuler la dernière action', 'Ctrl+Z'],
               ['Noir (second appui : réaffiche)', 'F1'],
               ['Afficher les scores à l\'antenne (second appui : les retire)', 'S'],
+              ['Afficher les noms des candidats à l\'antenne (second appui : les retire)', 'N'],
               ['Ouvrir un écran de sortie', 'F2'],
           ], [68, 32])]
     h += puces([
@@ -657,7 +673,9 @@ def histoire_protocole():
     h += pr.tests('F', [
         ('Candidats et scores… : 3 candidats nommés.', 'Noms repris dans « En jeu », les scores et à l\'antenne.'),
         ('Points « La même chanson », saisir une valeur, jouer.', 'Valeur saisie comptée si la réponse est juste.'),
-        ('Afficher les scores (S), puis S.', 'Noms et points sur les deux écrans, puis retour aux paroles.'),
+        ('Hors chanson : Afficher les scores (S), Afficher les noms (N).', 'Incrustation : chiffre dans chaque cadre de score, noms dans leurs cartouches ; prompteur : scores en plein écran.'),
+        ('Pendant une chanson : S et N, puis ligne suivante, saisie, révélation.', 'Scores et noms restent sur l\'incrustation sans cacher les paroles ; le prompteur garde ses paroles.'),
+        ('S puis N une seconde fois ; Noir pendant que les cadres sont affichés.', 'Cadres retirés ; Noir coupe aussi les cadres.'),
         ('Ajustement -5 sur un candidat.', 'Total corrigé.'),
         ('Rejouer une chanson déjà jouée.', 'Comptée une seule fois, avec son dernier résultat.'),
         ('Remettre les scores à zéro, confirmer.', 'Scores à 0, chansons « à venir », jokers rendus.'),
@@ -671,6 +689,10 @@ def histoire_protocole():
         ('Attribuer une touche déjà utilisée.', 'Conflit signalé (« Remplacer » ou « Annuler »).'),
         ('Rétablir les touches par défaut ; Valeurs par défaut.', 'Retour aux réglages d\'origine.'),
         ('Habillage : « Cadre d\'essai », Enregistrer, dérouler une chanson jusqu\'à la saisie.', 'Cadre violet à l\'incrustation ; coins intacts quand le bandeau grandit ; prompteur inchangé.'),
+        ('Habillage, Scores : Déplacer « Candidat 2 », glisser son cadre dans l\'aperçu ; puis « Les deux », flèches.', 'Seul le candidat 2 bouge, puis les deux ensemble ; X et Y suivent ; rendu identique à l\'antenne après Enregistrer.'),
+        ('Habillage : Grille, Aimanter ; carton de référence (photo ou export d\'un carton) ; caler scores et noms dessus.', 'Éléments posés sur les cases du carton ; le carton n\'apparaît jamais sur les écrans de sortie.'),
+        ('Habillage : Essai en direct, régler un élément, puis Annuler.', 'Les écrans suivent le réglage avec la grille ; tout revient comme avant à l\'annulation.'),
+        ('Sur le vrai mélangeur : incrustation sur un carton, comparer la place des cadres.', 'Cadres alignés sur le carton ; ajuster X et Y si besoin.'),
         ('Habillage : choisir le PNG des étudiants, régler ajustement, bord et position.', 'Aperçu fidèle ; rendu identique à l\'antenne ; texte bien placé dans le cadre.'),
         ('Habillage : choisir une vidéo ou une image de plus de 1,5 Mo.', 'Refus avec un message clair ; rien ne change.'),
         ('Sur le PC de diffusion, avec l\'image des étudiants : défilement rapide pendant 5 min, saisie, révélation.', 'Défilement fluide, aucune saccade ni retard visible.'),
@@ -712,7 +734,7 @@ def histoire_protocole():
     h += pr.tests('L', [
         ('Companion, Generic HTTP : bouton GET …/action/ligneSuivante.', 'La ligne avance, Paroles n\'étant pas au premier plan.'),
         ('Boutons etapeSuivante, bloquer, reveler, corriger.', 'Chaque étape se déclenche dans l\'ordre.'),
-        ('Boutons annuler, noir, scores, chansonSuivante.', 'Effets conformes au tableau du mode d\'emploi (chapitre 14).'),
+        ('Boutons annuler, noir, scores, noms, chansonSuivante.', 'Effets conformes au tableau du mode d\'emploi (chapitre 14).'),
         ('Commande pendant qu\'une fenêtre est ouverte (Préférences).', 'Aucune action.'),
         ('Commande sans écran opérateur pilote (hôte fermé).', 'Erreur explicite côté Companion, rien ne plante.'),
         ('Mode autonome : touches F13 à F24 attribuées, action « Raccourci » du Stream Deck.', 'Actions déclenchées, fenêtre au premier plan.'),
@@ -882,7 +904,7 @@ def histoire_suggestions():
             ('Historique par candidat', 'Chansons jouées, résultats et jokers par candidat, imprimable.', 'Suivi et montage', 'Faible'),
         ]),
         ('3.2 Affichage et habillage', 'A', [
-            ('Habillage personnalisé, suite', 'Police de l\'équipe graphique, cadres des scores, des thèmes et des chansons (cadre du bandeau livré en 0.8.1).', 'Identité visuelle du tournage', 'Moyen'),
+            ('Habillage personnalisé, suite', 'Police de l\'équipe graphique, cartouches des thèmes et des chansons (bandeau, scores et noms réglables depuis la 0.8.2).', 'Identité visuelle du tournage', 'Moyen'),
             ('Cadres animés (vidéo)', 'Vidéo en boucle avec couche alpha à la place d\'une image, si le PC de diffusion le permet.', 'Habillage plus vivant', 'Moyen'),
             ('Animations du bandeau', 'Entrée et sortie du bandeau (fondu, glissé) réglables.', 'Rendu plus soigné', 'Faible'),
             ('Écran d\'attente', 'Image ou texte affiché entre deux chansons à la place du noir.', 'Moins d\'écran vide', 'Faible'),
