@@ -19,7 +19,9 @@ Livrée le 14 décembre 2026. Lot 8, troisième partie : scores et noms des cand
 
 - Lot 8, suite, après réception de la charte de Fred : police des étudiants, cartouches des thèmes et des chansons, choix des thèmes à l'écran.
 - À vérifier sur le PC de diffusion : fluidité avec les images des étudiants, placement sur les vrais cartons (protocole de test).
-- Lot 7 : essai en régie avec le protocole de test PDF. Lot 9 : « La même chanson ».
+- Lot 9 : « La même chanson ».
+
+**Depuis la livraison** (15 décembre 2026, sans changement de l'application) : lot 7 validé par Hervé ; suppression, avec son accord, de trois captures d'essai commitées par erreur au lot 5 (`joker2.png`, `joker3.png`, `apres-joker2.png`).
 
 ## Version 0.8.1
 
