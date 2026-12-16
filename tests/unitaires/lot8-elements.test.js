@@ -19,7 +19,7 @@ if (typeof require === 'function') require('../charger-noyau.js');
   groupe('Lot 8 (0.8.2) : cadres des scores et des noms', () => {
     test('par défaut : deux cadres de score et deux cartouches de nom, candidat 1 à gauche, candidat 2 à droite', () => {
       const h = H.creer();
-      egal(Object.keys(h), ['bandeau', 'scores', 'noms', 'grille', 'reference']);
+      egal(Object.keys(h), ['bandeau', 'scores', 'noms', 'grille', 'reference', 'polices']);
       egal(h.scores.positions.length, 2);
       vrai(h.scores.positions[0].x < h.scores.positions[1].x);
       vrai(h.noms.positions[0].x < h.noms.positions[1].x);

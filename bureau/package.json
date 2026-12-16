@@ -1,7 +1,7 @@
 {
   "name": "paroles-bureau",
   "productName": "Paroles",
-  "version": "0.8.2",
+  "version": "0.8.3",
   "private": true,
   "description": "Paroles, application de bureau : travailler seul, créer ou rejoindre une session partagée sur le réseau local.",
   "author": "BTS Audiovisuel",

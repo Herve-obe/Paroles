@@ -50,7 +50,7 @@ Un opérateur pilote l'application depuis la régie. Elle remplit **six fonction
 | Écrans | 1 écran opérateur + 1 ou 2 écrans de sortie (prompteur candidat, régie vidéo), en 1920 × 1080 ; l'écran opérateur reste utilisable dès 1366 × 768 (cas d'une mise à l'échelle Windows à 125 %) |
 | Régie vidéo | Mélangeur Sony MVS-3000A |
 | Réseau | Mode autonome : aucun ; l'application fonctionne câble débranché. Mode serveur local : réseau local de la régie (section 2.1) |
-| Polices | Embarquées dans le dossier : Atkinson Hyperlegible (licence SIL OFL 1.1) |
+| Polices | Embarquées dans le dossier : Atkinson Hyperlegible (licence SIL OFL 1.1) ; depuis la 0.8.3, polices importées par l'opérateur pour l'incrustation (3.2.1) |
 
 ### 2.1 Mode serveur local (décision du 30 novembre 2026, lot 7)
 
@@ -127,7 +127,13 @@ Une seule fenêtre en 1920 × 1080, en trois zones :
 - **Sobriété, pour un PC de diffusion modeste** (demande du formateur) : pas de vidéo ; une image de 1,5 Mo et de 1920 × 1080 px au plus ; halo de 40 px au plus ; l'image est décodée une seule fois par écran et envoyée une seule fois aux écrans de sortie (les messages d'affichage ne portent que son empreinte) ; en mode serveur, le serveur la garde pour les écrans qui arrivent.
 - Les images sont gardées dans la base du navigateur (IndexedDB) de l'écran opérateur et dans le fichier d'émission, pour ouvrir l'émission sur un autre poste avec son habillage.
 - Un halo ou des bords adoucis ne sont propres qu'en source transparente (OBS, vMix, sortie fill et key) ; avec un fond vert ou magenta détouré par chroma key, préférer le filet.
-- Reste à venir au lot 8 avec la charte des étudiants : leur police, les cartouches des thèmes et des chansons, et le choix des thèmes à l'écran, sur le même principe de couches.
+- **Police de chaque élément** (demande du formateur du 16 décembre 2026, 0.8.3, sans attendre la charte) : le bandeau des paroles, les scores et les noms ont chacun leur police, comme dans Word ou la suite Adobe :
+  - « Atkinson Hyperlegible (police de Paroles) », par défaut ;
+  - une **police importée** : fichier TTF, OTF, WOFF ou WOFF2 (le format est reconnu par le contenu du fichier, pas par son nom), 2 Mo au plus, 8 polices importées au plus, une graisse par fichier ; la police est essayée à l'import (fichier abîmé refusé), gardée avec les images (base du navigateur, fichier d'émission) et envoyée une seule fois aux écrans de sortie : elle s'affiche sur tous les postes ;
+  - une **police installée sur le PC**, tapée par son nom (liste des polices de Windows proposée, et bouton « Lister les polices de ce PC » quand le navigateur le permet) ; l'onglet dit si elle est trouvée sur ce PC ; elle ne s'affiche que sur les PC où elle est installée, sinon le texte reprend la police de Paroles ;
+  - cases « Gras » et « Italique » ; boutons « Importer une police… », « Retirer cette police » (les éléments qui l'utilisaient reprennent la police de Paroles) et « Même police pour les 3 éléments » ;
+  - le texte trop long est réduit avec la nouvelle police dès qu'elle est chargée ; la licence de la police doit permettre cet usage ; le prompteur garde sa police.
+- Reste à venir au lot 8 avec la charte des étudiants : leurs fichiers (police, cadres), les cartouches des thèmes et des chansons, et le choix des thèmes à l'écran, sur le même principe de couches.
 
 ### 3.3 Boutons d'étape
 
@@ -341,7 +347,7 @@ Le résultat calculé est **une suggestion** : avant et pendant la révélation,
 | Taille du texte | Automatique ou fixe (50 à 150 % de la taille normale ; une ligne trop longue est toujours réduite pour tenir) | Automatique |
 | Fond de l'incrustation | Noir, vert, bleu, magenta (couleur de découpe pour une capture par OBS ou vMix) ; sur fond bleu, le bandeau passe en gris anthracite. Choix disponible dès la version 0.4.1, sous les aperçus | Noir |
 | Fond du bandeau d'incrustation | Couleur libre (opaque) ; sert quand le cadre n'a pas d'image (habillage) | Bleu nuit |
-| Habillage de l'incrustation (lot 8, section 3.2.1) | Pour le bandeau des paroles, les scores et les noms des candidats : style (aucun, couleur de fond et contour, image PNG, WebP ou JPEG de 1,5 Mo et 1920 × 1080 px au plus, pas de vidéo) ; ajustement de l'image : étirer, ajuster, bords préservés (taille des coins) ; contour : aucun, filet (couleur, 1 à 12 px), halo (couleur, 2 à 40 px), filet et halo ; arrondi des coins (0 à 80 px) ; position X et Y, largeur, hauteur, en pixels de l'image 1920 × 1080 (scores et noms : une position par candidat) ; marge, couleur et taille du texte (scores et noms) ; grille (pas de 10 à 120 px, aimantée ou non) ; carton de référence de l'aperçu (opacité 25 à 100 %) | Bandeau : couleur unie, sans contour, arrondi 22 px, X 90, Y 870, 1740 × 140, marge 56 (aspect des versions précédentes) ; scores : couleur bleu nuit, filet blanc 3 px, 200 × 120, chiffre de 72 px, X 90 et 1630, Y 60 ; noms : 360 × 64, texte de 38 px, X 90 et 1470, Y 196 ; grille masquée, pas de 40 px, aimantée |
+| Habillage de l'incrustation (lot 8, section 3.2.1) | Pour le bandeau des paroles, les scores et les noms des candidats : style (aucun, couleur de fond et contour, image PNG, WebP ou JPEG de 1,5 Mo et 1920 × 1080 px au plus, pas de vidéo) ; ajustement de l'image : étirer, ajuster, bords préservés (taille des coins) ; contour : aucun, filet (couleur, 1 à 12 px), halo (couleur, 2 à 40 px), filet et halo ; arrondi des coins (0 à 80 px) ; position X et Y, largeur, hauteur, en pixels de l'image 1920 × 1080 (scores et noms : une position par candidat) ; police (celle de Paroles, importée ou installée sur le PC), gras, italique ; marge, couleur et taille du texte (scores et noms) ; grille (pas de 10 à 120 px, aimantée ou non) ; carton de référence de l'aperçu (opacité 25 à 100 %) | Bandeau : couleur unie, sans contour, arrondi 22 px, X 90, Y 870, 1740 × 140, marge 56 (aspect des versions précédentes) ; scores : couleur bleu nuit, filet blanc 3 px, 200 × 120, chiffre de 72 px, X 90 et 1630, Y 60 ; noms : 360 × 64, texte de 38 px, X 90 et 1470, Y 196 ; police de Paroles en gras pour les 3 éléments, aucune police importée ; grille masquée, pas de 40 px, aimantée |
 | Couleurs | Proposé, bloqué, juste, faux (la correction prend la couleur « juste ») | Jaune, bleu, vert, rouge |
 | Durée du fondu du titre | 0 à 2 s | 0,6 s |
 | Durée du défilement des lignes | 0 à 1 s (0 = affichage sec) | 0,35 s |
@@ -419,6 +425,7 @@ Dans les préférences, un onglet « Raccourcis » permet de les modifier :
 12. Plusieurs passages à trou (lot 8) : acceptés à l'import et dans l'éditeur ; un seul jeu pour tous les mots cachés (tout ou rien) ; pendant le jeu, seules les lignes qui ont des mots cachés s'affichent ; une ligne en clair entre deux passages garde sa ponctuation et l'étape « Défilement » (4.1, 5).
 13. Habillage (lot 8) : réglages du cadre ramenés dans leurs bornes ; images refusées (vidéo, plus de 1,5 Mo, plus de 1920 × 1080) ; styles des couches (couleur unie, étirer, ajuster, bords préservés, filet, halo) ; images dans le fichier d'émission ; image rejouée par le serveur aux écrans qui arrivent (3.2.1).
 14. Scores et noms des candidats (lot 8, 0.8.2) : deux cadres de score et deux cartouches de nom ; anciennes préférences reprises ; positions gardées dans l'image ; déplacement d'un candidat seul ou des deux ensemble (écart gardé, arrêt commun au bord) ; aimantation à la grille ; styles aucun, couleur, image (coins réduits pour un cadre bas) ; prompteur : les scores ne remplacent qu'un écran vide ou le titre ; touche N par défaut (3.2, 3.2.1, 10.1).
+15. Polices de l'incrustation (lot 8, 0.8.3) : police de Paroles en gras par défaut (anciennes préférences inchangées) ; format reconnu par les premiers octets (TTF, OTF, WOFF, WOFF2 ; collection et image renommée refusées) ; 2 Mo et 8 polices au plus ; nom d'une police installée nettoyé avant d'entrer dans le style ; police retirée de la liste : retour à celle de Paroles ; polices importées dans le fichier d'émission (3.2.1).
 
 ---
 
@@ -486,7 +493,7 @@ Réponses du formateur aux questions de l'étape 1, déjà reportées dans les s
 | 22 | Taille de l'écran opérateur | Utilisable dès 1366 × 768 (2) |
 | 23 | Journal `.csv` | Point-virgule, UTF-8 avec BOM, `HH:MM:SS.mmm` (12) |
 | 24 | Numérotation de la section 13 | Règles remises dans l'ordre, sans changement (13) |
-| 25 | Police | Atkinson Hyperlegible, SIL OFL 1.1 (2) |
+| 25 | Police | Atkinson Hyperlegible, SIL OFL 1.1 (2) ; depuis la 0.8.3, police de l'incrustation au choix : importée ou installée sur le PC (3.2.1) |
 | 26 | Nom de l'émission et éléments affichés | Nom réglable, « Paroles » par défaut ; chaque élément affiché s'active ou se désactive dans les préférences (3.1, 11) ; depuis la 0.6.2, le nom appartient à l'émission et vaut « Émission JJ/MM » à chaque nouvelle émission |
 | 27 | Livraison | Une pull request par lot, fusionnée par le formateur, puis test sur son PC (0) |
 
@@ -525,6 +532,7 @@ Retours du formateur et des étudiants après l'essai de la version 0.7.2 (14 d�
 - **scores** : le chiffre en blanc dans les cadres violets des cartons, dessinés par l'application (position réglable, cadre désactivable si le carton est déjà dessous), candidat 1 à gauche, candidat 2 à droite ; les noms vont dans les bandeaux jaunes des cartons (10.1) ; positions selon la charte ;
 - **Paroles s'adapte à la charte** (précision du formateur, même jour) : on ne demande à l'équipe des visuels que sa charte graphique et ses fichiers image avec couche alpha ; dans Paroles, le bandeau des paroles, les scores et les noms des candidats ont chacun un style au choix (aucun, couleur de fond et contour, image avec transparence) et une position X et Y réglable en voyant le rendu de l'incrustation, « un peu comme dans DaVinci Resolve », pour s'adapter à d'autres cartons en déplaçant simplement les éléments ; scores et noms affichables à la demande, chacun avec son bouton et son raccourci (S et N) ; 2 candidats pour l'instant ; chaque score (et chaque nom) se déplace seul ou les deux ensemble ; une grille au choix pour placer précisément ; réalisé dans la 0.8.2, avec en plus le carton de référence sous l'aperçu, le glisser aimanté et l'essai en direct (3.2, 3.2.1, 10.1, 11, 11.1) ;
 - **choix des thèmes** : en régie, l'opérateur choisit 3 thèmes et 2 chansons par thème, puis envoie à l'écran ; les 3 thèmes s'affichent un par un ; le thème désigné par le candidat passe en surbrillance, les deux autres deviennent légèrement transparents ; on attend la validation du candidat : le thème choisi clignote un court instant, les deux autres disparaissent, il monte en haut et les 2 cartouches de chanson (titre, « Artiste - année ») arrivent dessous ; l'opérateur clique sur la chanson choisie, qui est chargée dans le jeu, prête pour « Afficher le titre » ; une année par chanson (clé `annee` du `.txt`, case « Année » de l'éditeur).
+- **police** (demande du formateur du 16 décembre 2026, en attendant la réponse de l'équipe des visuels) : choisir la police de l'incrustation et importer des fichiers de police, « comme dans Office ou la suite Adobe » ; réalisé dans la 0.8.3 pour le bandeau des paroles, les scores et les noms, avec gras, italique et polices installées sur le PC (3.2.1, 11) ;
 
 Lot 7 validé par le formateur le 15 décembre 2026 (mode serveur local, application de bureau, sessions partagées, pack de livraison).
 

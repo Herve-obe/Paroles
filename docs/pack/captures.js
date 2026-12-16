@@ -130,7 +130,7 @@ async function principal() {
     await op.keyboard.press('Escape');
     await op.waitForSelector('#preferences', { state: 'hidden' });
   }
-  // Habillage (lot 8, 0.8.2) : cadre d'essai sur le bandeau, les scores et les noms ;
+  // Habillage (lot 8, 0.8.2 et 0.8.3) : cadre d'essai sur le bandeau, les scores et les noms ;
   // l'onglet avec la grille et le score du candidat 2 choisi, puis l'incrustation habillée.
   await op.click('#btn-preferences');
   await op.click('#preferences [data-onglet="habillage"]');
@@ -144,6 +144,12 @@ async function principal() {
   await op.check('#preferences [name="grille-visible"]');
   await capturer(op, 'preferences-habillage');
   await op.uncheck('#preferences [name="grille-visible"]');
+  // Police (0.8.3) : groupe « Texte » des noms, en italique pour la capture.
+  await op.click('#preferences [data-element="noms"]');
+  await op.check('#preferences [name="hab-italique"]');
+  await op.locator('#preferences fieldset:has(legend:text("Texte"))').scrollIntoViewIfNeeded();
+  await capturer(op, 'preferences-habillage-police');
+  await op.uncheck('#preferences [name="hab-italique"]');
   await op.click('#preferences [data-action="enregistrer"]');
   await op.click('#liste-conduite li[data-id] >> nth=0');
   await op.click('#btn-charger');

@@ -2,7 +2,26 @@
 
 Journal des versions livrées, la plus récente en tête (protocole de livraison, étape 3). Chaque version est construite et testée par la CI ; elle n'est « validée » qu'une fois essayée par Hervé.
 
-## Situation actuelle : 0.8.2
+## Situation actuelle : 0.8.3
+
+Livrée le 16 décembre 2026. Lot 8, quatrième partie : police de l'incrustation au choix, avec import de fichiers de police.
+
+**Ce qui change**
+
+- Onglet « Habillage », groupe « Texte » : police du bandeau des paroles, des scores et des noms : celle de Paroles (par défaut), une police importée (TTF, OTF, WOFF, WOFF2, 2 Mo au plus, 8 au plus) ou une police installée sur le PC ; cases « Gras » et « Italique » ; « Importer une police… », « Retirer cette police », « Même police pour les 3 éléments ».
+- Les polices importées sont gardées comme les images (base du navigateur, fichier d'émission) et envoyées une seule fois aux écrans de sortie ; le texte trop long est réduit avec la nouvelle police dès qu'elle est chargée.
+- Serveur local : 12 fichiers d'habillage gardés (au lieu de 8) pour les écrans qui arrivent.
+- Le prompteur ne change pas.
+
+**Pourquoi** : demande d'Hervé du 16 décembre 2026 : en attendant la réponse de Fred, pouvoir changer la police et importer des fichiers de police, « comme dans Office ou la suite Adobe ».
+
+**Ce qui reste ouvert**
+
+- Lot 8, suite, après réception de la charte de Fred : ses fichiers (police, cadres), cartouches des thèmes et des chansons, choix des thèmes à l'écran.
+- À vérifier sur le PC de diffusion : rendu de la police importée sur les deux écrans, bouton « Lister les polices de ce PC » dans l'application installée.
+- Lot 9 : « La même chanson ».
+
+## Version 0.8.2
 
 Livrée le 14 décembre 2026. Lot 8, troisième partie : scores et noms des candidats dans leurs propres cadres, réglables et déplaçables.
 

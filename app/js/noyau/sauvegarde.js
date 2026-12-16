@@ -66,7 +66,7 @@
   }
 
   /**
-   * Images de l'habillage lues dans un fichier : seules les images dont
+   * Images et polices importées de l'habillage lues dans un fichier : seules les images dont
    * l'empreinte correspond à leur contenu sont gardées (fichier abîmé ou
    * modifié à la main : l'image est ignorée, le cadre revient à sa couleur).
    */
@@ -75,7 +75,7 @@
     if (!source || typeof source !== 'object' || !Paroles.habillage) return images;
     Object.keys(source).forEach((cle) => {
       const d = source[cle];
-      if (typeof d === 'string' && /^data:image\/(png|webp|jpeg);base64,/.test(d) && Paroles.habillage.empreinte(d) === cle) images[cle] = d;
+      if (typeof d === 'string' && /^data:(image\/(png|webp|jpeg)|font\/(ttf|otf|woff2?));base64,/.test(d) && Paroles.habillage.empreinte(d) === cle) images[cle] = d;
     });
     return images;
   }

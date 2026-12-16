@@ -51,8 +51,8 @@ const TYPES = {
 };
 
 const DELAI_PILOTE = 10000;  // ms : le pilote qui recharge sa page retrouve la main
-const TAILLE_MAX = 3 * 1000 * 1000; // un message ne dépasse pas 3 Mo (image d'habillage de 1,5 Mo au plus, lot 8)
-const IMAGES_MAX = 8;               // images d'habillage gardées pour les écrans qui arrivent
+const TAILLE_MAX = 3 * 1000 * 1000; // un message ne dépasse pas 3 Mo (image de 1,5 Mo ou police de 2 Mo au plus, en base64, lot 8)
+const IMAGES_MAX = 12;              // images et polices d'habillage gardées pour les écrans qui arrivent (0.8.3)
 
 /** Adresses IPv4 du PC sur le réseau local (ex. 172.23.0.12). */
 function adressesLocales() {

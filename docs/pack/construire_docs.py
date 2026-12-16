@@ -257,14 +257,20 @@ def histoire_mode_d_emploi(captures):
         ['Ajustement', 'Étirer (remplit le cadre), Ajuster (garde les proportions), Bords préservés (les coins restent intacts quand le '
          'cadre s\'étire ; indiquer la taille des coins de l\'image, en pixels).'],
         ['Contour', 'Aucun (déjà dans l\'image), filet (couleur, 1 à 12 px), halo (couleur, 2 à 40 px), filet et halo ; arrondi des coins (0 à 80 px).'],
-        ['Texte', 'Scores et noms : couleur et taille (un texte trop long est réduit) ; marge à gauche et à droite.'],
+        ['Texte', 'Police, gras, italique ; scores et noms : couleur et taille (un texte trop long est réduit) ; marge à gauche et à droite.'],
+        ['Police', 'Comme dans Word : « Atkinson Hyperlegible (police de Paroles) » par défaut ; police importée (« Importer une police… » : '
+         'TTF, OTF, WOFF ou WOFF2, 2 Mo et 8 polices au plus ; gardée sur le PC et dans le fichier d\'émission, envoyée aux écrans de sortie, '
+         'elle s\'affiche partout ; un fichier par graisse : avec un fichier « Bold », décocher « Gras ») ; ou police installée sur ce PC, '
+         'tapée par son nom (l\'onglet dit si elle est trouvée ; ailleurs, le texte reprend la police de Paroles). « Même police pour les '
+         '3 éléments », « Retirer cette police ». Vérifier que la licence de la police permet cet usage.'],
         ['Position', 'En pixels de l\'image 1920 × 1080 : X (bord gauche), Y (bord haut ; bandeau : haut pour 1 ligne, il grandit vers le haut), '
          'largeur, hauteur. Scores et noms : « Déplacer » Candidat 1, Candidat 2 ou Les deux (écart gardé) ; flèches à l\'écran : 1 px '
          '(Maj+clic : un pas de grille).'],
     ], [22, 78], premiere_gras=True),
         encadre('Sobriété et découpe', 'Pas de vidéo : c\'est un choix, pour garder la fluidité sur un PC de diffusion modeste. Un halo ou des '
                 'bords adoucis ne sont propres qu\'en source transparente (OBS, vMix, sortie fill et key) ; avec un fond vert ou magenta '
-                'détouré, préférer le filet. Les images sont gardées sur le PC et dans le fichier d\'émission.', 'info')]
+                'détouré, préférer le filet. Les images et les polices importées sont gardées sur le PC et dans le fichier d\'émission.', 'info')]
+    h += fig('preferences-habillage-police', 'onglet « Habillage », groupe « Texte » : police, gras, italique, import d\'une police', hauteur_max=230)
     h += fig('sortie-incrustation-habillage', 'incrustation avec le cadre d\'essai sur le bandeau, les scores et les noms', hauteur_max=200)
 
     # 7. Dérouler une chanson ----------------------------------------------
@@ -350,7 +356,7 @@ def histoire_mode_d_emploi(captures):
                'l\'émission, artiste, thème et candidat sur l\'écran titre, ligne suivante atténuée, aide-mémoire, aperçus.'],
               ['Écrans de sortie', 'Mode de chaque écran (prompteur ou incrustation), nombre de lignes, taille du texte (automatique ou 50 à 150 %), '
                'fond de l\'incrustation et du bandeau, couleurs du jeu (proposé, bloqué, juste, faux), durées du fondu du titre et du défilement.'],
-              ['Habillage', 'Bandeau des paroles, scores et noms de l\'incrustation : style, image, contour, texte, position X et Y, grille, '
+              ['Habillage', 'Bandeau des paroles, scores et noms de l\'incrustation : style, image, contour, police et texte, position X et Y, grille, '
                'carton de référence, essai en direct (chapitre 6.3).'],
               ['Jeu', 'Jokers « 2 mots » et « 3 propositions » par candidat (0 à 5), choix proposé à « Rejouer la chanson », accents tolérants '
                'ou stricts, « Réinitialiser les jokers ».'],
@@ -695,8 +701,13 @@ def histoire_protocole():
         ('Sur le vrai mélangeur : incrustation sur un carton, comparer la place des cadres.', 'Cadres alignés sur le carton ; ajuster X et Y si besoin.'),
         ('Habillage : choisir le PNG des étudiants, régler ajustement, bord et position.', 'Aperçu fidèle ; rendu identique à l\'antenne ; texte bien placé dans le cadre.'),
         ('Habillage : choisir une vidéo ou une image de plus de 1,5 Mo.', 'Refus avec un message clair ; rien ne change.'),
+        ('Habillage, Noms : « Importer une police… » (fichier TTF ou OTF de la charte), Enregistrer.', 'Noms dans cette police sur l\'incrustation, sur les deux PC de sortie ; prompteur inchangé.'),
+        ('Habillage : « Même police pour les 3 éléments », décocher « Gras », dérouler une chanson.', 'Paroles, scores et noms dans la police choisie, sans gras ; ligne trop longue toujours réduite pour tenir.'),
+        ('Habillage, Bandeau : « Police installée sur ce PC… », taper Arial Black, puis un nom inventé.', '« trouvée sur ce PC », puis « introuvable » ; le texte garde alors la police de Paroles.'),
+        ('Habillage : « Lister les polices de ce PC » (application installée).', 'Liste des polices du PC proposée dans le champ ; sinon message clair.'),
+        ('Habillage : importer une image renommée en .ttf.', 'Refus avec un message clair ; rien ne change.'),
         ('Sur le PC de diffusion, avec l\'image des étudiants : défilement rapide pendant 5 min, saisie, révélation.', 'Défilement fluide, aucune saccade ni retard visible.'),
-        ('Recharger l\'écran d\'incrustation ; ouvrir l\'émission enregistrée sur un autre poste.', 'L\'image revient seule ; l\'habillage suit l\'émission.'),
+        ('Recharger l\'écran d\'incrustation ; ouvrir l\'émission enregistrée sur un autre poste.', 'L\'image et la police reviennent seules ; l\'habillage suit l\'émission.'),
     ])
     h += pr.titre('10. Sauvegarde, fichier d\'émission et journal')
     h += pr.tests('H', [
@@ -887,6 +898,7 @@ def histoire_suggestions():
               ['Ni son ni synchronisation automatique (hors périmètre du cahier des charges)', 'L\'opérateur suit le chant à l\'oreille', 'Raccourcis et Stream Deck pour un défilement réactif'],
               ['« La même chanson » sans affrontement des candidats', 'Pas de déroulé dédié', 'Valeur de points saisie à la main (lot 9 prévu)'],
               ['Habillage : pas de vidéo, image de 1,5 Mo au plus', 'Cadre fixe, pas d\'animation', 'Choix de sobriété pour le PC de diffusion ; image PNG optimisée'],
+              ['Police installée sur un seul PC', 'Texte dans la police de Paroles sur les autres postes', 'Importer le fichier de la police : il est envoyé à tous les écrans'],
               ['Pas de sortie SDI ni NDI directe', 'Incrustation key / fill dépendante d\'OBS ou vMix', 'Source navigateur transparente, sortie DeckLink par vMix ou OBS'],
               ['Un seul pilote par session', 'Pas de double opérateur simultané', 'Poste opérateur de secours et « Prendre la main »'],
               ['Reconnaissance limitée au sous-réseau', 'Session invisible depuis un autre réseau', 'Saisie manuelle de l\'adresse de l\'hôte'],
@@ -904,7 +916,7 @@ def histoire_suggestions():
             ('Historique par candidat', 'Chansons jouées, résultats et jokers par candidat, imprimable.', 'Suivi et montage', 'Faible'),
         ]),
         ('3.2 Affichage et habillage', 'A', [
-            ('Habillage personnalisé, suite', 'Police de l\'équipe graphique, cartouches des thèmes et des chansons (bandeau, scores et noms réglables depuis la 0.8.2).', 'Identité visuelle du tournage', 'Moyen'),
+            ('Habillage personnalisé, suite', 'Cartouches des thèmes et des chansons (bandeau, scores et noms réglables depuis la 0.8.2, police au choix depuis la 0.8.3).', 'Identité visuelle du tournage', 'Moyen'),
             ('Cadres animés (vidéo)', 'Vidéo en boucle avec couche alpha à la place d\'une image, si le PC de diffusion le permet.', 'Habillage plus vivant', 'Moyen'),
             ('Animations du bandeau', 'Entrée et sortie du bandeau (fondu, glissé) réglables.', 'Rendu plus soigné', 'Faible'),
             ('Écran d\'attente', 'Image ou texte affiché entre deux chansons à la place du noir.', 'Moins d\'écran vide', 'Faible'),

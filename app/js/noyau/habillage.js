@@ -43,6 +43,18 @@
   const LARGEUR = 1920;
   const HAUTEUR = 1080;
 
+  /*
+   * Polices (0.8.3) : chaque élément (bandeau, scores, noms) a sa police :
+   *   { type: 'application' }                      Atkinson Hyperlegible, livrée avec Paroles ;
+   *   { type: 'importee', empreinte, nom }         fichier importé, envoyé aux écrans de sortie ;
+   *   { type: 'pc', nom }                          police installée sur le PC (absente : repli).
+   * Les polices importées forment une liste commune (8 au plus), gardée avec
+   * les images dans la base du navigateur et dans le fichier d'émission.
+   */
+  const LIMITES_POLICE = { octets: 2000000, nombre: 8 }; // 2 Mo (1 Mo = 1 000 000 octets)
+  const FORMATS_POLICE = ['ttf', 'otf', 'woff', 'woff2'];
+  const POLICE_APPLICATION = '"Atkinson Hyperlegible", "Segoe UI", system-ui, sans-serif';
+
   /** Réglages par défaut du cadre du bandeau : l'aspect des versions 0.3 à 0.8.0. */
   function creerCadre() {
     return {
@@ -60,7 +72,10 @@
       bas: 70,
       largeur: 1740,
       hauteur: 140,             // hauteur pour 1 ligne ; le bandeau grandit pendant le jeu
-      marge: 56                 // marge intérieure du texte, à gauche et à droite
+      marge: 56,                // marge intérieure du texte, à gauche et à droite
+      police: { type: 'application' },
+      gras: true,
+      italique: false
     };
   }
 
@@ -86,6 +101,82 @@
     };
   }
 
+  /** Police d'un élément, sûre (réglage abîmé : la police de l'application). */
+  function normaliserPolice(s) {
+    if (!s || typeof s !== 'object') return { type: 'application' };
+    if (s.type === 'importee' && typeof s.empreinte === 'string' && EMPREINTE.test(s.empreinte)) {
+      return { type: 'importee', empreinte: s.empreinte, nom: String(s.nom == null ? 'Police importée' : s.nom).slice(0, 80) };
+    }
+    if (s.type === 'pc') {
+      // Nom d'une police installée : lettres, chiffres, espaces et . _ - seulement (il entre dans le CSS).
+      const nom = String(s.nom == null ? '' : s.nom).replace(/[^\p{L}\p{N} ._-]/gu, '').replace(/\s+/g, ' ').trim().slice(0, 80).trim();
+      if (nom) return { type: 'pc', nom };
+    }
+    return { type: 'application' };
+  }
+
+  /** Police importée de la liste commune, sûre, ou null. */
+  function normaliserPoliceImportee(s) {
+    if (!s || typeof s !== 'object' || typeof s.empreinte !== 'string' || !EMPREINTE.test(s.empreinte)) return null;
+    return {
+      empreinte: s.empreinte,
+      nom: String(s.nom == null ? 'Police importée' : s.nom).slice(0, 80),
+      octets: borne(s.octets, 0, LIMITES_POLICE.octets, 0),
+      format: parmi(s.format, FORMATS_POLICE, 'ttf')
+    };
+  }
+
+  /** Format d'une police d'après ses premiers octets (pas d'après le nom du fichier), ou null. */
+  function formatPolice(o) {
+    if (!o || o.length < 4) return null;
+    const t = String.fromCharCode(o[0], o[1], o[2], o[3]);
+    if ((o[0] === 0 && o[1] === 1 && o[2] === 0 && o[3] === 0) || t === 'true') return 'ttf';
+    if (t === 'OTTO') return 'otf';
+    if (t === 'wOFF') return 'woff';
+    if (t === 'wOF2') return 'woff2';
+    return null; // collection (ttcf), image renommée, autre fichier
+  }
+
+  /**
+   * Vérifie une police avant de l'importer.
+   * @param {{format: (string|null), octets: number, nombre: number}} i  nombre : polices déjà importées
+   */
+  function verifierPolice(i) {
+    if (FORMATS_POLICE.indexOf(i.format) < 0) {
+      return { ok: false, message: 'Ce fichier n\'est pas une police utilisable : choisissez un fichier TTF, OTF, WOFF ou WOFF2 (une police par fichier).' };
+    }
+    if (i.octets > LIMITES_POLICE.octets) {
+      return { ok: false, message: 'Police trop lourde (' + tailleLisible(i.octets) + ') : 2 Mo au plus. Préférez la version WOFF2 de la police, ou une version limitée à l\'alphabet latin.' };
+    }
+    if (i.nombre >= LIMITES_POLICE.nombre) {
+      return { ok: false, message: 'Déjà 8 polices importées : retirez-en une avant d\'en importer une autre.' };
+    }
+    return { ok: true, message: '' };
+  }
+
+  /** Nom affiché d'une police importée : le nom du fichier, sans son extension. */
+  function nomPolice(fichier) {
+    const nom = String(fichier || '').replace(/\.(ttf|otf|woff2?)$/i, '').trim();
+    return (nom || 'Police importée').slice(0, 80);
+  }
+
+  /** Nom interne d'une police importée dans les pages (sûr, sans collision avec une police du PC). */
+  function nomInternePolice(empreinte) {
+    return 'Paroles-police-' + empreinte;
+  }
+
+  /** Famille CSS d'une police d'élément, avec repli sur la police de l'application. */
+  function famillePolice(p) {
+    if (p && p.type === 'importee') return '"' + nomInternePolice(p.empreinte) + '", "Atkinson Hyperlegible", sans-serif';
+    if (p && p.type === 'pc') return '"' + p.nom + '", "Atkinson Hyperlegible", sans-serif';
+    return POLICE_APPLICATION;
+  }
+
+  /** Styles de police d'un texte (famille, graisse, italique). */
+  function stylesPolice(e) {
+    return { fontFamily: famillePolice(e.police), fontWeight: e.gras ? '700' : '400', fontStyle: e.italique ? 'italic' : 'normal' };
+  }
+
   /** Réglages sûrs du cadre à partir de réglages enregistrés (anciens, partiels ou abîmés). */
   function normaliserCadre(source) {
     const d = creerCadre();
@@ -106,7 +197,10 @@
       gauche: borne(s.gauche, 0, 1800, d.gauche),
       largeur: borne(s.largeur, 120, LARGEUR, d.largeur),
       hauteur: borne(s.hauteur, 60, 400, d.hauteur),
-      marge: borne(s.marge, 0, 300, d.marge)
+      marge: borne(s.marge, 0, 300, d.marge),
+      police: normaliserPolice(s.police),
+      gras: s.gras !== false,
+      italique: s.italique === true
     };
     c.bas = borne(s.bas, 0, HAUTEUR - c.hauteur, d.bas);
     // Le cadre reste dans l'image : on réduit la largeur si besoin.
@@ -145,6 +239,9 @@
       marge: 12,                // marge intérieure du texte, à gauche et à droite
       couleurTexte: '#ffffff',
       tailleTexte: d.tailleTexte,
+      police: { type: 'application' },
+      gras: true,
+      italique: false,
       positions: d.positions.map((p) => ({ x: p.x, y: p.y }))
     };
   }
@@ -169,6 +266,9 @@
       marge: borne(s.marge, 0, 200, d.marge),
       couleurTexte: couleur(s.couleurTexte, d.couleurTexte),
       tailleTexte: borne(s.tailleTexte, 12, 300, d.tailleTexte),
+      police: normaliserPolice(s.police),
+      gras: s.gras !== false,
+      italique: s.italique === true,
       positions: []
     };
     const positions = Array.isArray(s.positions) ? s.positions : [];
@@ -204,18 +304,33 @@
       scores: creerElement('scores'),
       noms: creerElement('noms'),
       grille: normaliserGrille(null),
-      reference: normaliserReference(null)
+      reference: normaliserReference(null),
+      polices: []
     };
   }
   function normaliser(source) {
     const s = source && typeof source === 'object' ? source : {};
-    return {
+    const polices = [];
+    (Array.isArray(s.polices) ? s.polices : []).forEach((x) => {
+      const p = normaliserPoliceImportee(x);
+      if (p && polices.length < LIMITES_POLICE.nombre && !polices.some((q) => q.empreinte === p.empreinte)) polices.push(p);
+    });
+    const h = {
       bandeau: normaliserCadre(s.bandeau),
       scores: normaliserElement('scores', s.scores),
       noms: normaliserElement('noms', s.noms),
       grille: normaliserGrille(s.grille),
-      reference: normaliserReference(s.reference)
+      reference: normaliserReference(s.reference),
+      polices
     };
+    // Police importée retirée de la liste : l'élément revient à la police de l'application.
+    ELEMENTS.forEach((k) => {
+      const p = h[k].police;
+      if (p.type !== 'importee') return;
+      const trouvee = polices.find((q) => q.empreinte === p.empreinte);
+      h[k].police = trouvee ? { type: 'importee', empreinte: p.empreinte, nom: trouvee.nom } : { type: 'application' };
+    });
+    return h;
   }
 
   /* ----- Placement (aperçu de l'onglet « Habillage ») -----
@@ -390,7 +505,7 @@
   function styles(c, url, fond) {
     const st = couches(c, url, fond, c.hauteur);
     Object.assign(st.cadre, { left: c.gauche + 'px', right: 'auto', bottom: c.bas + 'px', width: c.largeur + 'px' });
-    st.texte = { left: c.marge + 'px', right: c.marge + 'px' };
+    st.texte = Object.assign({ left: c.marge + 'px', right: c.marge + 'px' }, stylesPolice(c));
     return st;
   }
 
@@ -404,14 +519,15 @@
     const p = e.positions[i] || e.positions[0];
     const st = couches(e, url, e.couleurFond, e.hauteur);
     Object.assign(st.cadre, { left: p.x + 'px', top: p.y + 'px', width: e.largeur + 'px', height: e.hauteur + 'px' });
-    st.texte = { left: e.marge + 'px', right: e.marge + 'px', color: e.couleurTexte, fontSize: e.tailleTexte + 'px' };
+    st.texte = Object.assign({ left: e.marge + 'px', right: e.marge + 'px', color: e.couleurTexte, fontSize: e.tailleTexte + 'px' }, stylesPolice(e));
     return st;
   }
 
   Paroles.habillage = {
-    LIMITES, AJUSTEMENTS, BORDS, STYLES, ELEMENTS, PAS_GRILLE,
+    LIMITES, AJUSTEMENTS, BORDS, STYLES, ELEMENTS, PAS_GRILLE, LIMITES_POLICE, FORMATS_POLICE,
     creer, normaliser, creerCadre, normaliserCadre, creerElement, normaliserElement, normaliserImage,
     normaliserGrille, normaliserReference,
+    normaliserPolice, formatPolice, verifierPolice, nomPolice, nomInternePolice, famillePolice,
     aimanter, positionDe, placer, deplacer,
     empreinte, tailleLisible, verifierImage, styles, stylesElement
   };

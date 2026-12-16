@@ -1,5 +1,6 @@
 /*
- * Module « images » (côté opérateur) : images de l'habillage (lot 8).
+ * Module « images » (côté opérateur) : images de l'habillage (lot 8), et
+ * polices importées (0.8.3), rangées et envoyées de la même façon.
  *
  * Les images sont rangées dans la base du navigateur (IndexedDB), pas avec
  * les préférences : celles-ci partent vers les écrans de sortie à chaque
@@ -87,15 +88,26 @@
   }
 
   /**
-   * Empreintes des images utilisées par des préférences : bandeau, scores,
-   * noms, et carton de référence (sauf pour les écrans de sortie : il ne
-   * sert qu'à l'aperçu et n'est jamais diffusé).
+   * Empreintes des images et des polices utilisées par des préférences :
+   * images et polices du bandeau, des scores et des noms ; en plus, sauf
+   * pour les écrans de sortie, le carton de référence (il ne sert qu'à
+   * l'aperçu, jamais diffusé) et toutes les polices importées (0.8.3).
    */
   function utilisees(prefs, diffusees) {
     const h = prefs && prefs.habillage;
     if (!h) return [];
-    return Object.keys(h).filter((k) => !(diffusees && k === 'reference'))
-      .map((k) => h[k] && h[k].image && h[k].image.empreinte).filter(Boolean);
+    const cles = [];
+    ['bandeau', 'scores', 'noms'].forEach((k) => {
+      const e = h[k];
+      if (!e) return;
+      if (e.image && e.image.empreinte) cles.push(e.image.empreinte);
+      if (e.police && e.police.type === 'importee' && e.police.empreinte) cles.push(e.police.empreinte);
+    });
+    if (!diffusees) {
+      if (h.reference && h.reference.image && h.reference.image.empreinte) cles.push(h.reference.image.empreinte);
+      (Array.isArray(h.polices) ? h.polices : []).forEach((p) => { if (p && p.empreinte) cles.push(p.empreinte); });
+    }
+    return Array.from(new Set(cles));
   }
 
   /** Images utilisées, prêtes à ranger dans le fichier d'émission. */

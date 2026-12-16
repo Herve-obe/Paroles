@@ -202,16 +202,50 @@
    * fois ; les messages « etat » ne portent que l'empreinte.
    */
   const IMAGES = new Map();
+  const POLICES = new Map();  // empreinte → 'chargement' | 'prete' | 'erreur' (0.8.3)
+  const SCENES = new Set();   // scènes dessinées : redessinées quand une police est prête
 
-  /** Enregistre une image (texte « data:… ») sous son empreinte ; vrai si elle est nouvelle. */
+  /**
+   * Police importée (0.8.3) : déclarée dans la page sous un nom interne,
+   * puis chargée ; une fois prête, les scènes sont redessinées pour que les
+   * textes trop longs soient réduits avec la bonne police.
+   */
+  function definirPolice(empreinte, octets) {
+    if (typeof FontFace !== 'function' || !document.fonts) return false;
+    POLICES.set(empreinte, 'chargement');
+    const H = racine.Paroles.habillage;
+    const face = new FontFace(H.nomInternePolice(empreinte), octets.buffer);
+    document.fonts.add(face);
+    face.load().then(() => {
+      POLICES.set(empreinte, 'prete');
+      rafraichirScenes();
+    }, () => { POLICES.set(empreinte, 'erreur'); }); // police abîmée : le texte garde la police de repli
+    return true;
+  }
+
+  /** Redessine les scènes affichées (une police vient d'être prête). */
+  function rafraichirScenes() {
+    SCENES.forEach((scene) => {
+      if (!scene.isConnected || !scene.dernierRendu) { SCENES.delete(scene); return; }
+      const r = scene.etatRendu;
+      if (r) {
+        r.cleHabillage = null;
+        (r.elements || []).forEach((x) => { x.cle = null; });
+      }
+      dessiner(scene, scene.dernierRendu.message, scene.dernierRendu.numero);
+    });
+  }
+
+  /** Enregistre une image ou une police (texte « data:… ») sous son empreinte ; vrai si elle est nouvelle. */
   function definirImage(empreinte, donnees) {
-    if (IMAGES.has(empreinte)) return false;
+    if (IMAGES.has(empreinte) || POLICES.has(empreinte)) return false;
     try {
       const virgule = donnees.indexOf(',');
       const type = /^data:([^;,]+)/.exec(donnees)[1];
       const binaire = atob(donnees.slice(virgule + 1));
       const octets = new Uint8Array(binaire.length);
       for (let i = 0; i < binaire.length; i += 1) octets[i] = binaire.charCodeAt(i);
+      if (type.indexOf('font/') === 0) return definirPolice(empreinte, octets);
       const url = URL.createObjectURL(new Blob([octets], { type }));
       IMAGES.set(empreinte, url);
       // Décodage d'avance : le premier affichage ne saccade pas.
@@ -236,6 +270,11 @@
     const fond = prefs.fondBandeau || '#14213d';
     const cle = JSON.stringify([c, url, fond]);
     if (r.cleHabillage === cle) return c;
+    if (r.cleHabillage !== null) {
+      // Police ou marges changées : le titre et les lignes sont réajustés (réduction recalculée).
+      r.cleTitre = null;
+      r.lignes.forEach((el) => { el.dataset.signature = ''; });
+    }
     r.cleHabillage = cle;
     const st = H.styles(c, url, fond);
     Object.assign(r.cadre.style, st.cadre);
@@ -546,6 +585,8 @@
     const duree = typeof prefs.defilement === 'number' ? prefs.defilement : 0.35;
 
     const r = structure(scene, mode);
+    scene.dernierRendu = { message, numero: numeroEcran };
+    SCENES.add(scene);
     // Taille du texte (préférences, lot 6) : automatique = taille normale ; fixe = 50 à 150 %.
     const taille = prefs.taille || {};
     const echelleTexte = taille.mode === 'fixe' ? Math.min(1.5, Math.max(0.5, (Number(taille.pourcent) || 100) / 100)) : 1;
@@ -625,5 +666,6 @@
   }
 
   Paroles.renduSortie = { LARGEUR, HAUTEUR, dessiner, mettreALEchelle, ajusterTailles, texteVisible, definirImage,
-    imageDisponible: (e) => IMAGES.has(e), urlImage: (e) => IMAGES.get(e) || null };
+    imageDisponible: (e) => IMAGES.has(e), urlImage: (e) => IMAGES.get(e) || null,
+    etatPolice: (e) => POLICES.get(e) || null };
 })(typeof globalThis !== 'undefined' ? globalThis : window);

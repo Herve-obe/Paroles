@@ -4,9 +4,9 @@ Application locale qui pilote l'affichage des paroles et du jeu depuis la régie
 
 La référence est le cahier des charges : [CDC_Application_Paroles.md](CDC_Application_Paroles.md).
 
-Version 0.8.2 · Édition du 14 décembre 2026. Le numéro de version est affiché en haut à gauche de l'écran opérateur ; l'historique est dans [docs/etat-avancement.md](docs/etat-avancement.md).
+Version 0.8.3 · Édition du 16 décembre 2026. Le numéro de version est affiché en haut à gauche de l'écran opérateur ; l'historique est dans [docs/etat-avancement.md](docs/etat-avancement.md).
 
-> **Version provisoire (lot 7 sur 8).** Disponible : la conduite, l'éditeur de chansons, l'import et l'export `.txt`, le défilement des lignes, les 2 écrans de sortie (prompteur et incrustation), « Noir », la saisie de la proposition, le blocage, la révélation, la correction, les scores des candidats, les jokers, « Rejouer la chanson », les préférences, les raccourcis modifiables, la sauvegarde automatique, le fichier d'émission, le journal, le mode serveur local (plusieurs postes, OBS, vMix, Stream Deck) et l'application à installer, avec les sessions partagées entre postes. À venir : « La même chanson » (lot 8).
+> **Version provisoire (lot 8 en cours ; lots 1 à 7 validés).** Disponible : la conduite, l'éditeur de chansons, l'import et l'export `.txt`, le défilement des lignes, les 2 écrans de sortie (prompteur et incrustation), « Noir », la saisie de la proposition, le blocage, la révélation, la correction, les scores des candidats, les jokers, « Rejouer la chanson », les préférences, les raccourcis modifiables, la sauvegarde automatique, le fichier d'émission, le journal, le mode serveur local (plusieurs postes, OBS, vMix, Stream Deck) et l'application à installer, avec les sessions partagées entre postes, et l'habillage de l'incrustation (cadres, scores et noms des candidats, polices). À venir : les cartouches des thèmes et des chansons (lot 8), « La même chanson » (lot 9).
 
 ## Télécharger la dernière version
 
@@ -130,9 +130,14 @@ Bouton **« Préférences »** du bandeau, cinq onglets. Les changements s'appli
     - **Style** : « Aucun » (texte seul), « Couleur de fond et contour », ou « Image avec transparence » : « Choisir une image… » (PNG avec transparence, ou WebP, JPEG ; sans texte ; 1,5 Mo et 1920 × 1080 px au plus), « Cadre d'essai » (cartouche violet livré avec Paroles, pour essayer), « Retirer l'image ». Pas de vidéo : c'est un choix, pour garder la fluidité sur un PC modeste.
     - **Ajustement de l'image** : « Étirer » (remplit le cadre), « Ajuster » (garde les proportions), « Bords préservés » (les coins restent intacts quand le cadre s'étire ; indiquez la taille des coins de l'image, en pixels).
     - **Contour** : aucun (il est déjà dans l'image), filet (couleur, épaisseur), halo (couleur, taille), ou les deux ; arrondi des coins. Un halo n'est propre qu'en source transparente (OBS, vMix, fill et key) : avec un fond vert ou magenta détouré, préférez le filet.
-    - **Texte** : couleur et taille (scores et noms ; un texte trop long est réduit), marge à gauche et à droite.
+    - **Texte** : police, gras, italique ; couleur et taille (scores et noms ; un texte trop long est réduit), marge à gauche et à droite.
+    - **Police** (0.8.3), comme dans Word :
+      - « Atkinson Hyperlegible (police de Paroles) », par défaut, la plus lisible ;
+      - une **police importée** : « Importer une police… », fichier TTF, OTF, WOFF ou WOFF2, 2 Mo au plus, 8 polices au plus. Elle est gardée sur ce PC, dans le fichier d'émission, et envoyée aux écrans de sortie : elle s'affiche sur tous les postes. Elle apparaît ensuite dans la liste « Police » des 3 éléments. Un fichier par graisse : avec un fichier « Bold », décochez « Gras ». Vérifiez que la licence de la police permet cet usage ;
+      - une **police installée sur ce PC** : « Police installée sur ce PC… », puis tapez son nom (ex. Arial Black ; « Lister les polices de ce PC » propose celles du PC quand le navigateur le permet). L'onglet dit si elle est trouvée. Elle ne s'affiche que sur les PC où elle est installée : sinon, le texte reprend la police de Paroles. Pour un autre poste, préférez une police importée ;
+      - « Même police pour les 3 éléments » copie la police, le gras et l'italique de l'élément choisi ; « Retirer cette police » enlève une police importée (les éléments qui l'utilisaient reprennent la police de Paroles).
     - **Position**, en pixels de l'image 1920 × 1080 : X (bord gauche), Y (bord haut ; pour le bandeau, le haut du bandeau pour 1 ligne, il grandit vers le haut pendant le jeu), largeur, hauteur. Pour les scores et les noms, « Déplacer » : « Candidat 1 », « Candidat 2 » ou « Les deux » (ils gardent leur écart) ; les flèches à l'écran déplacent de 1 px (Maj+clic : un pas de grille). Les deux cadres de score ont le même aspect et la même taille, de même pour les deux noms.
-  - Les images sont gardées sur ce PC et dans le fichier d'émission : une émission ouverte sur un autre poste retrouve son habillage.
+  - Les images et les polices importées sont gardées sur ce PC et dans le fichier d'émission : une émission ouverte sur un autre poste retrouve son habillage.
 - **Jeu** : nombre de jokers « 2 mots » et « 3 propositions » par candidat (0 à 5), choix proposé à « Rejouer la chanson », accents tolérants ou stricts, « Réinitialiser les jokers ».
 - **Raccourcis** : voir ci-dessous.
 

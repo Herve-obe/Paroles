@@ -148,6 +148,7 @@
    * Pas de vidéo, pour garder la fluidité sur le PC de diffusion.
    */
   const ELEMENTS_HAB = [['bandeau', 'Bandeau des paroles'], ['scores', 'Scores'], ['noms', 'Noms des candidats']];
+  const NOMS_ELEMENTS = { bandeau: 'bandeau des paroles', scores: 'scores', noms: 'noms des candidats' };
 
   function bouton(texte, attributs) {
     const b = el('button', null, texte);
@@ -227,7 +228,68 @@
       champ.value = '';
     });
     p.appendChild(champ);
+
+    // Champ de fichier caché des polices (0.8.3).
+    const champPolice = el('input');
+    champPolice.type = 'file';
+    champPolice.accept = '.ttf,.otf,.woff,.woff2';
+    champPolice.hidden = true;
+    champPolice.id = 'police-fichier';
+    champPolice.addEventListener('change', () => {
+      if (champPolice.files.length) choisirPolice(champPolice.files[0]);
+      champPolice.value = '';
+    });
+    p.appendChild(champPolice);
     return p;
+  }
+
+  /** Valeur du choix « Police » pour la police d'un élément. */
+  function valeurPolice(police) {
+    if (police.type === 'importee') return 'importee:' + police.empreinte;
+    return police.type === 'pc' ? 'pc' : 'application';
+  }
+
+  /** Réglages de police de l'élément choisi (0.8.3), en tête du groupe « Texte ». */
+  function reglagesPolice(groupe, b, e) {
+    const s = session;
+    const options = [['application', 'Atkinson Hyperlegible (police de Paroles)']];
+    b.habillage.polices.forEach((p) => options.push(['importee:' + p.empreinte, p.nom + ' (importée)']));
+    options.push(['pc', 'Police installée sur ce PC…']);
+    groupe.appendChild(ligne('Police', choix('hab-police', options, valeurPolice(e.police))));
+    if (e.police.type === 'pc') {
+      const saisie = el('input');
+      saisie.type = 'text';
+      saisie.name = 'hab-policePc';
+      saisie.value = e.police.nom;
+      saisie.autocomplete = 'off';
+      saisie.spellcheck = false;
+      saisie.setAttribute('list', 'polices-pc');
+      const liste = el('datalist');
+      liste.id = 'polices-pc';
+      (s.policesPc && s.policesPc.length ? s.policesPc : Paroles.polices.SUGGESTIONS).forEach((nom) => liste.appendChild(new Option(nom)));
+      groupe.appendChild(ligne('Nom de la police installée', saisie,
+        'Tapez son nom comme dans Word (ex. Arial Black). Elle ne s\'affiche que sur les PC où elle est installée : sur un autre PC, préférez une police importée.'));
+      groupe.appendChild(liste);
+      if (Paroles.polices.listeDisponible()) {
+        const lister = el('div', 'groupe');
+        lister.appendChild(bouton('Lister les polices de ce PC', { action: 'listerPolices' }));
+        groupe.appendChild(lister);
+      }
+    }
+    const etat = el('p', 'pref-image-etat');
+    etat.dataset.policeEtat = '';
+    groupe.appendChild(etat);
+    const cases = el('div', 'groupe');
+    cases.append(caseACocher('hab-gras', 'Gras', e.gras), caseACocher('hab-italique', 'Italique', e.italique));
+    groupe.appendChild(cases);
+    const boutons = el('div', 'groupe');
+    boutons.append(bouton('Importer une police…', { action: 'importerPolice' }), bouton('Retirer cette police', { action: 'retirerPolice' }),
+      bouton('Même police pour les 3 éléments', { action: 'policePartout' }));
+    groupe.appendChild(boutons);
+    groupe.appendChild(el('p', 'pref-aide',
+      'Police importée : fichier TTF, OTF, WOFF ou WOFF2, 2 Mo au plus, 8 polices au plus. Elle est gardée avec les préférences et dans le fichier d\'émission, ' +
+      'et envoyée aux écrans de sortie : elle s\'affiche partout. Un fichier par graisse (Regular, Bold…) : avec un fichier « Bold », décochez « Gras ». ' +
+      'Vérifiez que la licence de la police permet cet usage.'));
   }
 
   /** Réglages de l'élément choisi (colonne de droite de l'onglet « Habillage »). */
@@ -290,6 +352,7 @@
 
     const gTexte = el('fieldset', 'pref-groupe');
     gTexte.appendChild(el('legend', null, 'Texte'));
+    reglagesPolice(gTexte, b, e);
     if (!bandeau) {
       gTexte.appendChild(ligne('Couleur du texte', couleur('hab-couleurTexte', e.couleurTexte)));
       gTexte.appendChild(ligne('Taille du texte (px)', nombre('hab-tailleTexte', e.tailleTexte, 12, 300, 1),
@@ -378,6 +441,21 @@
         (image ? '' : ' : pas utilisée avec ce style')
       : (image ? 'Aucune image choisie : choisissez une image.' : 'Aucune image.');
     corps.querySelector('[data-action="retirerImage"]').disabled = !e.image;
+    // Police (0.8.3) : importée, installée (trouvée ou non sur ce PC) ou celle de Paroles.
+    const etatPolice = corps.querySelector('[data-police-etat]');
+    const police = e.police;
+    if (police.type === 'importee') {
+      const p = h.polices.find((q) => q.empreinte === police.empreinte);
+      etatPolice.textContent = 'Police importée : ' + police.nom + (p ? ' (' + p.format.toUpperCase() + ', ' + H.tailleLisible(p.octets) + ')' : '') +
+        (P.images.obtenir(police.empreinte) ? '' : ' : fichier absent, importez-la à nouveau');
+    } else if (police.type === 'pc') {
+      etatPolice.textContent = P.polices.installee(police.nom)
+        ? 'Police « ' + police.nom + ' » trouvée sur ce PC.'
+        : 'Police « ' + police.nom + ' » introuvable sur ce PC : le texte s\'affiche avec la police de Paroles.';
+    } else {
+      etatPolice.textContent = 'Police livrée avec Paroles, la plus lisible.';
+    }
+    corps.querySelector('[data-action="retirerPolice"]').disabled = police.type !== 'importee';
     const ref = h.reference;
     corps.querySelector('[data-reference-etat]').textContent = ref.image
       ? 'Carton : ' + ref.image.nom + ' (' + ref.image.largeur + ' × ' + ref.image.hauteur + ' px)'
@@ -534,6 +612,28 @@
     }
   }
 
+  /** Une police choisie par l'opérateur : vérifiée, ajoutée aux polices importées, choisie pour l'élément en cours. */
+  async function choisirPolice(fichier) {
+    const P = Paroles;
+    if (!session) return;
+    const lu = await P.polices.lireFichier(fichier, session.brouillon.habillage.polices.length);
+    if (!session) return;
+    if (!lu.ok) {
+      P.dialogues.notifier(lu.message, 'erreur');
+      return;
+    }
+    const b = session.brouillon;
+    if (!b.habillage.polices.some((p) => p.empreinte === lu.police.empreinte)) {
+      await P.images.ajouter(lu.donnees);
+      b.habillage.polices.push(lu.police);
+    }
+    b.habillage[session.element].police = { type: 'importee', empreinte: lu.police.empreinte };
+    b.habillage = P.habillage.normaliser(b.habillage);
+    session.modifie = true;
+    redessinerDroite();
+    P.dialogues.notifier('Police « ' + lu.police.nom + ' » importée et choisie pour : ' + NOMS_ELEMENTS[session.element] + '.');
+  }
+
   /** Pose (ou retire) l'image de l'élément choisi ; avec une image, le style passe à « Image ». */
   function poserImage(image, reglages) {
     const s = session;
@@ -656,6 +756,19 @@
       const pos = H.positionDe(b.habillage, cibleCourante());
       if (champ.value === '') return; // on attend la suite de la frappe
       H.placer(b.habillage, cibleCourante(), n === 'hab-x' ? Number(v) : pos.x, n === 'hab-y' ? Number(v) : pos.y);
+    } else if (n === 'hab-police') {
+      const e = b.habillage[session.element];
+      if (v === 'pc') e.police = { type: 'pc', nom: e.police.type === 'pc' ? e.police.nom : 'Arial' };
+      else if (v.indexOf('importee:') === 0) e.police = { type: 'importee', empreinte: v.slice(9) };
+      else e.police = { type: 'application' };
+      b.habillage = Paroles.habillage.normaliser(b.habillage);
+      session.modifie = true;
+      redessinerDroite();
+      return;
+    } else if (n === 'hab-policePc') {
+      if (v.trim() === '') return; // on attend la suite de la frappe
+      b.habillage[session.element].police = { type: 'pc', nom: v };
+      b.habillage = Paroles.habillage.normaliser(b.habillage);
     } else if (n.indexOf('hab-') === 0) {
       if (champ.type === 'number' && champ.value === '') return;
       b.habillage[session.element][n.slice(4)] = champ.type === 'number' ? Number(v) : v;
@@ -897,6 +1010,42 @@
       case 'retirerImage':
         poserImage(null);
         break;
+      case 'importerPolice':
+        s.voile.querySelector('#police-fichier').click();
+        break;
+      case 'retirerPolice': {
+        // La police quitte la liste ; les éléments qui l'utilisaient reprennent celle de Paroles.
+        const h = s.brouillon.habillage;
+        const police = h[s.element].police;
+        if (police.type !== 'importee') break;
+        h.polices = h.polices.filter((p) => p.empreinte !== police.empreinte);
+        s.brouillon.habillage = P.habillage.normaliser(h);
+        s.modifie = true;
+        redessinerDroite();
+        P.dialogues.notifier('Police « ' + police.nom + ' » retirée : les éléments qui l\'utilisaient reprennent la police de Paroles.');
+        break;
+      }
+      case 'policePartout': {
+        const h = s.brouillon.habillage;
+        const e = h[s.element];
+        ['bandeau', 'scores', 'noms'].forEach((k) => { Object.assign(h[k], { police: Object.assign({}, e.police), gras: e.gras, italique: e.italique }); });
+        s.modifie = true;
+        majHabillage();
+        P.dialogues.notifier('Même police pour le bandeau des paroles, les scores et les noms.');
+        break;
+      }
+      case 'listerPolices': {
+        const liste = await P.polices.listerPc();
+        if (!session) break;
+        if (!liste.length) {
+          P.dialogues.notifier('Liste des polices de ce PC indisponible (refusée ou non prise en charge) : tapez le nom de la police.', 'erreur');
+          break;
+        }
+        s.policesPc = liste;
+        redessinerDroite();
+        P.dialogues.notifier(liste.length + ' polices trouvées sur ce PC : choisissez-en une dans la liste du champ « Nom de la police installée ».');
+        break;
+      }
       default:
         break;
     }
