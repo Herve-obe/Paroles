@@ -296,7 +296,12 @@ body.operateur { display: flex; flex-direction: column; height: 100vh; overflow:
 #choix-theme-boutons p { margin: 0; }
 /* Fenêtre « Préparer le choix du thème » */
 .boite-dialogue:has(.preparer-choix) { width: min(900px, 100%); }
-.preparer-choix-grille { display: grid; grid-template-columns: auto 1fr 1fr 1fr; align-items: center; gap: 8px; margin-top: 10px; }
+.preparer-choix-grille { display: grid; grid-template-columns: auto 1fr auto 1fr 1fr; align-items: center; gap: 8px; margin-top: 10px; }
+.preparer-choix-premier { display: flex; align-items: center; gap: 8px; margin-top: 8px; }
+.preparer-choix-avertissements { color: var(--avertissement); margin: 4px 0 0; }
+.choix-theme .choix-tour { margin: 0; color: var(--texte); font-weight: 600; }
+.choix-theme button.joue { opacity: .55; text-decoration: line-through; }
+.choix-theme button.discret-bouton { padding: 2px 6px; font-size: 12px; }
 .preparer-choix-grille select { min-width: 0; padding: 5px 6px; font-size: 13px; }
 .preparer-choix-erreurs { color: var(--danger); min-height: 1.2em; margin: 8px 0 0; }
 .badge-scores { font-size: 13px; font-weight: 700; padding: 3px 10px; border-radius: 6px; background: var(--antenne); color: #1b1405; white-space: nowrap; align-self: center; }

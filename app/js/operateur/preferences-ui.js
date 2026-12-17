@@ -148,30 +148,39 @@
    * Pas de vidéo, pour garder la fluidité sur le PC de diffusion.
    */
   const ELEMENTS_HAB = [['bandeau', 'Bandeau des paroles'], ['scores', 'Scores'], ['noms', 'Noms des candidats'],
-    ['themes', 'Thèmes'], ['chansons', 'Chansons']];
-  const NOMS_ELEMENTS = { bandeau: 'bandeau des paroles', scores: 'scores', noms: 'noms des candidats', themes: 'thèmes', chansons: 'chansons' };
+    ['themes', 'Thèmes'], ['chansons', 'Chansons'], ['encart', 'Encart points et mots']];
+  const NOMS_ELEMENTS = {
+    bandeau: 'bandeau des paroles', scores: 'scores', noms: 'noms des candidats', themes: 'thèmes', chansons: 'chansons',
+    encart: 'encart des points et des mots'
+  };
   /* Ce qu'on peut déplacer, élément par élément (« deux » : toutes les places ensemble). */
   const CIBLES_HAB = {
     scores: [['0', 'Candidat 1'], ['1', 'Candidat 2'], ['deux', 'Les deux']],
     noms: [['0', 'Candidat 1'], ['1', 'Candidat 2'], ['deux', 'Les deux']],
-    themes: [['0', 'Thème 1'], ['1', 'Thème 2'], ['2', 'Thème 3'], ['3', 'Thème choisi'], ['deux', 'Tous']],
-    chansons: [['0', 'Chanson 1'], ['1', 'Chanson 2'], ['deux', 'Les deux']]
+    themes: [['0', 'Thème 1'], ['1', 'Thème 2'], ['2', 'Thème 3'], ['3', 'Thème 4'], ['4', 'Thème choisi'], ['deux', 'Tous']],
+    chansons: [['0', 'Chanson 1'], ['1', 'Chanson 2'], ['deux', 'Les deux']],
+    encart: [['0', 'Encart']]
   };
   const AIDES_HAB = {
     scores: 'Cadres des scores : le chiffre, centré. Même aspect et même taille pour les deux candidats ; chacun a sa position.',
     noms: 'Cartouches des noms des candidats, centrés. Même aspect et même taille pour les deux candidats ; chacun a sa position.',
-    themes: 'Cartouches des 3 thèmes du choix du thème. « Thème choisi » : la place où monte le thème validé. Même aspect pour tous.',
-    chansons: 'Cartouches des 2 chansons du thème validé : titre, puis artiste et année en plus petit. Même aspect pour les deux.'
+    themes: 'Cartouches des 4 thèmes de la manche. « Thème choisi » : la place où monte le thème validé. Un thème déjà joué est grisé. Même aspect pour tous.',
+    chansons: 'Cartouches des 2 chansons du thème validé : titre, puis artiste et année en plus petit. Même aspect pour les deux.',
+    encart: 'Encart demandé par la production : les points en jeu, et dessous, en plus petit, le nombre de mots manquants de la chanson chargée.'
   };
+
+  /** Exemple d'encart pour l'aperçu et l'essai en direct. */
+  const ENCART_APERCU = { points: 40, mots: 6 };
 
   /** Exemple de choix du thème pour l'aperçu (éléments « Thèmes » et « Chansons »). */
   function choixApercu() {
     const s = session;
     if (s.element !== 'themes' && s.element !== 'chansons') return null;
-    const valide = s.element === 'chansons' || s.cible === 3;
+    const valide = s.element === 'chansons' || s.cible === Paroles.habillage.PLACE_THEME_CHOISI;
     return {
       etape: valide ? 'valide' : 'themes',
-      themes: ['Années 80', 'Dessins animés', 'Variété française'],
+      themes: ['Années 80', 'Dessins animés', 'Variété française', 'Musiques de film'],
+      joues: [],
       designe: valide ? 0 : null,
       chansons: valide ? [{ titre: 'Titre de la première chanson', artiste: 'Artiste', annee: '1985' },
         { titre: 'Titre de la seconde chanson', artiste: 'Artiste', annee: '1989' }] : [],
@@ -400,7 +409,7 @@
 
     const gPos = el('fieldset', 'pref-groupe');
     gPos.appendChild(el('legend', null, 'Position dans l\'image 1920 × 1080 (en pixels)'));
-    if (!bandeau) {
+    if (!bandeau && CIBLES_HAB[s.element].length > 1) {
       const cibles = el('div', 'hab-cibles');
       cibles.appendChild(el('span', 'pref-libelle', 'Déplacer'));
       CIBLES_HAB[s.element].forEach(([v, libelle]) => {
@@ -506,9 +515,9 @@
       const c = champ(n);
       if (c && document.activeElement !== c && c.value !== String(v)) c.value = String(v);
     });
-    const nom = { bandeau: 'Bandeau des paroles', scores: 'Score', noms: 'Nom', themes: 'Thèmes', chansons: 'Chansons' }[s.element];
+    const nom = { bandeau: 'Bandeau des paroles', scores: 'Score', noms: 'Nom', themes: 'Thèmes', chansons: 'Chansons', encart: 'Encart' }[s.element];
     const candidats = s.element === 'scores' || s.element === 'noms';
-    const qui = s.element === 'bandeau' ? ''
+    const qui = s.element === 'bandeau' || s.element === 'encart' ? ''
       : candidats ? (s.cible === 'deux' ? ' (les deux candidats)' : ' du candidat ' + (s.cible + 1))
         : (s.cible === 'deux' ? ' (toutes les places, ensemble)' : ', ' + libelleCible(s.element, s.cible).toLowerCase());
     corps.querySelector('[data-coordonnees]').textContent = nom + qui + ' : X ' + pos.x + ', Y ' + pos.y +
@@ -520,7 +529,7 @@
     const exemple = 'Exemple de ligne de paroles à l\'écran'.split(' ').map((t) => ({ texte: t, masque: false }));
     P.renduSortie.dessiner(scene, {
       affichage: { noir: false, type: 'paroles', lignes: [{ index: 0, role: 'courante', masquer: false, mots: exemple }] },
-      surimpression: { candidats: candidatsApercu(), scores: true, noms: true, essai: true, choix: choixApercu() },
+      surimpression: { candidats: candidatsApercu(), scores: true, noms: true, essai: true, choix: choixApercu(), encart: ENCART_APERCU },
       aides: {
         grille: h.grille.visible ? h.grille.pas : 0,
         reference: ref.image ? P.renduSortie.urlImage(ref.image.empreinte) : null,
@@ -543,6 +552,7 @@
     // Essai en direct : les écrans de sortie montrent les réglages en cours.
     if (s.essai) {
       b.choix = choixApercu(); // exemple de choix du thème, seulement pour « Thèmes » et « Chansons »
+      b.encart = ENCART_APERCU; // exemple d'encart (0.8.5)
       s.app.essai = b;
       P.sorties.diffuser(s.app);
     }
@@ -575,7 +585,7 @@
       e.preventDefault();
       apercu.focus();
       const element = cible.dataset.hab;
-      // Place cliquée : candidat (scores, noms) ou place du choix du thème (le thème choisi est à la place 3).
+      // Place cliquée : candidat (scores, noms) ou place du choix du thème (le thème choisi est à la place 4).
       const i = cible.dataset.place !== undefined ? Number(cible.dataset.place) : Number(cible.dataset.candidat || 1) - 1;
       const change = s.element !== element || (element !== 'bandeau' && s.cible !== 'deux' && s.cible !== i);
       s.element = element;

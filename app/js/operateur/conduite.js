@@ -202,6 +202,12 @@
     noms.title = app.nomsAffiches
       ? 'Les noms des candidats sont à l\'antenne : cliquez pour les retirer'
       : 'Afficher les noms des candidats sur l\'écran d\'incrustation';
+    const encart = document.getElementById('btn-encart');
+    encart.classList.toggle('actif', !!app.encartAffiche);
+    encart.textContent = app.encartAffiche ? 'Retirer l\'encart' : 'Afficher l\'encart';
+    encart.title = app.encartAffiche
+      ? 'L\'encart des points et des mots manquants est à l\'antenne : cliquez pour le retirer'
+      : 'Afficher l\'encart des points en jeu et du nombre de mots manquants sur l\'écran d\'incrustation (touche P)';
   }
 
   /**
@@ -402,6 +408,7 @@
     document.getElementById('en-jeu-valeur').addEventListener('input', changerEnJeu);
     document.getElementById('btn-scores').addEventListener('click', () => app.basculerScores());
     document.getElementById('btn-noms').addEventListener('click', () => app.basculerNoms());
+    document.getElementById('btn-encart').addEventListener('click', () => app.basculerEncart());
     document.getElementById('filtre-theme').addEventListener('change', (e) => {
       app.filtreTheme = e.target.value;
       app.rafraichir();

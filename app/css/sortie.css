@@ -173,6 +173,8 @@
 .scene .choix-habillage { position: absolute; inset: 0; pointer-events: none; }
 .scene .choix-habillage .element-hab { transition: opacity .5s ease, transform .7s ease; }
 .scene .choix-habillage .element-hab.visible.attenue { opacity: .4; }
+/* Thème déjà joué dans la manche (0.8.5) : grisé. */
+.scene .choix-habillage .element-hab.visible.joue { opacity: .3; filter: grayscale(1); }
 /* Surbrillance du thème (ou de la chanson) désigné : un peu plus grand, liseré jaune. */
 .scene .choix-habillage .element-hab.designe { transform: scale(1.06); outline: 6px solid var(--propose); outline-offset: 4px; }
 /* Validation : le thème clignote (3 fois), puis monte à la place « thème choisi ». */
@@ -180,7 +182,8 @@
 @keyframes choix-clignote { 50% { opacity: .2; } }
 .scene .choix-habillage.sans-animation .element-hab { transition: none !important; animation: none !important; }
 .scene .element-chansons .element-texte,
-.scene .element-themes .element-texte { flex-direction: column; }
+.scene .element-themes .element-texte,
+.scene .element-encart .element-texte { flex-direction: column; }
 .scene .choix-ligne { max-width: 100%; white-space: nowrap; }
 .scene .choix-sous-titre { font-weight: 400; opacity: .85; }
 .scene.noir .choix-habillage { visibility: hidden; }
@@ -189,6 +192,7 @@
 .scene .choix-prompteur { white-space: nowrap; overflow: hidden; text-align: center; }
 .scene .choix-prompteur.designe { color: var(--propose); }
 .scene .choix-prompteur.attenue { opacity: .4; }
+.scene .choix-prompteur.joue { opacity: .25; text-decoration: line-through; }
 /* Aides de placement : carton de référence (aperçu seulement) et grille. */
 .scene .reference-habillage { position: absolute; inset: 0; display: none; background-size: 100% 100%; background-repeat: no-repeat; pointer-events: none; }
 .scene .grille-habillage {

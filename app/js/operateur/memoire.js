@@ -247,6 +247,7 @@
     app.noir = false;
     app.scoresAffiches = false;
     app.nomsAffiches = false;
+    app.encartAffiche = false;
     app.choix = null;
     app.empreinteEnregistree = null;
     app.noter('Nouvelle émission');
@@ -303,6 +304,7 @@
     app.noir = false;
     app.scoresAffiches = false;
     app.nomsAffiches = false;
+    app.encartAffiche = false;
     app.choix = null;
     if (lu.images) {
       for (const donnees of Object.values(lu.images)) await P.images.ajouter(donnees);

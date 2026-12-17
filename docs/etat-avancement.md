@@ -2,7 +2,31 @@
 
 Journal des versions livrées, la plus récente en tête (protocole de livraison, étape 3). Chaque version est construite et testée par la CI ; elle n'est « validée » qu'une fois essayée par Hervé.
 
-## Situation actuelle : 0.8.4
+## Situation actuelle : 0.8.5
+
+Livrée le 17 décembre 2026. Lot 8, sixième partie : adaptation au dossier de la production (conducteur, points par thème, chansons).
+
+**Ce qui change**
+
+- Choix du thème : **manche à 4 thèmes**, chacun avec ses points (20, 30, 40, 50 proposés), choisis **à tour de rôle** par les 2 candidats (« Choisit en premier » dans « Préparer… », « Au tour de … » dans le panneau). Un thème joué (choix retiré par « Afficher le titre » ou « Commencer » après le choix de la chanson) ne peut plus être désigné et reste à l'écran **grisé** ; « Remettre en jeu » corrige une erreur ; « Manche terminée » après les 4 thèmes. Touche 4 et commande Stream Deck `choix4`.
+- Au choix de la chanson, « En jeu » prend **les points du thème et le candidat du tour**.
+- Nombre de mots à trouver selon les points (table de la production : 3, 5, 6, 8) : avertissement dans « Préparer… » et au choix de la chanson, sans bloquer.
+- **Encart « points + mots manquants »** demandé par la production : bouton « Afficher l'encart », touche P, commande `encart` ; nouvel élément « Encart points et mots » de l'onglet « Habillage ».
+- Import `.txt` : les fichiers en **Mac Roman** (ancien Mac, fins de ligne CR) sont convertis, avec un avertissement (deux fichiers de la production l'étaient).
+- Les préférences d'habillage de la 0.8.4 sont reprises (la place « Thème choisi » est gardée, la 4e place de thème ajoutée).
+- Hors dépôt (paroles protégées) : les 18 chansons de la production converties au format `.txt` de Paroles, et le mail de questions à la production (ligne « JOKER », jokers, mots à trouver, finale).
+
+**Pourquoi** : décisions d'Hervé du 17 décembre 2026 : le dossier de la production est prioritaire, « Paroles doit correspondre à leur dossier » ; le choix des thèmes se fait dans Paroles avec l'habillage réglable ; l'encart est affiché par Paroles ; la finale du conducteur remplace « La même chanson » (lot 9).
+
+**Ce qui reste ouvert**
+
+- Réponses de la production : sens de la ligne « JOKER » (une seule fausse proposition par passage dans leurs fichiers), jokers du jeu, mots exacts à trouver (plusieurs chansons ont deux passages), finale (valeur, points gardés, affichage), thème joué grisé ou retiré.
+- Réponse de Fred sur ses fichiers (police, cartouches) ; positions des éléments selon les cartons.
+- Lot 9 : la finale du conducteur.
+- À vérifier sur le PC de diffusion : fluidité des animations, lisibilité des cartouches et de l'encart sur les vrais cartons.
+- Essais d'endurance : plus tard (décision du 16 décembre 2026).
+
+## Version 0.8.4
 
 Livrée le 17 décembre 2026. Lot 8, cinquième partie : choix du thème et de la chanson à l'écran.
 

@@ -36,6 +36,15 @@
     return [etat.fenetres[1], etat.fenetres[2]];
   }
 
+  /** Encart affiché : points en jeu et nombre de mots à trouver de la chanson chargée, ou null. */
+  function encartEnJeu(app, chanson) {
+    if (!app.encartAffiche) return null;
+    return {
+      points: Paroles.emission.pointsEnJeu(app.emission),
+      mots: chanson ? Paroles.chanson.motsATrouver(chanson).length : 0
+    };
+  }
+
   /** Message « etat » envoyé aux écrans de sortie. */
   function construireMessage(app) {
     const chanson = app.chansonCourante();
@@ -70,7 +79,9 @@
         essai: !!essai,
         // Choix du thème (0.8.4) ; pendant le réglage des éléments « Thèmes »
         // et « Chansons » de l'onglet Habillage, un exemple à la place.
-        choix: essai && essai.choix ? essai.choix : Paroles.choixTheme.pourEcran(app.choix, app.emission)
+        choix: essai && essai.choix ? essai.choix : Paroles.choixTheme.pourEcran(app.choix, app.emission),
+        // Encart « points + mots manquants » (0.8.5) : sur demande, ou exemple pendant l'essai.
+        encart: essai ? (essai.encart || null) : encartEnJeu(app, chanson)
       },
       // Grille de placement, seulement pendant l'essai en direct.
       aides: { grille: essai && habillage.grille && habillage.grille.visible ? habillage.grille.pas : 0 },

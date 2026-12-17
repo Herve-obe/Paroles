@@ -4,9 +4,9 @@ Application locale qui pilote l'affichage des paroles et du jeu depuis la régie
 
 La référence est le cahier des charges : [CDC_Application_Paroles.md](CDC_Application_Paroles.md).
 
-Version 0.8.4 · Édition du 17 décembre 2026. Le numéro de version est affiché en haut à gauche de l'écran opérateur ; l'historique est dans [docs/etat-avancement.md](docs/etat-avancement.md).
+Version 0.8.5 · Édition du 17 décembre 2026. Le numéro de version est affiché en haut à gauche de l'écran opérateur ; l'historique est dans [docs/etat-avancement.md](docs/etat-avancement.md).
 
-> **Version provisoire (lot 8 en cours ; lots 1 à 7 validés).** Disponible : la conduite, l'éditeur de chansons, l'import et l'export `.txt`, le défilement des lignes, les 2 écrans de sortie (prompteur et incrustation), « Noir », la saisie de la proposition, le blocage, la révélation, la correction, les scores des candidats, les jokers, « Rejouer la chanson », les préférences, les raccourcis modifiables, la sauvegarde automatique, le fichier d'émission, le journal, le mode serveur local (plusieurs postes, OBS, vMix, Stream Deck) et l'application à installer, avec les sessions partagées entre postes, l'habillage de l'incrustation (cadres, scores et noms des candidats, polices) et le choix du thème et de la chanson à l'écran. À venir : la charte des étudiants (lot 8), « La même chanson » (lot 9).
+> **Version provisoire (lot 8 en cours ; lots 1 à 7 validés).** Disponible : la conduite, l'éditeur de chansons, l'import et l'export `.txt`, le défilement des lignes, les 2 écrans de sortie (prompteur et incrustation), « Noir », la saisie de la proposition, le blocage, la révélation, la correction, les scores des candidats, les jokers, « Rejouer la chanson », les préférences, les raccourcis modifiables, la sauvegarde automatique, le fichier d'émission, le journal, le mode serveur local (plusieurs postes, OBS, vMix, Stream Deck) et l'application à installer, avec les sessions partagées entre postes, l'habillage de l'incrustation (cadres, scores et noms des candidats, polices), le choix du thème et de la chanson à l'écran (manche à 4 thèmes) et l'encart des points et des mots manquants. À venir : la charte des étudiants (lot 8), la finale du conducteur de la production (lot 9, à la place de « La même chanson »).
 
 ## Télécharger la dernière version
 
@@ -87,17 +87,19 @@ Par défaut, l'écran 1 est le **prompteur** (fond noir, gros caractères, la li
 - **« Candidats et scores… »** : noms et nombre de candidats (1 à 4), score de chacun, **ajustement** à la main (par exemple `-5` ou `10`), jokers restants, **« Réinitialiser les jokers »** (scores gardés) et **« Remettre les scores à zéro »** (après la générale, par exemple : avec confirmation, tous les résultats sont effacés, les chansons redeviennent « à venir » et les jokers sont rendus).
 - Recharger une chanson déjà jouée ne change pas son résultat tant qu'elle n'a pas recommencé.
 
-## Choix du thème et de la chanson (0.8.4)
+## Choix du thème et de la chanson (manche à 4 thèmes, 0.8.5)
 
-Le candidat choisit son thème parmi 3, puis sa chanson parmi 2, à l'écran. Bloc **« Choix du thème »** de la conduite, sous les scores :
+Comme dans le conducteur de la production : à chaque manche, 2 candidats choisissent **à tour de rôle** parmi **4 thèmes**, chacun avec ses points (20, 30, 40, 50), puis leur chanson parmi 2, à l'écran. Un thème joué ne peut plus être choisi. Bloc **« Choix du thème »** de la conduite, sous les scores :
 
-1. **« Préparer… »** : pour chacun des 3 thèmes, choisissez le thème et ses 2 chansons, dans l'ordre de l'écran. Paroles propose les 3 premiers thèmes de la conduite qui ont au moins 2 chansons. Les erreurs s'affichent tout de suite (thème choisi deux fois, chanson en double) ; « Préparer » reste grisé tant qu'il y en a. Rien ne passe encore à l'écran.
-2. **« Envoyer à l'écran »** (T) : les 3 thèmes apparaissent un par un sur l'incrustation, et en texte sur le prompteur. Un second appui (« Retirer de l'écran ») les retire, à tout moment.
-3. **Bouton du thème** désigné par le candidat (1, 2 ou 3) : il passe en surbrillance, les deux autres deviennent légèrement transparents. On peut changer d'avis.
-4. **« Valider le thème »** (V) quand le candidat confirme : le thème clignote, monte en haut, les deux autres disparaissent et les 2 chansons arrivent dessous (titre ; artiste et année en plus petit).
-5. **Bouton de la chanson** choisie (1 ou 2) : elle passe en surbrillance à l'écran et elle est **chargée dans le jeu**. « Afficher le titre » ou « Commencer » retire le choix de l'écran.
+1. **« Préparer… »** : pour chacun des 4 thèmes, choisissez le thème, ses **points** et ses 2 chansons, dans l'ordre de l'écran, puis le candidat qui **choisit en premier** (tirage au sort). Paroles propose les 4 premiers thèmes de la conduite qui ont au moins 2 chansons, à 20, 30, 40 et 50 points. Les erreurs s'affichent tout de suite (thème choisi deux fois, chanson en double) ; « Préparer » reste grisé tant qu'il y en a. Un avertissement, qui ne bloque pas, signale une chanson dont le nombre de mots à trouver ne correspond pas aux points (table de la production : 20 points = 3 mots, 30 = 5, 40 = 6, 50 = 8). Rien ne passe encore à l'écran. Pour la manche suivante, préparez à nouveau : les 4 thèmes repartent en jeu.
+2. **« Envoyer à l'écran »** (T) : les 4 thèmes apparaissent un par un sur l'incrustation, et en texte sur le prompteur ; les thèmes déjà joués sont **grisés**. Un second appui (« Retirer de l'écran ») les retire, à tout moment.
+3. **Bouton du thème** désigné par le candidat (1, 2, 3 ou 4) : il passe en surbrillance, les autres deviennent légèrement transparents. On peut changer d'avis. Un thème joué ne peut pas être désigné.
+4. **« Valider le thème »** (V) quand le candidat confirme : le thème clignote, monte en haut, les autres disparaissent et les 2 chansons arrivent dessous (titre ; artiste et année en plus petit).
+5. **Bouton de la chanson** choisie (1 ou 2) : elle passe en surbrillance à l'écran et elle est **chargée dans le jeu** ; « En jeu » prend **les points du thème et le candidat dont c'est le tour** (vous pouvez les changer à la main). « Afficher le titre » ou « Commencer » retire le choix de l'écran et **marque le thème comme joué**.
 
-« Étape précédente » revient d'une étape (sans touche par défaut : à mettre sur le Stream Deck ou sur une touche de votre choix). Le choix est repris après un rechargement accidentel. L'aspect et la place des cartouches se règlent dans Préférences, onglet « Habillage », éléments « Thèmes » et « Chansons ».
+Le panneau indique à qui c'est le tour (« Au tour de … de choisir un thème »), puis « Manche terminée » quand les 4 thèmes sont joués. « Remettre en jeu », à côté d'un thème joué, corrige une erreur. « Étape précédente » revient d'une étape (sans touche par défaut : à mettre sur le Stream Deck ou sur une touche de votre choix). Le choix est repris après un rechargement accidentel. L'aspect et la place des cartouches se règlent dans Préférences, onglet « Habillage », éléments « Thèmes » et « Chansons ».
+
+**Encart points et mots manquants** (demandé par la production) : « Afficher l'encart » (ou P), sous les scores, montre sur l'incrustation les points en jeu et, dessous, le nombre de mots à trouver de la chanson chargée (par exemple « 30 points / 5 mots manquants »). Un second appui le retire. Son aspect et sa place se règlent dans l'onglet « Habillage », élément « Encart points et mots ».
 
 ## Dérouler une chanson
 
@@ -133,12 +135,12 @@ Bouton **« Préférences »** du bandeau, cinq onglets. Les changements s'appli
 
 - **Émission** : nom de l'émission (bandeau ; il est propre à l'émission et enregistré avec elle : chaque nouvelle émission s'appelle « Émission JJ/MM », jour et mois du PC) ; éléments affichés : nom de l'émission, artiste, thème et nom du candidat sur l'écran titre, ligne suivante atténuée, aide-mémoire des raccourcis, aperçus des écrans de sortie.
 - **Écrans de sortie** : mode de chaque écran (prompteur ou incrustation), nombre de lignes, taille du texte (automatique, ou fixe de 50 à 150 %), fond de l'incrustation et du bandeau, couleurs du jeu (proposé, bloqué, juste, faux), durées du fondu du titre et du défilement.
-- **Habillage** (écran d'incrustation seulement, le prompteur ne change pas) : cinq éléments, chacun fait de couches (le cadre, le contour, puis le texte) : le **bandeau des paroles**, les **scores** (un cadre par candidat), les **noms des candidats** (un cartouche par candidat), les **thèmes** et les **chansons** du choix du thème (0.8.4). Paroles s'adapte ainsi à la charte de l'équipe des visuels : si les cartons changent, il suffit de déplacer les éléments.
+- **Habillage** (écran d'incrustation seulement, le prompteur ne change pas) : six éléments, chacun fait de couches (le cadre, le contour, puis le texte) : le **bandeau des paroles**, les **scores** (un cadre par candidat), les **noms des candidats** (un cartouche par candidat), les **thèmes** et les **chansons** du choix du thème (0.8.4), l'**encart** des points et des mots manquants (0.8.5). Paroles s'adapte ainsi à la charte de l'équipe des visuels : si les cartons changent, il suffit de déplacer les éléments.
   - **Aperçu, à gauche** : l'incrustation avec le bandeau, les scores et les noms. Cliquez un élément pour le choisir, faites-le glisser ; dans l'aperçu, les flèches du clavier le déplacent de 1 px (avec Maj, d'un pas de grille). Sa position s'affiche dessous.
   - **Grille** : case « Grille », pas de 10 à 120 px (les axes du milieu sont en jaune), « Aimanter à la grille » pour le glisser.
   - **Carton de référence** : l'image d'un carton des étudiants, montrée sous l'aperçu (opacité réglable) pour caler les éléments dessus ; elle n'est jamais diffusée.
   - **Essai en direct** : la case montre les réglages en cours sur les écrans de sortie, scores, noms et grille visibles, avant « Enregistrer ». À utiliser hors antenne ; l'essai s'arrête à la fermeture de la fenêtre.
-  - **À droite, l'élément choisi** (boutons « Bandeau des paroles », « Scores », « Noms des candidats », « Thèmes », « Chansons » ; pour les thèmes et les chansons, l'aperçu montre un exemple de choix) :
+  - **À droite, l'élément choisi** (boutons « Bandeau des paroles », « Scores », « Noms des candidats », « Thèmes », « Chansons », « Encart points et mots » ; pour les thèmes et les chansons, l'aperçu montre un exemple de choix, pour l'encart un exemple de points et de mots) :
     - **Style** : « Aucun » (texte seul), « Couleur de fond et contour », ou « Image avec transparence » : « Choisir une image… » (PNG avec transparence, ou WebP, JPEG ; sans texte ; 1,5 Mo et 1920 × 1080 px au plus), « Cadre d'essai » (cartouche violet livré avec Paroles, pour essayer), « Retirer l'image ». Pas de vidéo : c'est un choix, pour garder la fluidité sur un PC modeste.
     - **Ajustement de l'image** : « Étirer » (remplit le cadre), « Ajuster » (garde les proportions), « Bords préservés » (les coins restent intacts quand le cadre s'étire ; indiquez la taille des coins de l'image, en pixels).
     - **Contour** : aucun (il est déjà dans l'image), filet (couleur, épaisseur), halo (couleur, taille), ou les deux ; arrondi des coins. Un halo n'est propre qu'en source transparente (OBS, vMix, fill et key) : avec un fond vert ou magenta détouré, préférez le filet.
@@ -181,8 +183,9 @@ Chaque raccourci a son bouton à l'écran. Les touches actives sont rappelées e
 | Noir (second appui : réaffiche) | F1 |
 | Afficher les scores à l'antenne (second appui : les retire) | S |
 | Afficher les noms des candidats à l'antenne (second appui : les retire) | N |
+| Afficher l'encart points et mots manquants (second appui : le retire) | P |
 | Choix du thème : envoyer à l'écran (second appui : retirer) | T |
-| Choix du thème : thème 1, 2, 3, puis (thème validé) chanson 1, 2 | 1, 2, 3 (rangée du haut, avec ou sans Maj, ou pavé numérique) |
+| Choix du thème : thème 1 à 4, puis (thème validé) chanson 1, 2 | 1, 2, 3, 4 (rangée du haut, avec ou sans Maj, ou pavé numérique) |
 | Choix du thème : valider le thème | V |
 | Choix du thème : étape précédente | aucune (Stream Deck ou touche à choisir) |
 | Ouvrir un écran de sortie | F2 |
@@ -211,7 +214,7 @@ Avec l'application installée, « Créer une session partagée » fait tout cela
 
 **Stream Deck (Bitfocus Companion)**
 
-- Dans Companion, module « Generic HTTP », une requête **GET** par bouton : `http://…:8080/action/ligneSuivante`, `…/action/reveler`, etc. Actions : ligneSuivante, lignePrecedente, etapeSuivante, bloquer, reveler, corriger, chansonPrecedente, chansonSuivante, annuler, noir, scores, noms ; choix du thème : choixTheme (envoyer ou retirer), choix1, choix2, choix3 (thème, puis chanson), validerTheme, retourChoix (étape précédente). La liste complète des adresses est sur la page `http://localhost:8080/aide-serveur`.
+- Dans Companion, module « Generic HTTP », une requête **GET** par bouton : `http://…:8080/action/ligneSuivante`, `…/action/reveler`, etc. Actions : ligneSuivante, lignePrecedente, etapeSuivante, bloquer, reveler, corriger, chansonPrecedente, chansonSuivante, annuler, noir, scores, noms, encart (points et mots manquants) ; choix du thème : choixTheme (envoyer ou retirer), choix1, choix2, choix3, choix4 (thème, puis chanson), validerTheme, retourChoix (étape précédente). La liste complète des adresses est sur la page `http://localhost:8080/aide-serveur`.
 - Une commande n'agit pas pendant qu'une fenêtre de Paroles est ouverte (confirmation, éditeur, préférences), comme une touche du clavier.
 
 **Un seul pilote**
@@ -224,7 +227,7 @@ Avec l'application installée, « Créer une session partagée » fait tout cela
 
 ## Format des fichiers `.txt`
 
-Un fichier par chanson, en UTF-8, modifiable dans le Bloc-notes :
+Un fichier par chanson, en UTF-8, modifiable dans le Bloc-notes (un fichier enregistré en ANSI par un ancien Bloc-notes, ou en Mac Roman par un ancien Mac, est converti automatiquement, avec un avertissement) :
 
 ```
 # titre: Le café du port

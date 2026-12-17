@@ -36,6 +36,7 @@
     pilote: true,        // cet écran opérateur pilote (mode serveur : un seul pilote)
     scoresAffiches: false, // scores à l'antenne (bouton « Afficher les scores », touche S)
     nomsAffiches: false,   // noms des candidats à l'antenne (bouton « Afficher les noms », touche N ; 0.8.2)
+    encartAffiche: false,  // encart « points + mots manquants » (bouton « Afficher l'encart », touche P ; 0.8.5)
     essai: null,           // préférences en cours de réglage, montrées en direct (onglet « Habillage », 0.8.2)
     choix: null,           // choix du thème préparé (module choixTheme, 0.8.4) ; null : rien de préparé
 
@@ -403,6 +404,13 @@
       app.rafraichir();
     },
 
+    /** « Afficher l'encart » (0.8.5) : points en jeu et mots manquants à l'antenne ; un second appui le retire. */
+    basculerEncart() {
+      app.encartAffiche = !app.encartAffiche;
+      app.noter(app.encartAffiche ? 'Encart points et mots à l\'antenne' : 'Encart retiré de l\'antenne');
+      app.rafraichir();
+    },
+
     /**
      * Étape du choix du thème (0.8.4) : bouton, raccourci ou Stream Deck.
      * « Choisir » charge aussi la chanson dans le jeu ; si l'opérateur refuse
@@ -424,12 +432,27 @@
         }
         await app.chargerChanson(id);
         if (app.courante !== id) return false; // changement de chanson refusé
+        // En jeu (0.8.5) : points du thème et candidat dont c'est le tour.
+        const points = C.pointsDuTheme(nouveau);
+        const candidat = C.candidatDuTour(nouveau);
+        P.emission.definirEnJeu(app.emission, Object.assign(
+          points ? { categorie: String(points) } : {},
+          candidat <= app.emission.candidats.length ? { candidat } : {}
+        ));
+        const attendus = points ? C.MOTS_PAR_POINTS[points] : null;
+        const chanson = app.chansonCourante();
+        const n = chanson ? P.chanson.motsATrouver(chanson).length : 0;
+        if (attendus && n !== attendus) {
+          P.dialogues.notifier('« ' + chanson.titre + ' » a ' + n + ' mot' + (n > 1 ? 's' : '') + ' à trouver ; la production en demande ' + attendus + ' à ' + points + ' points.');
+        }
       }
+      const ancien = app.choix;
       app.choix = nouveau;
       const t = nouveau.designe !== null ? nouveau.themes[nouveau.designe].nom : '';
       const notes = {
         envoyer: ['Choix du thème à l\'écran', nouveau.themes.map((x) => x.nom).join(', ')],
-        retirer: ['Choix du thème retiré de l\'écran', ''],
+        retirer: ['Choix du thème retiré de l\'écran', nouveau.joues.length > ancien.joues.length ? 'thème joué : ' + ancien.themes[ancien.designe].nom : ''],
+        rendre: ['Thème remis en jeu', nouveau.themes[action.theme] ? nouveau.themes[action.theme].nom : ''],
         designer: ['Thème désigné', t],
         valider: ['Thème validé', t],
         choisir: ['Chanson choisie', t],
@@ -487,12 +510,16 @@
         case 'noms':
           app.basculerNoms();
           break;
+        case 'encart':
+          app.basculerEncart();
+          break;
         case 'choixTheme':
           app.basculerChoix();
           break;
         case 'choix1':
         case 'choix2':
-        case 'choix3': {
+        case 'choix3':
+        case 'choix4': {
           const a = P.choixTheme.actionDuNumero(app.choix, Number(action.slice(-1)));
           if (a) app.actionChoix(a);
           else if (!app.choix) app.actionChoix({ type: 'envoyer' }); // message « Préparez d'abord… »

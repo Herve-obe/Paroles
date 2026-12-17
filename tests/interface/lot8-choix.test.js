@@ -15,7 +15,7 @@ const { chromium } = require('playwright');
 
 const PAGE = 'file://' + path.join(__dirname, '..', '..', 'app', 'Paroles-app.html');
 
-/* 6 chansons, 3 thèmes de 2 chansons (aucune parole réelle). */
+/* 8 chansons, 4 thèmes de 2 chansons (aucune parole réelle) ; 3 mots à trouver chacune. */
 function chanson(titre, theme, artiste, annee) {
   return {
     name: titre + '.txt',
@@ -27,7 +27,8 @@ function chanson(titre, theme, artiste, annee) {
 const CHANSONS = [
   chanson('Essai A1', 'Années 80', 'Groupe A', '1984'), chanson('Essai A2', 'Années 80', 'Groupe B', '1986'),
   chanson('Essai D1', 'Dessins animés', 'Studio', '1994'), chanson('Essai D2', 'Dessins animés', 'Studio', ''),
-  chanson('Essai V1', 'Variété', 'Groupe C', '2001'), chanson('Essai V2', 'Variété', 'Groupe D', '1999')
+  chanson('Essai V1', 'Variété', 'Groupe C', '2001'), chanson('Essai V2', 'Variété', 'Groupe D', '1999'),
+  chanson('Essai Y1', 'Youtubeurs', 'Vidéaste E', '2016'), chanson('Essai Y2', 'Youtubeurs', 'Vidéaste F', '2019')
 ];
 
 let navigateur;
@@ -65,24 +66,28 @@ before(async () => {
   surveiller(operateur);
   await operateur.goto(PAGE);
   await operateur.setInputFiles('#fichier-import', CHANSONS);
-  await operateur.waitForFunction(() => document.querySelectorAll('#liste-conduite li[data-id]').length === 6);
+  await operateur.waitForFunction(() => document.querySelectorAll('#liste-conduite li[data-id]').length === 8);
   prompteur = await ouvrirEcran();
   incrustation = await ouvrirEcran();
 });
 after(async () => { await navigateur.close(); });
 
-describe('Lot 8 (0.8.4) : choix du thème et de la chanson', () => {
+describe('Lot 8 (0.8.4, 0.8.5) : choix du thème et de la chanson, 4 thèmes par manche', () => {
   test('au départ : rien de préparé ; T demande de préparer d\'abord', async () => {
     assert.ok(await operateur.isDisabled('#btn-envoyer-choix'));
-    assert.match(await operateur.textContent('#choix-theme-boutons'), /Préparez 3 thèmes/);
+    assert.match(await operateur.textContent('#choix-theme-boutons'), /Préparez la manche/);
     await operateur.keyboard.press('t');
     await operateur.waitForFunction(() => /Préparez d'abord le choix du thème/.test(document.getElementById('notifications').textContent));
   });
 
-  test('« Préparer… » : 3 thèmes proposés ; un thème choisi deux fois est refusé en direct', async () => {
+  test('« Préparer… » : 4 thèmes et leurs points proposés ; un thème choisi deux fois est refusé en direct', async () => {
     await operateur.click('#btn-preparer-choix');
     await operateur.waitForSelector('#dialogue:not([hidden]) .preparer-choix');
-    assert.deepEqual(await operateur.$$eval('#dialogue select[name^="theme"]', (s) => s.map((x) => x.value)), ['Années 80', 'Dessins animés', 'Variété']);
+    assert.deepEqual(await operateur.$$eval('#dialogue select[name^="theme"]', (s) => s.map((x) => x.value)), ['Années 80', 'Dessins animés', 'Variété', 'Youtubeurs']);
+    assert.deepEqual(await operateur.$$eval('#dialogue select[name^="points"]', (s) => s.map((x) => x.value)), ['20', '30', '40', '50']);
+    assert.equal(await operateur.inputValue('#dialogue select[name="premier"]'), '1');
+    // Nombre de mots selon les points (table de la production) : avertissement seulement.
+    assert.match(await operateur.textContent('#dialogue .preparer-choix-avertissements'), /Dessins animés \(30 points\) : « Essai D1 » a 3 mots à trouver au lieu de 5\./);
     assert.ok(!(await operateur.isDisabled('#dialogue .actions button.principal')));
     await operateur.selectOption('#dialogue select[name="theme2"]', 'Années 80');
     assert.match(await operateur.textContent('#dialogue .preparer-choix-erreurs'), /« Années 80 » est choisi deux fois/);
@@ -93,15 +98,17 @@ describe('Lot 8 (0.8.4) : choix du thème et de la chanson', () => {
     assert.equal(await operateur.textContent('#dialogue .preparer-choix-erreurs'), '');
     await operateur.click('#dialogue .actions button.principal');
     await operateur.waitForSelector('#dialogue', { state: 'hidden' });
-    assert.equal(await operateur.$$eval('#choix-theme-boutons [data-choix-theme]', (b) => b.length), 3);
+    assert.equal(await operateur.$$eval('#choix-theme-boutons [data-choix-theme]', (b) => b.length), 4);
+    assert.match(await operateur.textContent('#choix-theme-boutons'), /Au tour de Candidat 1 de choisir/);
+    assert.match(await operateur.textContent('#choix-theme-boutons [data-choix-theme="1"]'), /Dessins animés · 30 pts/);
     assert.deepEqual(await cartouches(incrustation), [], 'préparé : rien à l\'écran');
   });
 
-  test('T : les 3 thèmes sur l\'incrustation et sur le prompteur', async () => {
+  test('T : les 4 thèmes sur l\'incrustation et sur le prompteur', async () => {
     await operateur.keyboard.press('t');
-    await incrustation.waitForFunction(() => document.querySelectorAll('#scene .element-themes.visible').length === 3);
-    assert.deepEqual((await cartouches(incrustation)).map((c) => c.texte), ['Années 80', 'Dessins animés', 'Variété']);
-    await prompteur.waitForFunction(() => /Années 80 Dessins animés Variété/.test(Paroles.renduSortie.texteVisible(document.getElementById('scene'))));
+    await incrustation.waitForFunction(() => document.querySelectorAll('#scene .element-themes.visible').length === 4);
+    assert.deepEqual((await cartouches(incrustation)).map((c) => c.texte), ['Années 80', 'Dessins animés', 'Variété', 'Youtubeurs']);
+    await prompteur.waitForFunction(() => /Années 80 Dessins animés Variété Youtubeurs/.test(Paroles.renduSortie.texteVisible(document.getElementById('scene'))));
     assert.equal(await operateur.textContent('#btn-envoyer-choix'), 'Retirer de l\'écran');
   });
 
@@ -109,20 +116,31 @@ describe('Lot 8 (0.8.4) : choix du thème et de la chanson', () => {
     await operateur.keyboard.press('2');
     await incrustation.waitForFunction(() => document.querySelector('#scene .element-themes[data-place="1"]').classList.contains('designe'));
     const c = await cartouches(incrustation);
-    assert.deepEqual(c.map((x) => [x.designe, x.attenue]), [[false, true], [true, false], [false, true]]);
+    assert.deepEqual(c.map((x) => [x.designe, x.attenue]), [[false, true], [true, false], [false, true], [false, true]]);
     await operateur.keyboard.press('v');
     await incrustation.waitForFunction(() => document.querySelectorAll('#scene .element-chansons.visible').length === 2);
     const v = await cartouches(incrustation);
     assert.deepEqual(v.map((x) => [x.hab, x.place, x.texte]), [
-      ['themes', '3', 'Dessins animés'], ['chansons', '0', 'Essai D1 Studio - 1994'], ['chansons', '1', 'Essai D2 Studio']]);
+      ['themes', '4', 'Dessins animés'], ['chansons', '0', 'Essai D1 Studio - 1994'], ['chansons', '1', 'Essai D2 Studio']]);
     await prompteur.waitForFunction(() => /Dessins animés Essai D1 \(Studio - 1994\) Essai D2 \(Studio\)/.test(Paroles.renduSortie.texteVisible(document.getElementById('scene'))));
   });
 
-  test('clic sur la chanson 2 : elle est chargée dans le jeu, en surbrillance à l\'écran', async () => {
+  test('clic sur la chanson 2 : chargée, en surbrillance ; points du thème et candidat du tour « En jeu »', async () => {
     await operateur.click('#choix-theme-boutons [data-choix-chanson="1"]');
     await operateur.waitForFunction(() => Paroles.app.chansonCourante() && Paroles.app.chansonCourante().titre === 'Essai D2');
     await incrustation.waitForFunction(() => document.querySelector('#scene .element-chansons[data-place="1"]').classList.contains('designe'));
     assert.match(await operateur.textContent('#titre-chanson'), /Essai D2/);
+    assert.deepEqual(await operateur.evaluate(() => Paroles.emission.enJeu(Paroles.app.emission)), { candidat: 1, categorie: '30', points: 0 });
+    await operateur.waitForFunction(() => /« Essai D2 » a 3 mots à trouver ; la production en demande 5 à 30 points/.test(document.getElementById('notifications').textContent));
+  });
+
+  test('P : encart « 30 points / 3 mots manquants » sur l\'incrustation ; second appui : retiré', async () => {
+    await operateur.keyboard.press('p');
+    await incrustation.waitForFunction(() => document.querySelector('#scene .element-encart.visible'));
+    assert.equal(await incrustation.$eval('#scene .element-encart .element-texte', (e) => e.innerText.replace(/\s+/g, ' ').trim()), '30 points 3 mots manquants');
+    assert.equal(await operateur.textContent('#btn-encart'), 'Retirer l\'encart');
+    await operateur.click('#btn-encart');
+    await incrustation.waitForFunction(() => !document.querySelector('#scene .element-encart.visible'));
   });
 
   test('rechargement : le choix est repris là où il en était', async () => {
@@ -133,14 +151,32 @@ describe('Lot 8 (0.8.4) : choix du thème et de la chanson', () => {
     assert.equal(await operateur.$$eval('#choix-theme-boutons [data-choix-chanson].actif', (b) => b.length), 1);
   });
 
-  test('« Étape précédente » puis Entrée (commencer) : le choix quitte les écrans', async () => {
+  test('« Étape précédente », rechoisir, puis Entrée (commencer) : le choix quitte les écrans, le thème est joué', async () => {
     await operateur.click('#choix-theme-boutons [data-choix-action="retour"]');
     await operateur.waitForFunction(() => Paroles.app.choix.etape === 'valide');
+    await operateur.click('#choix-theme-boutons [data-choix-chanson="1"]');
+    await operateur.waitForFunction(() => Paroles.app.choix.etape === 'chanson');
     await operateur.keyboard.press('Enter');
     await operateur.waitForFunction(() => Paroles.app.choix.etape === 'pret');
     await incrustation.waitForFunction(() => document.querySelectorAll('#scene .choix-habillage .visible').length === 0);
     assert.doesNotMatch(await texte(prompteur), /Dessins animés/);
     assert.equal(await operateur.textContent('#btn-envoyer-choix'), 'Envoyer à l\'écran');
+    assert.deepEqual(await operateur.evaluate(() => Paroles.app.choix.joues), [1]);
+    assert.match(await operateur.textContent('#choix-theme-boutons'), /Au tour de Candidat 2 de choisir/);
+  });
+
+  test('thème joué : grisé à l\'écran, ne peut plus être désigné ; « Remettre en jeu » le rend', async () => {
+    await operateur.click('#btn-envoyer-choix');
+    await incrustation.waitForFunction(() => document.querySelectorAll('#scene .element-themes.visible').length === 4);
+    await incrustation.waitForFunction(() => document.querySelector('#scene .element-themes[data-place="1"]').classList.contains('joue'));
+    assert.ok(await operateur.isDisabled('#choix-theme-boutons [data-choix-theme="1"]'));
+    await operateur.keyboard.press('2');
+    assert.equal(await operateur.evaluate(() => Paroles.app.choix.designe), null, 'touche 2 sans effet');
+    await operateur.click('#choix-theme-boutons [data-choix-rendre="1"]');
+    await operateur.waitForFunction(() => Paroles.app.choix.joues.length === 0);
+    await incrustation.waitForFunction(() => !document.querySelector('#scene .element-themes.joue'));
+    await operateur.click('#btn-envoyer-choix');
+    await operateur.waitForFunction(() => Paroles.app.choix.etape === 'pret');
   });
 
   test('éditeur : champ « Année » lu et enregistré', async () => {
@@ -158,19 +194,24 @@ describe('Lot 8 (0.8.4) : choix du thème et de la chanson', () => {
     await operateur.click('#preferences .prefs-onglets [data-onglet="habillage"]');
     await operateur.click('#preferences [data-element="themes"]');
     assert.deepEqual(await operateur.$$eval('#preferences .hab-cibles button', (b) => b.map((x) => x.textContent)),
-      ['Thème 1', 'Thème 2', 'Thème 3', 'Thème choisi', 'Tous']);
-    assert.equal(await operateur.$$eval('#preferences .apercu-habillage .element-themes.visible', (e) => e.length), 3);
-    await operateur.click('#preferences [data-cible="3"]');
+      ['Thème 1', 'Thème 2', 'Thème 3', 'Thème 4', 'Thème choisi', 'Tous']);
+    assert.equal(await operateur.$$eval('#preferences .apercu-habillage .element-themes.visible', (e) => e.length), 4);
+    await operateur.click('#preferences [data-cible="4"]');
     assert.equal(await operateur.$$eval('#preferences .apercu-habillage .element-chansons.visible', (e) => e.length), 2,
       'thème choisi : l\'aperçu montre aussi les chansons');
-    assert.equal(await operateur.$$eval('#preferences .apercu-habillage .element-themes.hab-selection', (e) => e.map((x) => x.dataset.place).join()), '3');
+    assert.equal(await operateur.$$eval('#preferences .apercu-habillage .element-themes.hab-selection', (e) => e.map((x) => x.dataset.place).join()), '4');
     await operateur.fill('#preferences [name="hab-y"]', '100');
     await operateur.press('#preferences [name="hab-y"]', 'Tab');
     await operateur.click('#preferences [data-element="chansons"]');
     assert.deepEqual(await operateur.$$eval('#preferences .hab-cibles button', (b) => b.map((x) => x.textContent)), ['Chanson 1', 'Chanson 2', 'Les deux']);
     assert.match(await operateur.textContent('#preferences [data-coordonnees]'), /^Chansons, chanson 1 : X \d+/);
+    // Encart (0.8.5) : une seule place, pas de bouton « Déplacer » ; exemple dans l'aperçu.
+    await operateur.click('#preferences [data-element="encart"]');
+    assert.equal(await operateur.$$eval('#preferences .hab-cibles button', (b) => b.length), 0);
+    assert.equal(await operateur.$eval('#preferences .apercu-habillage .element-encart.visible .element-texte', (e) => e.innerText.replace(/\s+/g, ' ').trim()), '40 points 6 mots manquants');
+    assert.match(await operateur.textContent('#preferences [data-coordonnees]'), /^Encart : X \d+/);
     await operateur.click('#preferences [data-action="enregistrer"]');
-    assert.equal(await operateur.evaluate(() => Paroles.app.preferences.habillage.themes.positions[3].y), 100);
+    assert.equal(await operateur.evaluate(() => Paroles.app.preferences.habillage.themes.positions[4].y), 100);
   });
 
   test('aucune erreur dans les pages', () => {

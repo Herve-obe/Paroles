@@ -26,7 +26,7 @@
       (pointsEnJeu && pointsEnJeu.points === null ? ' (' + P.emission.pointsEnJeu(app.emission) + ' points)' : '');
     // Rappel quand les scores ou les noms des candidats sont à l'antenne.
     const badges = [badgeJeu];
-    [[app.nomsAffiches, 'Noms à l\'antenne'], [app.scoresAffiches, 'Scores à l\'antenne']].forEach(([actif, texte]) => {
+    [[app.encartAffiche, 'Encart à l\'antenne'], [app.nomsAffiches, 'Noms à l\'antenne'], [app.scoresAffiches, 'Scores à l\'antenne']].forEach(([actif, texte]) => {
       if (!actif) return;
       const badge = document.createElement('span');
       badge.className = 'badge-scores';

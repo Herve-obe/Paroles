@@ -38,7 +38,9 @@
   const AJUSTEMENTS = ['etirer', 'ajuster', 'bords'];
   const BORDS = ['aucun', 'filet', 'halo', 'filet-halo'];
   const STYLES = ['aucun', 'couleur', 'image']; // rien (texte seul), couleur de fond et contour, image
-  const ELEMENTS = ['bandeau', 'scores', 'noms', 'themes', 'chansons'];
+  const ELEMENTS = ['bandeau', 'scores', 'noms', 'themes', 'chansons', 'encart'];
+  /* Place du thème choisi dans les positions des thèmes (après les 4 places de thème, 0.8.5). */
+  const PLACE_THEME_CHOISI = 4;
   const PAS_GRILLE = [10, 20, 40, 60, 80, 120];
   const LARGEUR = 1920;
   const HAUTEUR = 1080;
@@ -218,10 +220,15 @@
   const DEFAUTS_ELEMENT = {
     scores: { largeur: 200, hauteur: 120, tailleTexte: 72, positions: [{ x: 90, y: 60 }, { x: 1630, y: 60 }] },
     noms: { largeur: 360, hauteur: 64, tailleTexte: 38, positions: [{ x: 90, y: 196 }, { x: 1470, y: 196 }] },
-    // Choix du thème (0.8.4) : 3 places de thème, puis la place du thème choisi (en haut).
-    themes: { largeur: 900, hauteur: 120, tailleTexte: 60, positions: [{ x: 510, y: 330 }, { x: 510, y: 490 }, { x: 510, y: 650 }, { x: 510, y: 170 }] },
+    // Choix du thème : 4 places de thème (0.8.5), puis la place du thème choisi (en haut).
+    themes: {
+      largeur: 900, hauteur: 120, tailleTexte: 60,
+      positions: [{ x: 510, y: 300 }, { x: 510, y: 440 }, { x: 510, y: 580 }, { x: 510, y: 720 }, { x: 510, y: 140 }]
+    },
     // Cartouches des chansons du thème choisi : titre, et « Artiste - année » dessous.
-    chansons: { largeur: 1100, hauteur: 160, tailleTexte: 56, positions: [{ x: 410, y: 380 }, { x: 410, y: 590 }] }
+    chansons: { largeur: 1100, hauteur: 160, tailleTexte: 56, positions: [{ x: 410, y: 380 }, { x: 410, y: 590 }] },
+    // Encart « points + mots manquants » (0.8.5, demandé par la production), en haut au centre.
+    encart: { largeur: 520, hauteur: 120, tailleTexte: 48, positions: [{ x: 700, y: 10 }] }
   };
 
   function creerElement(type) {
@@ -275,7 +282,9 @@
       italique: s.italique === true,
       positions: []
     };
-    const positions = Array.isArray(s.positions) ? s.positions : [];
+    let positions = Array.isArray(s.positions) ? s.positions : [];
+    // Préférences de la 0.8.4 : 3 places de thème puis le thème choisi ; la 4e place de thème est ajoutée.
+    if (type === 'themes' && positions.length === 4) positions = positions.slice(0, 3).concat([null, positions[3]]);
     e.positions = d.positions.map((p, i) => {
       const q = positions[i] && typeof positions[i] === 'object' ? positions[i] : {};
       const maxX = LARGEUR - e.largeur;
@@ -309,6 +318,7 @@
       noms: creerElement('noms'),
       themes: creerElement('themes'),
       chansons: creerElement('chansons'),
+      encart: creerElement('encart'),
       grille: normaliserGrille(null),
       reference: normaliserReference(null),
       polices: []
@@ -327,6 +337,7 @@
       noms: normaliserElement('noms', s.noms),
       themes: normaliserElement('themes', s.themes),
       chansons: normaliserElement('chansons', s.chansons),
+      encart: normaliserElement('encart', s.encart),
       grille: normaliserGrille(s.grille),
       reference: normaliserReference(s.reference),
       polices
@@ -346,7 +357,8 @@
    *   { element: 'bandeau' }
    *   { element: 'scores' | 'noms', candidat: 0 | 1 }           un seul candidat
    *   { element: 'scores' | 'noms', candidat: 'deux', ref: 0|1 } les deux ensemble
-   *   { element: 'themes', candidat: 0 à 3 } (3 : thème choisi), 'chansons' : 0 ou 1 ;
+   *   { element: 'themes', candidat: 0 à 4 } (4 : thème choisi), 'chansons' : 0 ou 1,
+   *   'encart' : 0 ;
    *   'deux' : toutes les places de l'élément ensemble (0.8.4)
    * Les positions sont celles du coin en haut à gauche, en pixels de
    * l'image 1920 × 1080 ; pour le bandeau, à sa hauteur pour 1 ligne
@@ -539,8 +551,14 @@
     return st;
   }
 
+  /** Texte de l'encart : [« 20 points », « 3 mots manquants »] ; sans mot à trouver, la 2e ligne est vide. */
+  function texteEncart(points, mots) {
+    const n = Math.max(0, Math.round(Number(mots) || 0));
+    return [Math.round(Number(points) || 0) + ' points', n === 0 ? '' : n + (n > 1 ? ' mots manquants' : ' mot manquant')];
+  }
+
   Paroles.habillage = {
-    LIMITES, AJUSTEMENTS, BORDS, STYLES, ELEMENTS, PAS_GRILLE, LIMITES_POLICE, FORMATS_POLICE,
+    LIMITES, AJUSTEMENTS, BORDS, STYLES, ELEMENTS, PLACE_THEME_CHOISI, PAS_GRILLE, LIMITES_POLICE, FORMATS_POLICE, texteEncart,
     creer, normaliser, creerCadre, normaliserCadre, creerElement, normaliserElement, normaliserImage,
     normaliserGrille, normaliserReference,
     normaliserPolice, formatPolice, verifierPolice, nomPolice, nomInternePolice, famillePolice,

@@ -173,6 +173,7 @@
     scene.appendChild(cadre);
     const elements = [];
     const choix = [];
+    let encart = null;
     let grille = null;
     if (mode === 'incrustation') {
       const calque = div('elements-habillage');
@@ -185,10 +186,18 @@
         calque.appendChild(e);
         elements.push({ type, i, el: e, image: e.children[0], bord: e.children[1], texte, cle: null, cleTexte: null });
       });
+      // Encart « points + mots manquants » (0.8.5) : deux lignes dans un cartouche.
+      const el = div('element-hab element-encart');
+      el.dataset.hab = 'encart';
+      el.dataset.place = '0';
+      const texteEncart = div('element-texte');
+      el.append(div('cadre-image'), div('cadre-bord'), texteEncart);
+      calque.appendChild(el);
+      encart = { type: 'encart', i: 0, el, image: el.children[0], bord: el.children[1], texte: texteEncart, cle: null, cleTexte: null };
       scene.appendChild(calque);
-      // Choix du thème (0.8.4) : 3 cartouches de thème, 2 cartouches de chanson.
+      // Choix du thème : 4 cartouches de thème (0.8.5), 2 cartouches de chanson.
       const calqueChoix = div('choix-habillage');
-      [['themes', 3], ['chansons', 2]].forEach(([type, nombre]) => {
+      [['themes', 4], ['chansons', 2]].forEach(([type, nombre]) => {
         for (let i = 0; i < nombre; i += 1) {
           const e = div('element-hab element-' + type);
           e.dataset.hab = type;
@@ -206,7 +215,7 @@
       scene.appendChild(grille);
     }
     scene.etatRendu = {
-      mode, cadre, titre, paroles, statut, image, bord, reference, elements, choix, grille, cleHabillage: null, cleReference: null,
+      mode, cadre, titre, paroles, statut, image, bord, reference, elements, choix, encart, grille, cleHabillage: null, cleReference: null,
       lignes: new Map(), cleTitre: null, cleStatut: null,
       minuteurTitre: null, minuteurParoles: null, minuteurStatut: null, dernierCourant: null
     };
@@ -247,7 +256,7 @@
       const r = scene.etatRendu;
       if (r) {
         r.cleHabillage = null;
-        (r.elements || []).concat(r.choix || []).forEach((x) => { x.cle = null; });
+        (r.elements || []).concat(r.choix || [], r.encart ? [r.encart] : []).forEach((x) => { x.cle = null; });
       }
       dessiner(scene, scene.dernierRendu.message, scene.dernierRendu.numero);
     });
@@ -395,19 +404,21 @@
       let texte = '';
       let delai = 0;
       let transform = '';
-      const classes = { designe: false, attenue: false, clignote: false };
+      const classes = { designe: false, attenue: false, clignote: false, joue: false };
       if (x.type === 'themes') {
         const choisi = valide && x.i === c.designe;
         visible = !!c && x.i < c.themes.length && (!valide || choisi);
         texte = c && c.themes[x.i] ? c.themes[x.i] : '';
         if (etape === 'themes') delai = x.i * APPARITION_THEME;
+        // Thème déjà joué dans la manche : grisé (0.8.5).
+        classes.joue = !!c && !choisi && (c.joues || []).indexOf(x.i) >= 0;
         classes.designe = etape === 'designe' && x.i === c.designe;
-        classes.attenue = etape === 'designe' && x.i !== c.designe;
+        classes.attenue = etape === 'designe' && x.i !== c.designe && !classes.joue;
         classes.clignote = choisi && etape === 'valide';
         if (choisi) {
-          // Le thème choisi monte à la place « thème choisi » (la 4e position).
+          // Le thème choisi monte à la place « thème choisi » (après les 4 places de thème).
           const de = e.positions[x.i];
-          const vers = e.positions[3];
+          const vers = e.positions[H.PLACE_THEME_CHOISI];
           transform = 'translate(' + (vers.x - de.x) + 'px, ' + (vers.y - de.y) + 'px)';
         }
       } else {
@@ -432,10 +443,41 @@
       }
       x.el.style.transitionDelay = delai ? delai + 's' : '';
       x.el.style.transform = transform;
-      x.el.dataset.place = String(transform ? 3 : x.i);
+      x.el.dataset.place = String(transform ? H.PLACE_THEME_CHOISI : x.i);
       Object.keys(classes).forEach((k) => x.el.classList.toggle(k, classes[k]));
       x.el.classList.toggle('visible', visible);
     });
+  }
+
+  /**
+   * Encart « points + mots manquants » (0.8.5, demandé par la production) :
+   * points en jeu et nombre de mots à trouver de la chanson chargée, sur
+   * demande de l'opérateur (bouton « Afficher l'encart », touche P), ou
+   * toujours pendant l'essai des réglages.
+   */
+  function appliquerEncart(r, prefs, s) {
+    const H = racine.Paroles && racine.Paroles.habillage;
+    if (!H || !r.encart) return;
+    const sur = s || {};
+    const x = r.encart;
+    const e = H.normaliserElement('encart', (prefs.habillage || {}).encart);
+    const url = e.image ? IMAGES.get(e.image.empreinte) || null : null;
+    const donnees = sur.encart || null;
+    if (poserStyles(x, e, url, 0)) x.cleTexte = null;
+    const lignes = donnees ? H.texteEncart(donnees.points, donnees.mots).filter(Boolean) : [];
+    const texte = lignes.join('\n');
+    if (x.cleTexte !== texte) {
+      x.cleTexte = texte;
+      x.texte.textContent = '';
+      const disponible = e.largeur - 2 * e.marge;
+      lignes.forEach((t, k) => {
+        const ligne = div(k === 0 ? 'choix-ligne' : 'choix-ligne choix-sous-titre');
+        ligne.textContent = t;
+        x.texte.appendChild(ligne);
+        reduire(ligne, k === 0 ? e.tailleTexte : Math.round(e.tailleTexte * 0.6), disponible);
+      });
+    }
+    x.el.classList.toggle('visible', !!donnees);
   }
 
   /**
@@ -492,7 +534,10 @@
       return d;
     };
     if (!valide) {
-      c.themes.forEach((t, i) => ligne(c.designe === null ? '' : (i === c.designe ? 'designe' : 'attenue'), t));
+      c.themes.forEach((t, i) => {
+        const joue = (c.joues || []).indexOf(i) >= 0;
+        ligne(joue ? 'attenue joue' : c.designe === null ? '' : (i === c.designe ? 'designe' : 'attenue'), t);
+      });
     } else {
       ligne('designe choix-theme-choisi', c.themes[c.designe]);
       c.chansons.forEach((ch, j) => {
@@ -755,6 +800,7 @@
       // Scores et noms dans leurs cadres (0.8.2), aides de placement.
       appliquerElements(r, prefs, message.surimpression);
       appliquerChoix(r, prefs, message.surimpression && message.surimpression.choix);
+      appliquerEncart(r, prefs, message.surimpression);
       appliquerAides(r, message.aides);
     }
     // Couleurs du jeu (réglables au lot 6).
@@ -789,8 +835,8 @@
       const x = (r.elements || []).find((e) => e.i === i && e.type === type);
       if (x && x.el.classList.contains('visible')) morceaux.push(x.texte.textContent);
     }));
-    // Choix du thème (0.8.4) : cartouches visibles, thèmes puis chansons.
-    (r.choix || []).forEach((x) => { if (x.el.classList.contains('visible')) morceaux.push(x.texte.textContent ? Array.from(x.texte.children).map((l) => l.textContent).join(' ') : ''); });
+    // Choix du thème (0.8.4) : cartouches visibles, thèmes puis chansons ; encart (0.8.5).
+    (r.choix || []).concat(r.encart ? [r.encart] : []).forEach((x) => { if (x.el.classList.contains('visible')) morceaux.push(x.texte.textContent ? Array.from(x.texte.children).map((l) => l.textContent).join(' ') : ''); });
     return morceaux.join(' ').replace(/\s+/g, ' ').trim();
   }
 

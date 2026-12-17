@@ -134,7 +134,7 @@ async function principal() {
   // l'onglet avec la grille et le score du candidat 2 choisi, puis l'incrustation habillée.
   await op.click('#btn-preferences');
   await op.click('#preferences [data-onglet="habillage"]');
-  for (const element of ['bandeau', 'scores', 'noms', 'themes', 'chansons']) {
+  for (const element of ['bandeau', 'scores', 'noms', 'themes', 'chansons', 'encart']) {
     await op.click('#preferences [data-element="' + element + '"]');
     await op.click('#preferences [data-action="cadreEssai"]');
     await op.waitForFunction(() => /Cadre d'essai/.test(document.querySelector('#preferences [data-image-etat]').textContent));
@@ -163,11 +163,12 @@ async function principal() {
   await op.click('#btn-arreter');
   if (await op.isVisible('#dialogue')) await op.click('#dialogue button.danger, #dialogue button:has-text("Arrêter")');
 
-  // Choix du thème (0.8.4) : 6 chansons inventées (titres seuls, sans paroles), 3 thèmes.
+  // Choix du thème (0.8.5) : 8 chansons inventées (titres seuls, sans paroles), 4 thèmes avec leurs points.
   await op.evaluate(() => {
     [['Années 80', 'Nuit de néon', 'Les Synthés', '1984'], ['Années 80', 'Cassette bleue', 'Duo Minuit', '1987'],
       ['Dessins animés', 'Le petit robot', 'Chorale du mercredi', '1992'], ['Dessins animés', 'Au pays des nuages', 'Studio Arc-en-ciel', '1996'],
-      ['Variété', 'Le café du port', 'Les Marées Basses', '1987'], ['Variété', 'Néons de minuit', 'Clara Vence', '2003']]
+      ['Variété', 'Le café du port', 'Les Marées Basses', '1987'], ['Variété', 'Néons de minuit', 'Clara Vence', '2003'],
+      ['Musiques de film', 'Le grand départ', 'Orchestre du Phare', '1979'], ['Musiques de film', 'Sous la pluie d\'été', 'Lune Rousse', '2001']]
       .forEach(([theme, titre, artiste, annee]) => Paroles.emission.ajouterChanson(Paroles.app.emission,
         Paroles.chanson.creer({ titre, artiste, annee, theme, lignes: [] })));
     Paroles.app.rafraichir();
@@ -177,10 +178,11 @@ async function principal() {
   await op.selectOption('#dialogue select[name="theme0"]', 'Années 80');
   await op.selectOption('#dialogue select[name="theme1"]', 'Dessins animés');
   await op.selectOption('#dialogue select[name="theme2"]', 'Variété');
+  await op.selectOption('#dialogue select[name="theme3"]', 'Musiques de film');
   await capturer(op, 'preparer-choix');
   await op.click('#dialogue .actions button.principal');
   await op.keyboard.press('t');
-  await op.waitForTimeout(1500);
+  await op.waitForTimeout(2000);
   await op.keyboard.press('2');
   await capturer(ecrans[1], 'sortie-incrustation-choix-themes');
   await op.keyboard.press('v');
@@ -188,7 +190,18 @@ async function principal() {
   await capturer(op, 'operateur-choix');
   await capturer(ecrans[1], 'sortie-incrustation-choix');
   await capturer(ecrans[0], 'sortie-prompteur-choix');
+  // Choisir la chanson 1 (le thème passe « En jeu », 30 points), retirer le choix, puis charger
+  // une chanson de démonstration avec des mots à trouver et afficher l'encart (P).
+  await op.keyboard.press('1');
+  await op.waitForTimeout(800);
   await op.keyboard.press('t');
+  await op.waitForTimeout(800);
+  await op.click('#liste-conduite li[data-id] >> nth=0');
+  await op.click('#btn-charger');
+  await op.keyboard.press('p');
+  await op.waitForTimeout(800);
+  await capturer(ecrans[1], 'sortie-incrustation-encart');
+  await op.keyboard.press('p');
 
   await op.click('#btn-candidats');
   await op.waitForSelector('#dialogue:not([hidden])');

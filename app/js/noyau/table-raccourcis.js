@@ -30,10 +30,12 @@
     { action: 'noir', libelle: 'Noir (second appui : réaffiche)', touches: ['F1'] },
     { action: 'scores', libelle: 'Afficher les scores à l\'antenne (second appui : les retire)', touches: ['S'] },
     { action: 'noms', libelle: 'Afficher les noms des candidats à l\'antenne (second appui : les retire)', touches: ['N'] },
-    { action: 'choixTheme', libelle: 'Choix du thème : envoyer les 3 thèmes à l\'écran (second appui : retirer)', touches: ['T'] },
+    { action: 'encart', libelle: 'Afficher l\'encart points et mots manquants (second appui : le retire)', touches: ['P'] },
+    { action: 'choixTheme', libelle: 'Choix du thème : envoyer les 4 thèmes à l\'écran (second appui : retirer)', touches: ['T'] },
     { action: 'choix1', libelle: 'Choix du thème : thème 1, puis chanson 1 une fois le thème validé', touches: ['1', '&'] },
     { action: 'choix2', libelle: 'Choix du thème : thème 2, puis chanson 2 une fois le thème validé', touches: ['2', 'É'] },
     { action: 'choix3', libelle: 'Choix du thème : thème 3', touches: ['3', '"'] },
+    { action: 'choix4', libelle: 'Choix du thème : thème 4', touches: ['4', "'"] },
     { action: 'validerTheme', libelle: 'Choix du thème : valider le thème désigné', touches: ['V'] },
     { action: 'retourChoix', libelle: 'Choix du thème : étape précédente', touches: [] },
     { action: 'ouvrirEcran', libelle: 'Ouvrir un écran de sortie', touches: ['F2'] }
