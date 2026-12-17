@@ -4,9 +4,9 @@ Application locale qui pilote l'affichage des paroles et du jeu depuis la régie
 
 La référence est le cahier des charges : [CDC_Application_Paroles.md](CDC_Application_Paroles.md).
 
-Version 0.8.3 · Édition du 16 décembre 2026. Le numéro de version est affiché en haut à gauche de l'écran opérateur ; l'historique est dans [docs/etat-avancement.md](docs/etat-avancement.md).
+Version 0.8.4 · Édition du 17 décembre 2026. Le numéro de version est affiché en haut à gauche de l'écran opérateur ; l'historique est dans [docs/etat-avancement.md](docs/etat-avancement.md).
 
-> **Version provisoire (lot 8 en cours ; lots 1 à 7 validés).** Disponible : la conduite, l'éditeur de chansons, l'import et l'export `.txt`, le défilement des lignes, les 2 écrans de sortie (prompteur et incrustation), « Noir », la saisie de la proposition, le blocage, la révélation, la correction, les scores des candidats, les jokers, « Rejouer la chanson », les préférences, les raccourcis modifiables, la sauvegarde automatique, le fichier d'émission, le journal, le mode serveur local (plusieurs postes, OBS, vMix, Stream Deck) et l'application à installer, avec les sessions partagées entre postes, et l'habillage de l'incrustation (cadres, scores et noms des candidats, polices). À venir : les cartouches des thèmes et des chansons (lot 8), « La même chanson » (lot 9).
+> **Version provisoire (lot 8 en cours ; lots 1 à 7 validés).** Disponible : la conduite, l'éditeur de chansons, l'import et l'export `.txt`, le défilement des lignes, les 2 écrans de sortie (prompteur et incrustation), « Noir », la saisie de la proposition, le blocage, la révélation, la correction, les scores des candidats, les jokers, « Rejouer la chanson », les préférences, les raccourcis modifiables, la sauvegarde automatique, le fichier d'émission, le journal, le mode serveur local (plusieurs postes, OBS, vMix, Stream Deck) et l'application à installer, avec les sessions partagées entre postes, l'habillage de l'incrustation (cadres, scores et noms des candidats, polices) et le choix du thème et de la chanson à l'écran. À venir : la charte des étudiants (lot 8), « La même chanson » (lot 9).
 
 ## Télécharger la dernière version
 
@@ -72,7 +72,7 @@ Par défaut, l'écran 1 est le **prompteur** (fond noir, gros caractères, la li
 
 - **Importer** : « Importer un dossier » charge d'un coup tous les fichiers `.txt` d'un dossier (toutes les chansons de l'émission) ; « Importer .txt » charge un ou plusieurs fichiers ; on peut aussi glisser-déposer des fichiers `.txt`, **ou le dossier entier**, n'importe où sur la fenêtre (dans un dossier, seuls les `.txt` sont pris, sous-dossiers compris). Si le navigateur ne peut pas lire ce qui est déposé, un message le dit : utilisez alors « Importer un dossier ». Deux exemples sont fournis dans `app/exemples`.
 - **Chanson sans mots à trouver** : un `.txt` sans crochets est importé quand même, pour marquer les mots à trouver dans Paroles (« Modifier »). Le compte rendu d'import le signale, et la conduite le repère par une pastille orange **« sans trou »**. Elle se déroule normalement mais n'ouvre aucune saisie tant que les mots ne sont pas marqués.
-- **Nouvelle chanson** : remplir le formulaire, taper ou coller les paroles (une ligne de texte = une ligne à l'écran), sélectionner à la souris les mots à trouver puis cliquer sur « Marquer comme mots à trouver ». Les mots marqués apparaissent entre crochets et surlignés. « Démarquer » retire le marquage des mots sélectionnés.
+- **Nouvelle chanson** : remplir le formulaire (titre, artiste, **année**, facultative, montrée au choix du thème, thème), taper ou coller les paroles (une ligne de texte = une ligne à l'écran), sélectionner à la souris les mots à trouver puis cliquer sur « Marquer comme mots à trouver ». Les mots marqués apparaissent entre crochets et surlignés. « Démarquer » retire le marquage des mots sélectionnés.
 - **Fausses propositions** : l'éditeur indique le nombre de mots attendu et refuse un nombre différent.
 - **Aperçu** : montre la chanson avec les `_` à la place des mots à trouver.
 - **Exporter la chanson** : enregistre le `.txt` de la chanson sélectionnée (Chrome et Edge ouvrent une fenêtre « Enregistrer sous »).
@@ -86,6 +86,18 @@ Par défaut, l'écran 1 est le **prompteur** (fond noir, gros caractères, la li
 - **Scores et noms à l'antenne** (0.8.2) : « Afficher les scores » (ou S) et « Afficher les noms » (ou N), sous les scores de la conduite, montrent chacun de leur côté les cadres des scores et les cartouches des noms des candidats sur l'écran d'incrustation, par-dessus le reste, sans cacher les paroles. Un second appui les retire ; ils restent à l'antenne tant que vous ne les retirez pas. Sur le prompteur, les scores (un candidat par ligne, avec ses points) ne remplacent qu'un écran vide ou le titre, jamais les paroles du candidat. Pendant ce temps, l'écran opérateur affiche « Scores à l'antenne », « Noms à l'antenne ». Leur aspect et leur place se règlent dans Préférences, onglet « Habillage ».
 - **« Candidats et scores… »** : noms et nombre de candidats (1 à 4), score de chacun, **ajustement** à la main (par exemple `-5` ou `10`), jokers restants, **« Réinitialiser les jokers »** (scores gardés) et **« Remettre les scores à zéro »** (après la générale, par exemple : avec confirmation, tous les résultats sont effacés, les chansons redeviennent « à venir » et les jokers sont rendus).
 - Recharger une chanson déjà jouée ne change pas son résultat tant qu'elle n'a pas recommencé.
+
+## Choix du thème et de la chanson (0.8.4)
+
+Le candidat choisit son thème parmi 3, puis sa chanson parmi 2, à l'écran. Bloc **« Choix du thème »** de la conduite, sous les scores :
+
+1. **« Préparer… »** : pour chacun des 3 thèmes, choisissez le thème et ses 2 chansons, dans l'ordre de l'écran. Paroles propose les 3 premiers thèmes de la conduite qui ont au moins 2 chansons. Les erreurs s'affichent tout de suite (thème choisi deux fois, chanson en double) ; « Préparer » reste grisé tant qu'il y en a. Rien ne passe encore à l'écran.
+2. **« Envoyer à l'écran »** (T) : les 3 thèmes apparaissent un par un sur l'incrustation, et en texte sur le prompteur. Un second appui (« Retirer de l'écran ») les retire, à tout moment.
+3. **Bouton du thème** désigné par le candidat (1, 2 ou 3) : il passe en surbrillance, les deux autres deviennent légèrement transparents. On peut changer d'avis.
+4. **« Valider le thème »** (V) quand le candidat confirme : le thème clignote, monte en haut, les deux autres disparaissent et les 2 chansons arrivent dessous (titre ; artiste et année en plus petit).
+5. **Bouton de la chanson** choisie (1 ou 2) : elle passe en surbrillance à l'écran et elle est **chargée dans le jeu**. « Afficher le titre » ou « Commencer » retire le choix de l'écran.
+
+« Étape précédente » revient d'une étape (sans touche par défaut : à mettre sur le Stream Deck ou sur une touche de votre choix). Le choix est repris après un rechargement accidentel. L'aspect et la place des cartouches se règlent dans Préférences, onglet « Habillage », éléments « Thèmes » et « Chansons ».
 
 ## Dérouler une chanson
 
@@ -121,22 +133,22 @@ Bouton **« Préférences »** du bandeau, cinq onglets. Les changements s'appli
 
 - **Émission** : nom de l'émission (bandeau ; il est propre à l'émission et enregistré avec elle : chaque nouvelle émission s'appelle « Émission JJ/MM », jour et mois du PC) ; éléments affichés : nom de l'émission, artiste, thème et nom du candidat sur l'écran titre, ligne suivante atténuée, aide-mémoire des raccourcis, aperçus des écrans de sortie.
 - **Écrans de sortie** : mode de chaque écran (prompteur ou incrustation), nombre de lignes, taille du texte (automatique, ou fixe de 50 à 150 %), fond de l'incrustation et du bandeau, couleurs du jeu (proposé, bloqué, juste, faux), durées du fondu du titre et du défilement.
-- **Habillage** (écran d'incrustation seulement, le prompteur ne change pas) : trois éléments, chacun fait de couches (le cadre, le contour, puis le texte) : le **bandeau des paroles**, les **scores** (un cadre par candidat) et les **noms des candidats** (un cartouche par candidat). Paroles s'adapte ainsi à la charte de l'équipe des visuels : si les cartons changent, il suffit de déplacer les éléments.
+- **Habillage** (écran d'incrustation seulement, le prompteur ne change pas) : cinq éléments, chacun fait de couches (le cadre, le contour, puis le texte) : le **bandeau des paroles**, les **scores** (un cadre par candidat), les **noms des candidats** (un cartouche par candidat), les **thèmes** et les **chansons** du choix du thème (0.8.4). Paroles s'adapte ainsi à la charte de l'équipe des visuels : si les cartons changent, il suffit de déplacer les éléments.
   - **Aperçu, à gauche** : l'incrustation avec le bandeau, les scores et les noms. Cliquez un élément pour le choisir, faites-le glisser ; dans l'aperçu, les flèches du clavier le déplacent de 1 px (avec Maj, d'un pas de grille). Sa position s'affiche dessous.
   - **Grille** : case « Grille », pas de 10 à 120 px (les axes du milieu sont en jaune), « Aimanter à la grille » pour le glisser.
   - **Carton de référence** : l'image d'un carton des étudiants, montrée sous l'aperçu (opacité réglable) pour caler les éléments dessus ; elle n'est jamais diffusée.
   - **Essai en direct** : la case montre les réglages en cours sur les écrans de sortie, scores, noms et grille visibles, avant « Enregistrer ». À utiliser hors antenne ; l'essai s'arrête à la fermeture de la fenêtre.
-  - **À droite, l'élément choisi** (boutons « Bandeau des paroles », « Scores », « Noms des candidats ») :
+  - **À droite, l'élément choisi** (boutons « Bandeau des paroles », « Scores », « Noms des candidats », « Thèmes », « Chansons » ; pour les thèmes et les chansons, l'aperçu montre un exemple de choix) :
     - **Style** : « Aucun » (texte seul), « Couleur de fond et contour », ou « Image avec transparence » : « Choisir une image… » (PNG avec transparence, ou WebP, JPEG ; sans texte ; 1,5 Mo et 1920 × 1080 px au plus), « Cadre d'essai » (cartouche violet livré avec Paroles, pour essayer), « Retirer l'image ». Pas de vidéo : c'est un choix, pour garder la fluidité sur un PC modeste.
     - **Ajustement de l'image** : « Étirer » (remplit le cadre), « Ajuster » (garde les proportions), « Bords préservés » (les coins restent intacts quand le cadre s'étire ; indiquez la taille des coins de l'image, en pixels).
     - **Contour** : aucun (il est déjà dans l'image), filet (couleur, épaisseur), halo (couleur, taille), ou les deux ; arrondi des coins. Un halo n'est propre qu'en source transparente (OBS, vMix, fill et key) : avec un fond vert ou magenta détouré, préférez le filet.
     - **Texte** : police, gras, italique ; couleur et taille (scores et noms ; un texte trop long est réduit), marge à gauche et à droite.
     - **Police** (0.8.3), comme dans Word :
       - « Atkinson Hyperlegible (police de Paroles) », par défaut, la plus lisible ;
-      - une **police importée** : « Importer une police… », fichier TTF, OTF, WOFF ou WOFF2, 2 Mo au plus, 8 polices au plus. Elle est gardée sur ce PC, dans le fichier d'émission, et envoyée aux écrans de sortie : elle s'affiche sur tous les postes. Elle apparaît ensuite dans la liste « Police » des 3 éléments. Un fichier par graisse : avec un fichier « Bold », décochez « Gras ». Vérifiez que la licence de la police permet cet usage ;
+      - une **police importée** : « Importer une police… », fichier TTF, OTF, WOFF ou WOFF2, 2 Mo au plus, 8 polices au plus. Elle est gardée sur ce PC, dans le fichier d'émission, et envoyée aux écrans de sortie : elle s'affiche sur tous les postes. Elle apparaît ensuite dans la liste « Police » de tous les éléments. Un fichier par graisse : avec un fichier « Bold », décochez « Gras ». Vérifiez que la licence de la police permet cet usage ;
       - une **police installée sur ce PC** : « Police installée sur ce PC… », puis tapez son nom (ex. Arial Black ; « Lister les polices de ce PC » propose celles du PC quand le navigateur le permet). L'onglet dit si elle est trouvée. Elle ne s'affiche que sur les PC où elle est installée : sinon, le texte reprend la police de Paroles. Pour un autre poste, préférez une police importée ;
-      - « Même police pour les 3 éléments » copie la police, le gras et l'italique de l'élément choisi ; « Retirer cette police » enlève une police importée (les éléments qui l'utilisaient reprennent la police de Paroles).
-    - **Position**, en pixels de l'image 1920 × 1080 : X (bord gauche), Y (bord haut ; pour le bandeau, le haut du bandeau pour 1 ligne, il grandit vers le haut pendant le jeu), largeur, hauteur. Pour les scores et les noms, « Déplacer » : « Candidat 1 », « Candidat 2 » ou « Les deux » (ils gardent leur écart) ; les flèches à l'écran déplacent de 1 px (Maj+clic : un pas de grille). Les deux cadres de score ont le même aspect et la même taille, de même pour les deux noms.
+      - « Même police pour tous les éléments » copie la police, le gras et l'italique de l'élément choisi ; « Retirer cette police » enlève une police importée (les éléments qui l'utilisaient reprennent la police de Paroles).
+    - **Position**, en pixels de l'image 1920 × 1080 : X (bord gauche), Y (bord haut ; pour le bandeau, le haut du bandeau pour 1 ligne, il grandit vers le haut pendant le jeu), largeur, hauteur. Pour les scores et les noms, « Déplacer » : « Candidat 1 », « Candidat 2 » ou « Les deux » (ils gardent leur écart) ; les flèches à l'écran déplacent de 1 px (Maj+clic : un pas de grille). Les deux cadres de score ont le même aspect et la même taille, de même pour les deux noms. Pour les thèmes : « Thème 1 », « Thème 2 », « Thème 3 », « Thème choisi » (la place où monte le thème validé) ou « Tous » ; pour les chansons : « Chanson 1 », « Chanson 2 » ou « Les deux ».
   - Les images et les polices importées sont gardées sur ce PC et dans le fichier d'émission : une émission ouverte sur un autre poste retrouve son habillage.
 - **Jeu** : nombre de jokers « 2 mots » et « 3 propositions » par candidat (0 à 5), choix proposé à « Rejouer la chanson », accents tolérants ou stricts, « Réinitialiser les jokers ».
 - **Raccourcis** : voir ci-dessous.
@@ -169,6 +181,10 @@ Chaque raccourci a son bouton à l'écran. Les touches actives sont rappelées e
 | Noir (second appui : réaffiche) | F1 |
 | Afficher les scores à l'antenne (second appui : les retire) | S |
 | Afficher les noms des candidats à l'antenne (second appui : les retire) | N |
+| Choix du thème : envoyer à l'écran (second appui : retirer) | T |
+| Choix du thème : thème 1, 2, 3, puis (thème validé) chanson 1, 2 | 1, 2, 3 (rangée du haut, avec ou sans Maj, ou pavé numérique) |
+| Choix du thème : valider le thème | V |
+| Choix du thème : étape précédente | aucune (Stream Deck ou touche à choisir) |
 | Ouvrir un écran de sortie | F2 |
 
 Les raccourcis ne fonctionnent pas quand on tape dans un champ (l'éditeur par exemple). Une touche maintenue enfoncée ne répète pas l'action. Dans les cases de la proposition, les touches restent fixes (Entrée, Ctrl+Entrée, Espace, Tab).
@@ -195,7 +211,7 @@ Avec l'application installée, « Créer une session partagée » fait tout cela
 
 **Stream Deck (Bitfocus Companion)**
 
-- Dans Companion, module « Generic HTTP », une requête **GET** par bouton : `http://…:8080/action/ligneSuivante`, `…/action/reveler`, etc. Actions : ligneSuivante, lignePrecedente, etapeSuivante, bloquer, reveler, corriger, chansonPrecedente, chansonSuivante, annuler, noir, scores, noms. La liste complète des adresses est sur la page `http://localhost:8080/aide-serveur`.
+- Dans Companion, module « Generic HTTP », une requête **GET** par bouton : `http://…:8080/action/ligneSuivante`, `…/action/reveler`, etc. Actions : ligneSuivante, lignePrecedente, etapeSuivante, bloquer, reveler, corriger, chansonPrecedente, chansonSuivante, annuler, noir, scores, noms ; choix du thème : choixTheme (envoyer ou retirer), choix1, choix2, choix3 (thème, puis chanson), validerTheme, retourChoix (étape précédente). La liste complète des adresses est sur la page `http://localhost:8080/aide-serveur`.
 - Une commande n'agit pas pendant qu'une fenêtre de Paroles est ouverte (confirmation, éditeur, préférences), comme une touche du clavier.
 
 **Un seul pilote**
@@ -213,6 +229,7 @@ Un fichier par chanson, en UTF-8, modifiable dans le Bloc-notes :
 ```
 # titre: Le café du port
 # artiste: Les Marées Basses
+# annee: 1987
 # theme: Chansons de bord de mer
 # note: remarque libre
 # faux1: tous les matins d'hiver que le premier bateau
@@ -224,7 +241,7 @@ Moi j'attends sur le banc [tous les soirs d'été]
 Mais le ferry s'en va, et je reste là
 ```
 
-- Seul `titre` est obligatoire. `theme` classe la chanson dans la conduite. Le candidat et les points ne s'écrivent pas dans le fichier : ils se choisissent au moment de jouer. Les anciennes lignes `candidat`, `categorie` et `mode` sont ignorées.
+- Seul `titre` est obligatoire. `theme` classe la chanson dans la conduite. `annee` (facultative) s'affiche sous le titre au choix du thème. Le candidat et les points ne s'écrivent pas dans le fichier : ils se choisissent au moment de jouer. Les anciennes lignes `candidat`, `categorie` et `mode` sont ignorées.
 - Les mots à trouver sont entre crochets. Une chanson peut avoir plusieurs passages à trou, séparés par des lignes en clair : tous les mots cachés forment une seule proposition. Un crochet se ferme sur la même ligne et entoure des mots entiers.
 - `faux1` et `faux2` (pour le joker « 3 propositions ») doivent avoir exactement le même nombre de mots que l'ensemble des mots à trouver (tous passages compris).
 - Le détail complet est dans la section 4.2 du cahier des charges.

@@ -2,7 +2,30 @@
 
 Journal des versions livrées, la plus récente en tête (protocole de livraison, étape 3). Chaque version est construite et testée par la CI ; elle n'est « validée » qu'une fois essayée par Hervé.
 
-## Situation actuelle : 0.8.3
+## Situation actuelle : 0.8.4
+
+Livrée le 17 décembre 2026. Lot 8, cinquième partie : choix du thème et de la chanson à l'écran.
+
+**Ce qui change**
+
+- Conduite, bloc « Choix du thème » : « Préparer… » (3 thèmes, 2 chansons par thème, vérifiés en direct), « Envoyer à l'écran » (T), boutons des 3 thèmes (1, 2, 3), « Valider le thème » (V), boutons des 2 chansons (1, 2 : la chanson choisie est chargée dans le jeu), « Étape précédente ».
+- Incrustation : les 3 thèmes apparaissent un par un ; le thème désigné en surbrillance, les autres atténués ; à la validation, le thème clignote, monte en haut, et les 2 chansons arrivent dessous (titre ; artiste et année en plus petit). « Afficher le titre » ou « Commencer » retire le choix. Animations légères (opacité et déplacement).
+- Prompteur : le même choix en texte noir et blanc, quand l'écran est vide.
+- Année de chaque chanson : case « Année » de l'éditeur, clé `annee` du `.txt`.
+- Onglet « Habillage » : éléments « Thèmes » (3 places et « Thème choisi ») et « Chansons » (2 places), réglables et déplaçables comme les scores ; « Même police pour tous les éléments ».
+- Stream Deck : commandes `choixTheme`, `choix1`, `choix2`, `choix3`, `validerTheme`, `retourChoix` ; serveur local : 16 fichiers d'habillage gardés.
+- Le choix est repris après un rechargement accidentel.
+
+**Pourquoi** : recommandation validée par Hervé le 16 décembre 2026 (« je valide ta recommandation ») et décision « on développe pour le Stream Deck ».
+
+**Ce qui reste ouvert**
+
+- Lot 8, suite, après réception de la charte de Fred : ses fichiers (police, cadres) et les positions communes aux cartons.
+- À vérifier sur le PC de diffusion : fluidité des animations du choix, lisibilité des cartouches sur les vrais cartons.
+- Lot 9 : « La même chanson » (déroulé proposé par Hervé le 16 décembre 2026, quelques points à confirmer).
+- Essais d'endurance : plus tard (décision du 16 décembre 2026).
+
+## Version 0.8.3
 
 Livrée le 16 décembre 2026. Lot 8, quatrième partie : police de l'incrustation au choix, avec import de fichiers de police.
 

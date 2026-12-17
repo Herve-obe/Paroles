@@ -172,6 +172,7 @@
     if (reference) scene.appendChild(reference);
     scene.appendChild(cadre);
     const elements = [];
+    const choix = [];
     let grille = null;
     if (mode === 'incrustation') {
       const calque = div('elements-habillage');
@@ -185,11 +186,27 @@
         elements.push({ type, i, el: e, image: e.children[0], bord: e.children[1], texte, cle: null, cleTexte: null });
       });
       scene.appendChild(calque);
+      // Choix du thème (0.8.4) : 3 cartouches de thème, 2 cartouches de chanson.
+      const calqueChoix = div('choix-habillage');
+      [['themes', 3], ['chansons', 2]].forEach(([type, nombre]) => {
+        for (let i = 0; i < nombre; i += 1) {
+          const e = div('element-hab element-' + type);
+          e.dataset.hab = type;
+          e.dataset.candidat = String(i + 1);
+          e.dataset.place = String(i);
+          const texte = div('element-texte');
+          e.append(div('cadre-image'), div('cadre-bord'), texte);
+          calqueChoix.appendChild(e);
+          choix.push({ type, i, el: e, image: e.children[0], bord: e.children[1], texte, cle: null, cleTexte: null });
+        }
+      });
+      scene.appendChild(calqueChoix);
+      choix.calque = calqueChoix;
       grille = div('grille-habillage');
       scene.appendChild(grille);
     }
     scene.etatRendu = {
-      mode, cadre, titre, paroles, statut, image, bord, reference, elements, grille, cleHabillage: null, cleReference: null,
+      mode, cadre, titre, paroles, statut, image, bord, reference, elements, choix, grille, cleHabillage: null, cleReference: null,
       lignes: new Map(), cleTitre: null, cleStatut: null,
       minuteurTitre: null, minuteurParoles: null, minuteurStatut: null, dernierCourant: null
     };
@@ -230,7 +247,7 @@
       const r = scene.etatRendu;
       if (r) {
         r.cleHabillage = null;
-        (r.elements || []).forEach((x) => { x.cle = null; });
+        (r.elements || []).concat(r.choix || []).forEach((x) => { x.cle = null; });
       }
       dessiner(scene, scene.dernierRendu.message, scene.dernierRendu.numero);
     });
@@ -330,6 +347,97 @@
     });
   }
 
+  /** Pose les styles d'un cartouche (cadre, image, bord, texte) s'ils ont changé ; vrai si le texte doit être réajusté. */
+  function poserStyles(x, e, url, place) {
+    const H = racine.Paroles.habillage;
+    const cle = JSON.stringify([e, url, place]);
+    if (x.cle === cle) return false;
+    x.cle = cle;
+    const st = H.stylesElement(e, url, place);
+    Object.assign(x.el.style, st.cadre);
+    Object.assign(x.image.style, st.image);
+    Object.assign(x.bord.style, st.bord);
+    Object.assign(x.texte.style, st.texte);
+    return true;
+  }
+
+  /** Réduit une ligne de texte trop longue pour tenir dans son cartouche (jamais coupée). */
+  function reduire(ligne, taille, disponible) {
+    ligne.style.fontSize = taille + 'px';
+    const necessaire = ligne.scrollWidth;
+    if (disponible > 0 && necessaire > disponible) ligne.style.fontSize = Math.floor(taille * (disponible / necessaire) * 0.98) + 'px';
+  }
+
+  /*
+   * Choix du thème et de la chanson (0.8.4) : les 3 thèmes apparaissent un
+   * par un ; le thème désigné est en surbrillance, les autres atténués ; à
+   * la validation, il clignote, les autres disparaissent, il monte à sa place
+   * « thème choisi » et les 2 cartouches de chanson arrivent dessous. Seuls
+   * l'opacité et le déplacement (transform) sont animés : fluide sur un PC
+   * modeste. Dans l'aperçu de l'onglet « Habillage » : sans animation.
+   */
+  const APPARITION_THEME = 0.5;   // s entre deux thèmes
+  const ARRIVEE_CHANSONS = 1.6;   // s après la validation (clignotement puis montée du thème)
+  const ECART_CHANSONS = 0.35;    // s entre les deux cartouches de chanson
+
+  function appliquerChoix(r, prefs, c) {
+    const H = racine.Paroles && racine.Paroles.habillage;
+    if (!H || !r.choix.length) return;
+    const h = prefs.habillage || {};
+    const reglages = { themes: H.normaliserElement('themes', h.themes), chansons: H.normaliserElement('chansons', h.chansons) };
+    const etape = c ? c.etape : null;
+    const valide = etape === 'valide' || etape === 'chanson';
+    r.choix.calque.classList.toggle('sans-animation', !!(c && c.apercu));
+    r.choix.forEach((x) => {
+      const e = reglages[x.type];
+      const url = e.image ? IMAGES.get(e.image.empreinte) || null : null;
+      let visible = false;
+      let texte = '';
+      let delai = 0;
+      let transform = '';
+      const classes = { designe: false, attenue: false, clignote: false };
+      if (x.type === 'themes') {
+        const choisi = valide && x.i === c.designe;
+        visible = !!c && x.i < c.themes.length && (!valide || choisi);
+        texte = c && c.themes[x.i] ? c.themes[x.i] : '';
+        if (etape === 'themes') delai = x.i * APPARITION_THEME;
+        classes.designe = etape === 'designe' && x.i === c.designe;
+        classes.attenue = etape === 'designe' && x.i !== c.designe;
+        classes.clignote = choisi && etape === 'valide';
+        if (choisi) {
+          // Le thème choisi monte à la place « thème choisi » (la 4e position).
+          const de = e.positions[x.i];
+          const vers = e.positions[3];
+          transform = 'translate(' + (vers.x - de.x) + 'px, ' + (vers.y - de.y) + 'px)';
+        }
+      } else {
+        visible = valide && !!c.chansons[x.i];
+        const ch = visible ? c.chansons[x.i] : null;
+        texte = ch ? ch.titre + '\n' + racine.Paroles.choixTheme.sousTitre(ch) : '';
+        if (etape === 'valide') delai = ARRIVEE_CHANSONS + x.i * ECART_CHANSONS;
+        classes.designe = etape === 'chanson' && x.i === c.chanson;
+        classes.attenue = etape === 'chanson' && x.i !== c.chanson;
+      }
+      if (poserStyles(x, e, url, x.i)) x.cleTexte = null;
+      if (x.cleTexte !== texte) {
+        x.cleTexte = texte;
+        x.texte.textContent = '';
+        const disponible = e.largeur - 2 * e.marge;
+        texte.split('\n').forEach((t, k) => {
+          const ligne = div(k === 0 ? 'choix-ligne' : 'choix-ligne choix-sous-titre');
+          ligne.textContent = t;
+          x.texte.appendChild(ligne);
+          reduire(ligne, k === 0 ? e.tailleTexte : Math.round(e.tailleTexte * 0.6), disponible);
+        });
+      }
+      x.el.style.transitionDelay = delai ? delai + 's' : '';
+      x.el.style.transform = transform;
+      x.el.dataset.place = String(transform ? 3 : x.i);
+      Object.keys(classes).forEach((k) => x.el.classList.toggle(k, classes[k]));
+      x.el.classList.toggle('visible', visible);
+    });
+  }
+
   /**
    * Aides de placement : la grille (aperçu de l'onglet « Habillage », ou
    * essai en direct) et le carton de référence (aperçu seulement, jamais
@@ -369,6 +477,33 @@
   }
 
   /**
+   * Choix du thème sur le prompteur (0.8.4) : en texte, sans habillage ni
+   * animation : les 3 thèmes (le désigné en jaune, les autres atténués), puis
+   * le thème choisi et ses 2 chansons.
+   */
+  function blocChoix(c) {
+    const bloc = div('choix-sortie');
+    const valide = c.etape === 'valide' || c.etape === 'chanson';
+    const ligne = (classe, texte) => {
+      if (bloc.firstChild) bloc.appendChild(document.createTextNode(' '));
+      const d = div('choix-prompteur ajustable ' + classe);
+      d.textContent = texte;
+      bloc.appendChild(d);
+      return d;
+    };
+    if (!valide) {
+      c.themes.forEach((t, i) => ligne(c.designe === null ? '' : (i === c.designe ? 'designe' : 'attenue'), t));
+    } else {
+      ligne('designe choix-theme-choisi', c.themes[c.designe]);
+      c.chansons.forEach((ch, j) => {
+        const sous = racine.Paroles.choixTheme.sousTitre(ch);
+        ligne(c.etape === 'chanson' ? (j === c.chanson ? 'designe' : 'attenue') : '', ch.titre + (sous ? ' (' + sous + ')' : ''));
+      });
+    }
+    return bloc;
+  }
+
+  /**
    * Joker « 3 propositions » (lot 5) : les 3 versions A, B, C, une par ligne.
    * Les mots révélés par le joker « 2 mots » sont en vert.
    */
@@ -389,14 +524,18 @@
 
   /** Titre et artiste (ou scores, ou versions du joker « 3 propositions »), en fondu. */
   function dessinerTitre(r, a, fondu) {
-    if (a.type === 'titre' || a.type === 'scores' || a.type === 'propositions') {
+    if (a.type === 'titre' || a.type === 'scores' || a.type === 'propositions' || a.type === 'choix') {
       clearTimeout(r.minuteurTitre);
-      const cle = a.type === 'scores' ? 'scores\n' + JSON.stringify(a.scores)
+      const cle = a.type === 'choix' ? 'choix\n' + JSON.stringify(a.choix)
+        : a.type === 'scores' ? 'scores\n' + JSON.stringify(a.scores)
         : a.type === 'propositions' ? 'versions\n' + JSON.stringify(a.versions)
           : [a.titre, a.artiste, a.theme, a.candidat].map((x) => x || '').join('\n');
       if (r.cleTitre !== cle) {
         r.titre.textContent = '';
-        if (a.type === 'propositions') {
+        if (a.type === 'choix') {
+          r.titre.appendChild(blocChoix(a.choix));
+          ajusterTailles(r.titre);
+        } else if (a.type === 'propositions') {
           r.titre.appendChild(blocVersions(a));
         } else if (a.type === 'scores') {
           const bloc = blocScores(a);
@@ -615,6 +754,7 @@
       r.cadre.style.height = hauteur + 'px';
       // Scores et noms dans leurs cadres (0.8.2), aides de placement.
       appliquerElements(r, prefs, message.surimpression);
+      appliquerChoix(r, prefs, message.surimpression && message.surimpression.choix);
       appliquerAides(r, message.aides);
     }
     // Couleurs du jeu (réglables au lot 6).
@@ -625,7 +765,7 @@
     // « Noir » : coupure franche, sans fondu.
     scene.classList.toggle('noir', !!a.noir);
     // Le bandeau d'incrustation disparaît en fondu quand il n'y a rien à montrer.
-    r.cadre.classList.toggle('visible', a.type === 'titre' || a.type === 'paroles' || a.type === 'scores' || a.type === 'propositions');
+    r.cadre.classList.toggle('visible', a.type === 'titre' || a.type === 'paroles' || a.type === 'scores' || a.type === 'propositions' || a.type === 'choix');
 
     dessinerTitre(r, a, fondu);
     dessinerParoles(r, a, mode, duree, nombre);
@@ -649,6 +789,8 @@
       const x = (r.elements || []).find((e) => e.i === i && e.type === type);
       if (x && x.el.classList.contains('visible')) morceaux.push(x.texte.textContent);
     }));
+    // Choix du thème (0.8.4) : cartouches visibles, thèmes puis chansons.
+    (r.choix || []).forEach((x) => { if (x.el.classList.contains('visible')) morceaux.push(x.texte.textContent ? Array.from(x.texte.children).map((l) => l.textContent).join(' ') : ''); });
     return morceaux.join(' ').replace(/\s+/g, ' ').trim();
   }
 

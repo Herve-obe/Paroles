@@ -26,6 +26,7 @@
         <div class="editeur-champs">
           <label class="champ"><span>Titre <span class="obligatoire">*</span></span><input name="titre" maxlength="200"></label>
           <label class="champ"><span>Artiste</span><input name="artiste" maxlength="200"></label>
+          <label class="champ"><span>Année</span><input name="annee" maxlength="20" placeholder="par exemple : 1985 (montrée au choix du thème)"></label>
           <label class="champ"><span>Thème</span><input name="theme" maxlength="200" placeholder="par exemple : Années 80"></label>
           <label class="champ"><span id="libelle-faux1">Fausse proposition 1</span><input name="faux1"><span class="etat-champ" data-etat="faux1"></span></label>
           <label class="champ"><span id="libelle-faux2">Fausse proposition 2</span><input name="faux2"><span class="etat-champ" data-etat="faux2"></span></label>
@@ -71,7 +72,7 @@
     // Valeurs de départ. Le candidat et les points ne sont pas dans l'éditeur :
     // ils se choisissent au moment de jouer (« En jeu », dans la conduite).
     const c = chanson || P.chanson.creer({});
-    ['titre', 'artiste', 'theme', 'faux1', 'faux2', 'note'].forEach((nom) => { champ(nom).value = c[nom]; });
+    ['titre', 'artiste', 'annee', 'theme', 'faux1', 'faux2', 'note'].forEach((nom) => { champ(nom).value = c[nom]; });
     champ('paroles').value = chanson ? P.chanson.texteParoles(chanson) : '';
 
     session = { app, origine: chanson, modifie: false, voile, champ, q };
@@ -107,6 +108,7 @@
       id: session.origine ? session.origine.id : undefined,
       titre: champ('titre').value,
       artiste: champ('artiste').value,
+      annee: champ('annee').value,
       theme: champ('theme').value,
       note: champ('note').value,
       faux1: champ('faux1').value,

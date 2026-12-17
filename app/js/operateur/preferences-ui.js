@@ -147,8 +147,38 @@
    * carton de référence ; à droite, les réglages de l'élément choisi.
    * Pas de vidéo, pour garder la fluidité sur le PC de diffusion.
    */
-  const ELEMENTS_HAB = [['bandeau', 'Bandeau des paroles'], ['scores', 'Scores'], ['noms', 'Noms des candidats']];
-  const NOMS_ELEMENTS = { bandeau: 'bandeau des paroles', scores: 'scores', noms: 'noms des candidats' };
+  const ELEMENTS_HAB = [['bandeau', 'Bandeau des paroles'], ['scores', 'Scores'], ['noms', 'Noms des candidats'],
+    ['themes', 'Thèmes'], ['chansons', 'Chansons']];
+  const NOMS_ELEMENTS = { bandeau: 'bandeau des paroles', scores: 'scores', noms: 'noms des candidats', themes: 'thèmes', chansons: 'chansons' };
+  /* Ce qu'on peut déplacer, élément par élément (« deux » : toutes les places ensemble). */
+  const CIBLES_HAB = {
+    scores: [['0', 'Candidat 1'], ['1', 'Candidat 2'], ['deux', 'Les deux']],
+    noms: [['0', 'Candidat 1'], ['1', 'Candidat 2'], ['deux', 'Les deux']],
+    themes: [['0', 'Thème 1'], ['1', 'Thème 2'], ['2', 'Thème 3'], ['3', 'Thème choisi'], ['deux', 'Tous']],
+    chansons: [['0', 'Chanson 1'], ['1', 'Chanson 2'], ['deux', 'Les deux']]
+  };
+  const AIDES_HAB = {
+    scores: 'Cadres des scores : le chiffre, centré. Même aspect et même taille pour les deux candidats ; chacun a sa position.',
+    noms: 'Cartouches des noms des candidats, centrés. Même aspect et même taille pour les deux candidats ; chacun a sa position.',
+    themes: 'Cartouches des 3 thèmes du choix du thème. « Thème choisi » : la place où monte le thème validé. Même aspect pour tous.',
+    chansons: 'Cartouches des 2 chansons du thème validé : titre, puis artiste et année en plus petit. Même aspect pour les deux.'
+  };
+
+  /** Exemple de choix du thème pour l'aperçu (éléments « Thèmes » et « Chansons »). */
+  function choixApercu() {
+    const s = session;
+    if (s.element !== 'themes' && s.element !== 'chansons') return null;
+    const valide = s.element === 'chansons' || s.cible === 3;
+    return {
+      etape: valide ? 'valide' : 'themes',
+      themes: ['Années 80', 'Dessins animés', 'Variété française'],
+      designe: valide ? 0 : null,
+      chansons: valide ? [{ titre: 'Titre de la première chanson', artiste: 'Artiste', annee: '1985' },
+        { titre: 'Titre de la seconde chanson', artiste: 'Artiste', annee: '1989' }] : [],
+      chanson: null,
+      apercu: true
+    };
+  }
 
   function bouton(texte, attributs) {
     const b = el('button', null, texte);
@@ -167,7 +197,13 @@
     return label;
   }
 
-  /** Ce qu'on déplace : l'élément choisi, et pour les scores et les noms, un candidat ou les deux. */
+  /** Libellé d'une place : « Candidat 1 », « Thème choisi », « Chanson 2 »… */
+  function libelleCible(element, i) {
+    const t = (CIBLES_HAB[element] || []).find(([v]) => v === String(i));
+    return t ? t[1] : '';
+  }
+
+  /** Ce qu'on déplace : l'élément choisi, et pour les autres éléments, une place ou toutes. */
   function cibleCourante() {
     const s = session;
     if (s.element === 'bandeau') return { element: 'bandeau' };
@@ -284,7 +320,7 @@
     groupe.appendChild(cases);
     const boutons = el('div', 'groupe');
     boutons.append(bouton('Importer une police…', { action: 'importerPolice' }), bouton('Retirer cette police', { action: 'retirerPolice' }),
-      bouton('Même police pour les 3 éléments', { action: 'policePartout' }));
+      bouton('Même police pour tous les éléments', { action: 'policePartout' }));
     groupe.appendChild(boutons);
     groupe.appendChild(el('p', 'pref-aide',
       'Police importée : fichier TTF, OTF, WOFF ou WOFF2, 2 Mo au plus, 8 polices au plus. Elle est gardée avec les préférences et dans le fichier d\'émission, ' +
@@ -312,8 +348,7 @@
     droite.appendChild(choixElement);
     droite.appendChild(el('p', 'pref-aide', bandeau
       ? 'Bandeau des paroles, du titre et des 3 versions. Le prompteur ne change pas.'
-      : (s.element === 'scores' ? 'Cadres des scores : le chiffre, centré.' : 'Cartouches des noms des candidats, centrés.') +
-        ' Même aspect et même taille pour les deux candidats ; chacun a sa position.'));
+      : AIDES_HAB[s.element]));
 
     const gStyle = el('fieldset', 'pref-groupe');
     gStyle.appendChild(el('legend', null, 'Style'));
@@ -368,7 +403,7 @@
     if (!bandeau) {
       const cibles = el('div', 'hab-cibles');
       cibles.appendChild(el('span', 'pref-libelle', 'Déplacer'));
-      [['0', 'Candidat 1'], ['1', 'Candidat 2'], ['deux', 'Les deux']].forEach(([v, libelle]) => {
+      CIBLES_HAB[s.element].forEach(([v, libelle]) => {
         const bt = bouton(libelle, { cible: v });
         bt.classList.toggle('actif', String(s.cible) === v);
         bt.setAttribute('aria-pressed', String(s.cible) === v ? 'true' : 'false');
@@ -380,7 +415,7 @@
     gPos.appendChild(ligne('X (bord gauche)', nombre('hab-x', pos.x, 0, 1920, 1)));
     gPos.appendChild(ligne('Y (bord haut)', nombre('hab-y', pos.y, 0, 1080, 1), bandeau
       ? 'Haut du bandeau pour 1 ligne : il grandit vers le haut pendant le jeu.'
-      : (s.cible === 'deux' ? 'Position du candidat ' + (s.ref + 1) + ' ; l\'autre suit du même déplacement.' : '')));
+      : (s.cible === 'deux' ? 'Position de « ' + libelleCible(s.element, s.ref) + ' » ; les autres suivent du même déplacement.' : '')));
     const pave = el('div', 'hab-pave');
     [['←', '-1,0', 'Vers la gauche'], ['↑', '0,-1', 'Vers le haut'], ['↓', '0,1', 'Vers le bas'], ['→', '1,0', 'Vers la droite']].forEach(([t, d, titre]) => {
       const bt = bouton(t, { deplacer: d });
@@ -471,8 +506,11 @@
       const c = champ(n);
       if (c && document.activeElement !== c && c.value !== String(v)) c.value = String(v);
     });
-    const nom = { bandeau: 'Bandeau des paroles', scores: 'Score', noms: 'Nom' }[s.element];
-    const qui = s.element === 'bandeau' ? '' : (s.cible === 'deux' ? ' (les deux candidats)' : ' du candidat ' + (s.cible + 1));
+    const nom = { bandeau: 'Bandeau des paroles', scores: 'Score', noms: 'Nom', themes: 'Thèmes', chansons: 'Chansons' }[s.element];
+    const candidats = s.element === 'scores' || s.element === 'noms';
+    const qui = s.element === 'bandeau' ? ''
+      : candidats ? (s.cible === 'deux' ? ' (les deux candidats)' : ' du candidat ' + (s.cible + 1))
+        : (s.cible === 'deux' ? ' (toutes les places, ensemble)' : ', ' + libelleCible(s.element, s.cible).toLowerCase());
     corps.querySelector('[data-coordonnees]').textContent = nom + qui + ' : X ' + pos.x + ', Y ' + pos.y +
       ', ' + e.largeur + ' × ' + e.hauteur + ' px';
 
@@ -482,7 +520,7 @@
     const exemple = 'Exemple de ligne de paroles à l\'écran'.split(' ').map((t) => ({ texte: t, masque: false }));
     P.renduSortie.dessiner(scene, {
       affichage: { noir: false, type: 'paroles', lignes: [{ index: 0, role: 'courante', masquer: false, mots: exemple }] },
-      surimpression: { candidats: candidatsApercu(), scores: true, noms: true, essai: true },
+      surimpression: { candidats: candidatsApercu(), scores: true, noms: true, essai: true, choix: choixApercu() },
       aides: {
         grille: h.grille.visible ? h.grille.pas : 0,
         reference: ref.image ? P.renduSortie.urlImage(ref.image.empreinte) : null,
@@ -498,11 +536,13 @@
     // L'élément choisi est entouré dans l'aperçu.
     scene.querySelectorAll('.hab-selection').forEach((x) => x.classList.remove('hab-selection'));
     scene.querySelectorAll('[data-hab="' + s.element + '"]').forEach((x) => {
-      if (s.element === 'bandeau' || s.cible === 'deux' || Number(x.dataset.candidat) === s.cible + 1) x.classList.add('hab-selection');
+      const place = x.dataset.place !== undefined ? Number(x.dataset.place) : Number(x.dataset.candidat) - 1;
+      if (s.element === 'bandeau' || s.cible === 'deux' || place === s.cible) x.classList.add('hab-selection');
     });
 
     // Essai en direct : les écrans de sortie montrent les réglages en cours.
     if (s.essai) {
+      b.choix = choixApercu(); // exemple de choix du thème, seulement pour « Thèmes » et « Chansons »
       s.app.essai = b;
       P.sorties.diffuser(s.app);
     }
@@ -535,7 +575,8 @@
       e.preventDefault();
       apercu.focus();
       const element = cible.dataset.hab;
-      const i = Number(cible.dataset.candidat || 1) - 1;
+      // Place cliquée : candidat (scores, noms) ou place du choix du thème (le thème choisi est à la place 3).
+      const i = cible.dataset.place !== undefined ? Number(cible.dataset.place) : Number(cible.dataset.candidat || 1) - 1;
       const change = s.element !== element || (element !== 'bandeau' && s.cible !== 'deux' && s.cible !== i);
       s.element = element;
       if (element !== 'bandeau') {
@@ -923,6 +964,9 @@
     const element = e.target.closest('[data-element]');
     if (element) {
       s.element = element.dataset.element;
+      // La place choisie doit exister pour cet élément (« Thème choisi » n'existe que pour les thèmes).
+      if (s.element !== 'bandeau' && !CIBLES_HAB[s.element].some(([v]) => v === String(s.cible))) s.cible = 0;
+      if (s.element !== 'bandeau' && !CIBLES_HAB[s.element].some(([v]) => v === String(s.ref))) s.ref = 0;
       redessinerDroite();
       return;
     }
@@ -1028,10 +1072,10 @@
       case 'policePartout': {
         const h = s.brouillon.habillage;
         const e = h[s.element];
-        ['bandeau', 'scores', 'noms'].forEach((k) => { Object.assign(h[k], { police: Object.assign({}, e.police), gras: e.gras, italique: e.italique }); });
+        Paroles.habillage.ELEMENTS.forEach((k) => { Object.assign(h[k], { police: Object.assign({}, e.police), gras: e.gras, italique: e.italique }); });
         s.modifie = true;
         majHabillage();
-        P.dialogues.notifier('Même police pour le bandeau des paroles, les scores et les noms.');
+        P.dialogues.notifier('Même police pour tous les éléments : bandeau des paroles, scores, noms, thèmes et chansons.');
         break;
       }
       case 'listerPolices': {

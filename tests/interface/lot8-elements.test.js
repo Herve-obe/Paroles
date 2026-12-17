@@ -55,7 +55,8 @@ const texte = (page) => page.evaluate(() => Paroles.renduSortie.texteVisible(doc
 function cadres(page) {
   return page.evaluate(() => {
     const r = {};
-    document.querySelectorAll('#scene .element-hab').forEach((e) => {
+    // Scores et noms seulement (les cartouches du choix du thème, 0.8.4, ont leurs propres tests).
+    document.querySelectorAll('#scene .element-scores, #scene .element-noms').forEach((e) => {
       r[e.dataset.hab + e.dataset.candidat] = { visible: e.classList.contains('visible'), left: e.style.left, top: e.style.top, texte: e.textContent };
     });
     return r;
@@ -182,7 +183,7 @@ describe('Lot 8 (0.8.2) : scores et noms des candidats dans leurs cadres', () =>
     await ouvrirHabillage();
     await operateur.check('#preferences [name="essai-direct"]');
     await incrustation.waitForFunction(() => getComputedStyle(document.querySelector('#scene .grille-habillage')).display === 'block');
-    await incrustation.waitForFunction(() => document.querySelectorAll('#scene .element-hab.visible').length === 4);
+    await incrustation.waitForFunction(() => document.querySelectorAll('#scene .element-scores.visible, #scene .element-noms.visible').length === 4);
     await operateur.click('#preferences [data-element="noms"]');
     await operateur.selectOption('#preferences [name="hab-style"]', 'aucun');
     await incrustation.waitForFunction(() => getComputedStyle(document.querySelector('#scene .element-noms')).backgroundColor === 'rgba(0, 0, 0, 0)');

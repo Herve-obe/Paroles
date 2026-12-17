@@ -67,7 +67,10 @@
         candidats: Paroles.emission.scores(app.emission).map((s) => ({ nom: s.nom, points: s.points })),
         scores: !!app.scoresAffiches,
         noms: !!app.nomsAffiches,
-        essai: !!essai
+        essai: !!essai,
+        // Choix du thème (0.8.4) ; pendant le réglage des éléments « Thèmes »
+        // et « Chansons » de l'onglet Habillage, un exemple à la place.
+        choix: essai && essai.choix ? essai.choix : Paroles.choixTheme.pourEcran(app.choix, app.emission)
       },
       // Grille de placement, seulement pendant l'essai en direct.
       aides: { grille: essai && habillage.grille && habillage.grille.visible ? habillage.grille.pas : 0 },

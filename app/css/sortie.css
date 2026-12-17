@@ -166,6 +166,29 @@
   line-height: 1.1;
 }
 .scene.noir .elements-habillage { visibility: hidden; }
+
+/* ---------- Choix du thème et de la chanson (0.8.4) ----------
+   Cartouches posés comme les scores (style, image, police, position).
+   Seuls l'opacité et transform sont animés : fluide sur un PC modeste. */
+.scene .choix-habillage { position: absolute; inset: 0; pointer-events: none; }
+.scene .choix-habillage .element-hab { transition: opacity .5s ease, transform .7s ease; }
+.scene .choix-habillage .element-hab.visible.attenue { opacity: .4; }
+/* Surbrillance du thème (ou de la chanson) désigné : un peu plus grand, liseré jaune. */
+.scene .choix-habillage .element-hab.designe { transform: scale(1.06); outline: 6px solid var(--propose); outline-offset: 4px; }
+/* Validation : le thème clignote (3 fois), puis monte à la place « thème choisi ». */
+.scene .choix-habillage .element-hab.clignote { animation: choix-clignote .3s ease-in-out 3; transition-delay: 0s, .9s; }
+@keyframes choix-clignote { 50% { opacity: .2; } }
+.scene .choix-habillage.sans-animation .element-hab { transition: none !important; animation: none !important; }
+.scene .element-chansons .element-texte,
+.scene .element-themes .element-texte { flex-direction: column; }
+.scene .choix-ligne { max-width: 100%; white-space: nowrap; }
+.scene .choix-sous-titre { font-weight: 400; opacity: .85; }
+.scene.noir .choix-habillage { visibility: hidden; }
+/* Prompteur : le choix en texte, une ligne par thème ou par chanson. */
+.scene .choix-sortie { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: center; align-items: stretch; gap: 40px; padding: 0 60px; font-size: calc(90px * var(--echelle-texte, 1)); }
+.scene .choix-prompteur { white-space: nowrap; overflow: hidden; text-align: center; }
+.scene .choix-prompteur.designe { color: var(--propose); }
+.scene .choix-prompteur.attenue { opacity: .4; }
 /* Aides de placement : carton de référence (aperçu seulement) et grille. */
 .scene .reference-habillage { position: absolute; inset: 0; display: none; background-size: 100% 100%; background-repeat: no-repeat; pointer-events: none; }
 .scene .grille-habillage {

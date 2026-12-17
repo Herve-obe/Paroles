@@ -17,3 +17,4 @@ require('../app/js/noyau/preferences.js');
 require('../app/js/noyau/journal.js');
 require('../app/js/noyau/sauvegarde.js');
 require('../app/js/noyau/affichage.js');
+require('../app/js/noyau/choix-theme.js');

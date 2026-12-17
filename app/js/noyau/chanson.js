@@ -8,7 +8,7 @@
  * moment de jouer (retour d'essai 0.4.1). Il n'y a plus de mode
  * ORCHESTRE / PLAYBACK.
  *   {
- *     id, titre, artiste, theme (sert à classer la conduite), note, faux1, faux2,
+ *     id, titre, artiste, annee (texte, 0.8.4), theme (sert à classer la conduite), note, faux1, faux2,
  *     lignes: [ { mots: [ { texte: 'toi,', aTrouver: true }, ... ] }, ... ]
  *   }
  * Chaque « mot » garde sa ponctuation collée (« toi, ») pour l'affichage
@@ -62,6 +62,7 @@
       id: c.id || nouvelId(),
       titre: texte(c.titre),
       artiste: texte(c.artiste),
+      annee: texte(c.annee),
       theme: texte(c.theme),
       note: texte(c.note),
       faux1: texte(c.faux1),

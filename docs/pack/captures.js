@@ -134,7 +134,7 @@ async function principal() {
   // l'onglet avec la grille et le score du candidat 2 choisi, puis l'incrustation habillée.
   await op.click('#btn-preferences');
   await op.click('#preferences [data-onglet="habillage"]');
-  for (const element of ['bandeau', 'scores', 'noms']) {
+  for (const element of ['bandeau', 'scores', 'noms', 'themes', 'chansons']) {
     await op.click('#preferences [data-element="' + element + '"]');
     await op.click('#preferences [data-action="cadreEssai"]');
     await op.waitForFunction(() => /Cadre d'essai/.test(document.querySelector('#preferences [data-image-etat]').textContent));
@@ -162,6 +162,33 @@ async function principal() {
   await op.click('#btn-noms');
   await op.click('#btn-arreter');
   if (await op.isVisible('#dialogue')) await op.click('#dialogue button.danger, #dialogue button:has-text("Arrêter")');
+
+  // Choix du thème (0.8.4) : 6 chansons inventées (titres seuls, sans paroles), 3 thèmes.
+  await op.evaluate(() => {
+    [['Années 80', 'Nuit de néon', 'Les Synthés', '1984'], ['Années 80', 'Cassette bleue', 'Duo Minuit', '1987'],
+      ['Dessins animés', 'Le petit robot', 'Chorale du mercredi', '1992'], ['Dessins animés', 'Au pays des nuages', 'Studio Arc-en-ciel', '1996'],
+      ['Variété', 'Le café du port', 'Les Marées Basses', '1987'], ['Variété', 'Néons de minuit', 'Clara Vence', '2003']]
+      .forEach(([theme, titre, artiste, annee]) => Paroles.emission.ajouterChanson(Paroles.app.emission,
+        Paroles.chanson.creer({ titre, artiste, annee, theme, lignes: [] })));
+    Paroles.app.rafraichir();
+  });
+  await op.click('#btn-preparer-choix');
+  await op.waitForSelector('#dialogue:not([hidden]) .preparer-choix');
+  await op.selectOption('#dialogue select[name="theme0"]', 'Années 80');
+  await op.selectOption('#dialogue select[name="theme1"]', 'Dessins animés');
+  await op.selectOption('#dialogue select[name="theme2"]', 'Variété');
+  await capturer(op, 'preparer-choix');
+  await op.click('#dialogue .actions button.principal');
+  await op.keyboard.press('t');
+  await op.waitForTimeout(1500);
+  await op.keyboard.press('2');
+  await capturer(ecrans[1], 'sortie-incrustation-choix-themes');
+  await op.keyboard.press('v');
+  await op.waitForTimeout(2600);
+  await capturer(op, 'operateur-choix');
+  await capturer(ecrans[1], 'sortie-incrustation-choix');
+  await capturer(ecrans[0], 'sortie-prompteur-choix');
+  await op.keyboard.press('t');
 
   await op.click('#btn-candidats');
   await op.waitForSelector('#dialogue:not([hidden])');

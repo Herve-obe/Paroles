@@ -139,7 +139,7 @@ describe('Lot 8 (0.8.3) : police des éléments de l\'incrustation', () => {
     assert.equal(p.noms.style, 'normal', 'les noms gardent leurs réglages');
   });
 
-  test('« Même police pour les 3 éléments » depuis les noms', async () => {
+  test('« Même police pour tous les éléments » depuis les noms', async () => {
     await ouvrirHabillage('noms');
     await operateur.click('#preferences [data-action="policePartout"]');
     await operateur.click('#preferences [data-action="enregistrer"]');

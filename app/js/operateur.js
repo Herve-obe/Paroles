@@ -37,6 +37,7 @@
     scoresAffiches: false, // scores à l'antenne (bouton « Afficher les scores », touche S)
     nomsAffiches: false,   // noms des candidats à l'antenne (bouton « Afficher les noms », touche N ; 0.8.2)
     essai: null,           // préférences en cours de réglage, montrées en direct (onglet « Habillage », 0.8.2)
+    choix: null,           // choix du thème préparé (module choixTheme, 0.8.4) ; null : rien de préparé
 
     /** La chanson chargée, ou null. */
     chansonCourante() {
@@ -80,6 +81,11 @@
       if (!P.jeu.estRevele(app.jeu) && P.jeu.estRevele(nouvelEtat)) P.emission.noterJeu(app.emission, chanson.id);
       app.historique.memoriser(app.jeu);
       app.jeu = nouvelEtat;
+      // « Afficher le titre » ou « Commencer » retire le choix du thème de l'écran (0.8.4).
+      if ((action.type === 'afficherTitre' || action.type === 'commencer') && app.choix && app.choix.etape !== 'pret') {
+        app.choix = P.choixTheme.appliquer(app.choix, { type: 'retirer' });
+        app.noter('Choix du thème retiré de l\'écran');
+      }
       // Depuis la 0.8.2, les scores ne cachent plus les paroles (cadres à part
       // dans l'incrustation ; sur le prompteur, jamais à la place d'une ligne) :
       // ils restent à l'antenne jusqu'à ce que l'opérateur les retire.
@@ -397,6 +403,49 @@
       app.rafraichir();
     },
 
+    /**
+     * Étape du choix du thème (0.8.4) : bouton, raccourci ou Stream Deck.
+     * « Choisir » charge aussi la chanson dans le jeu ; si l'opérateur refuse
+     * d'arrêter la chanson en cours, rien ne change.
+     */
+    async actionChoix(action) {
+      const C = P.choixTheme;
+      if (!app.choix) {
+        P.dialogues.notifier('Préparez d\'abord le choix du thème (« Préparer… » dans la conduite).', 'erreur');
+        return false;
+      }
+      if (!C.possible(app.choix, action)) return false;
+      const nouveau = C.appliquer(app.choix, action);
+      if (action.type === 'choisir') {
+        const id = C.chansonChoisie(nouveau);
+        if (!P.emission.trouver(app.emission, id)) {
+          P.dialogues.notifier('Cette chanson n\'est plus dans la conduite.', 'erreur');
+          return false;
+        }
+        await app.chargerChanson(id);
+        if (app.courante !== id) return false; // changement de chanson refusé
+      }
+      app.choix = nouveau;
+      const t = nouveau.designe !== null ? nouveau.themes[nouveau.designe].nom : '';
+      const notes = {
+        envoyer: ['Choix du thème à l\'écran', nouveau.themes.map((x) => x.nom).join(', ')],
+        retirer: ['Choix du thème retiré de l\'écran', ''],
+        designer: ['Thème désigné', t],
+        valider: ['Thème validé', t],
+        choisir: ['Chanson choisie', t],
+        retour: ['Choix du thème : étape précédente', '']
+      };
+      app.noter(notes[action.type][0], notes[action.type][1]);
+      app.rafraichir();
+      return true;
+    },
+
+    /** « Envoyer à l'écran » / « Retirer de l'écran » (touche T). */
+    basculerChoix() {
+      if (!app.choix) return app.actionChoix({ type: 'envoyer' });
+      return app.actionChoix({ type: app.choix.etape === 'pret' ? 'envoyer' : 'retirer' });
+    },
+
     /** Raccourcis clavier : même effet que les boutons. */
     executer(action) {
       const chanson = app.chansonCourante();
@@ -438,6 +487,23 @@
         case 'noms':
           app.basculerNoms();
           break;
+        case 'choixTheme':
+          app.basculerChoix();
+          break;
+        case 'choix1':
+        case 'choix2':
+        case 'choix3': {
+          const a = P.choixTheme.actionDuNumero(app.choix, Number(action.slice(-1)));
+          if (a) app.actionChoix(a);
+          else if (!app.choix) app.actionChoix({ type: 'envoyer' }); // message « Préparez d'abord… »
+          break;
+        }
+        case 'validerTheme':
+          app.actionChoix({ type: 'valider' });
+          break;
+        case 'retourChoix':
+          app.actionChoix({ type: 'retour' });
+          break;
         case 'ouvrirEcran':
           P.sorties.ouvrir();
           break;
@@ -476,6 +542,7 @@
       boutonNoir.classList.toggle('actif', app.noir);
       boutonNoir.title = app.noir ? 'Écrans de sortie au noir : cliquez pour réafficher' : 'Vider tous les écrans de sortie';
       P.conduite.afficherScores(app);
+      P.choixThemeUI.afficher(app);
       app.afficherJokers();
       P.sorties.diffuser(app);
       P.memoire.sauvegarder(app); // sauvegarde automatique à chaque action (section 12)
@@ -495,6 +562,7 @@
   P.fichiers.installer(app);
   P.pilotage.installer(app);
   P.proposition.installer(app);
+  P.choixThemeUI.installer(app);
   P.sorties.installer(app);
   P.raccourcis.installer({
     executer: app.executer,

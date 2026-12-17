@@ -89,7 +89,8 @@
 
   /**
    * Empreintes des images et des polices utilisées par des préférences :
-   * images et polices du bandeau, des scores et des noms ; en plus, sauf
+   * images et polices de tous les éléments (bandeau, scores, noms, thèmes,
+   * chansons) ; en plus, sauf
    * pour les écrans de sortie, le carton de référence (il ne sert qu'à
    * l'aperçu, jamais diffusé) et toutes les polices importées (0.8.3).
    */
@@ -97,7 +98,7 @@
     const h = prefs && prefs.habillage;
     if (!h) return [];
     const cles = [];
-    ['bandeau', 'scores', 'noms'].forEach((k) => {
+    Paroles.habillage.ELEMENTS.forEach((k) => {
       const e = h[k];
       if (!e) return;
       if (e.image && e.image.empreinte) cles.push(e.image.empreinte);

@@ -144,6 +144,7 @@
       focus: Number.isInteger(etat.focus) ? etat.focus : null, // case où l'on tapait
       noir: !!etat.noir,
       filtreTheme: etat.filtreTheme || '',
+      choix: etat.choix || null, // choix du thème préparé ou à l'écran (0.8.4)
       empreinteEnregistree: etat.empreinteEnregistree || null
     });
   }
@@ -167,6 +168,7 @@
       focus: courante && Number.isInteger(d.focus) ? d.focus : null,
       noir: !!d.noir,
       filtreTheme: typeof d.filtreTheme === 'string' ? d.filtreTheme : '',
+      choix: Paroles.choixTheme ? Paroles.choixTheme.normaliser(d.choix) : null,
       empreinteEnregistree: d.empreinteEnregistree || null
     };
   }

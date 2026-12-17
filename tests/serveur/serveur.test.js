@@ -203,6 +203,12 @@ describe('Relais entre l\'écran opérateur et les écrans de sortie', () => {
     test('toutes les actions des raccourcis, sauf « Ouvrir un écran de sortie »', () => {
       assert.ok(ACTIONS.indexOf('ligneSuivante') >= 0 && ACTIONS.indexOf('noir') >= 0 && ACTIONS.indexOf('scores') >= 0);
       assert.equal(ACTIONS.indexOf('ouvrirEcran'), -1);
+      // Le serveur ne charge pas le noyau : on lit la table des raccourcis à part.
+      globalThis.Paroles = globalThis.Paroles || {};
+      require('../../app/js/noyau/table-raccourcis.js');
+      globalThis.Paroles.tableRaccourcis.ACTIONS.forEach((a) => {
+        if (a.action !== 'ouvrirEcran') assert.ok(ACTIONS.indexOf(a.action) >= 0, 'Stream Deck : ' + a.action);
+      });
     });
   });
 

@@ -166,6 +166,8 @@
    * @param {object} [s]  surimpression { candidats, scores, noms, essai }
    */
   function pourEcran(a, mode, s) {
+    // Choix du thème (0.8.4) : sur le prompteur, à la place d'un écran vide.
+    if (mode === 'prompteur' && s && s.choix && a.type === 'vide') return { noir: a.noir, type: 'choix', choix: s.choix };
     if (mode !== 'prompteur' || !s || !s.scores || !(a.type === 'vide' || a.type === 'titre')) return a;
     return { noir: a.noir, type: 'scores', scores: (s.candidats || []).map((c) => ({ nom: c.nom, points: c.points })) };
   }

@@ -168,7 +168,7 @@ def histoire_mode_d_emploi(captures):
     h += [tableau(['Zone', 'Rôle'], [
         ['Bandeau (haut)', 'Nom de l\'émission, version, voyants des écrans de sortie, Ouvrir un écran de sortie, Noir, Journal, Préférences, '
          'Nouvelle émission, Ouvrir une émission, Enregistrer l\'émission. En session partagée : repère « Mode serveur ».'],
-        ['Conduite (gauche)', 'Boutons de la conduite, « En jeu » (candidat et points), « Scores », filtre « Thème », liste des chansons.'],
+        ['Conduite (gauche)', 'Boutons de la conduite, « En jeu » (candidat et points), « Scores », « Choix du thème », filtre « Thème », liste des chansons.'],
         ['Chanson (centre)', 'Lignes de la chanson chargée : ligne à l\'antenne surlignée en jaune, suivante en pointillés, chaque passage à trou '
          'encadré en violet (« Passage à trou 1 sur 2 »… s\'il y en a plusieurs) ; aperçus des deux écrans de sortie et choix du fond de l\'incrustation en bas.'],
         ['Étape (droite)', 'Étape en cours et ses boutons, Annuler la dernière action, Arrêter la chanson, proposition du candidat, jokers, '
@@ -192,7 +192,7 @@ def histoire_mode_d_emploi(captures):
     h += [h2('5.2 L\'éditeur de chansons')]
     h += fig('editeur', 'éditeur : mots à trouver marqués entre crochets et surlignés', hauteur_max=250)
     h += puces([
-        '<b>Nouvelle chanson</b> ou <b>Modifier</b> : titre (obligatoire), artiste, thème, note ; une ligne de texte = une ligne à l\'écran.',
+        '<b>Nouvelle chanson</b> ou <b>Modifier</b> : titre (obligatoire), artiste, année (montrée au choix du thème), thème, note ; une ligne de texte = une ligne à l\'écran.',
         'Sélectionner à la souris les mots à trouver, puis <b>Marquer comme mots à trouver</b> ; <b>Démarquer</b> retire le marquage. '
         'Une chanson peut avoir <b>plusieurs passages à trou</b>, séparés par des lignes en clair : tous les mots cachés forment '
         'une seule proposition (une saisie, une révélation, tout ou rien). L\'éditeur indique le nombre de passages.',
@@ -212,7 +212,7 @@ def histoire_mode_d_emploi(captures):
             'trouver sont entre crochets, fermés sur la même ligne et autour de mots entiers. « faux1 » et « faux2 » '
             'doivent avoir exactement le même nombre de mots que l\'ensemble des mots à trouver. Une ligne sans crochet entre '
             'deux lignes à crochets sépare deux passages à trou.'),
-          P('<font face="Mono" size="7.6"># titre: Le café du port<br/># artiste: Les Marées Basses<br/>'
+          P('<font face="Mono" size="7.6"># titre: Le café du port<br/># artiste: Les Marées Basses<br/># annee: 1987<br/>'
             '# theme: Chansons de bord de mer<br/># faux1: tous les matins d\'hiver que le premier bateau<br/>'
             '# faux2: toutes les nuits d\'automne que le petit navire<br/><br/>'
             'Moi j\'attends sur le banc [tous les soirs d\'été]<br/>[Que le dernier ferry] me ramène à toi</font>', 'code')]
@@ -237,9 +237,10 @@ def histoire_mode_d_emploi(captures):
         'Les touches frappées sur un écran de sortie agissent sur l\'écran opérateur (Espace : ligne suivante).',
         'Page web de secours : si le navigateur bloque la fenêtre, autoriser les fenêtres pop-up pour cette page.',
     ])
-    h += [CondPageBreak(300), h2('6.3 Habillage de l\'incrustation : bandeau, scores, noms'),
-          P('L\'écran d\'incrustation a trois éléments, chacun fait de couches (le cadre, le contour, puis le texte) : le <b>bandeau des '
-            'paroles</b>, les <b>scores</b> (un cadre par candidat, le chiffre) et les <b>noms des candidats</b> (un cartouche par candidat). '
+    h += [CondPageBreak(300), h2('6.3 Habillage de l\'incrustation : bandeau, scores, noms, thèmes, chansons'),
+          P('L\'écran d\'incrustation a cinq éléments, chacun fait de couches (le cadre, le contour, puis le texte) : le <b>bandeau des '
+            'paroles</b>, les <b>scores</b> (un cadre par candidat, le chiffre), les <b>noms des candidats</b> (un cartouche par candidat), '
+            'et pour le choix du thème (chapitre 7.4), les <b>thèmes</b> et les <b>chansons</b>. '
             'Paroles s\'adapte ainsi à la charte de l\'équipe des visuels : si les cartons changent, on déplace les éléments. Le prompteur ne '
             'change pas. Tout se règle dans <b>Préférences</b>, onglet <b>Habillage</b>.')]
     h += fig('preferences-habillage', 'onglet « Habillage » : aperçu avec la grille à gauche, réglages de l\'élément choisi à droite', hauteur_max=250)
@@ -250,7 +251,7 @@ def histoire_mode_d_emploi(captures):
         ['Carton de référence', 'Image d\'un carton des étudiants sous l\'aperçu (opacité 25 à 100 %), pour caler les éléments. Jamais diffusée.'],
         ['Essai en direct', 'Montre les réglages en cours sur les écrans de sortie (scores, noms et grille visibles), avant « Enregistrer ». '
          'Hors antenne seulement ; s\'arrête à la fermeture de la fenêtre.'],
-        ['Élément', 'Boutons « Bandeau des paroles », « Scores », « Noms des candidats ».'],
+        ['Élément', 'Boutons « Bandeau des paroles », « Scores », « Noms des candidats », « Thèmes », « Chansons » (pour ces deux-là, l\'aperçu montre un exemple de choix).'],
         ['Style', '« Aucun » (texte seul), « Couleur de fond et contour », « Image avec transparence » : « Choisir une image… » (PNG avec '
          'transparence, ou WebP, JPEG ; sans texte ; 1,5 Mo et 1920 × 1080 px au plus), « Cadre d\'essai » (cartouche violet livré avec '
          'Paroles), « Retirer l\'image ».'],
@@ -261,10 +262,11 @@ def histoire_mode_d_emploi(captures):
         ['Police', 'Comme dans Word : « Atkinson Hyperlegible (police de Paroles) » par défaut ; police importée (« Importer une police… » : '
          'TTF, OTF, WOFF ou WOFF2, 2 Mo et 8 polices au plus ; gardée sur le PC et dans le fichier d\'émission, envoyée aux écrans de sortie, '
          'elle s\'affiche partout ; un fichier par graisse : avec un fichier « Bold », décocher « Gras ») ; ou police installée sur ce PC, '
-         'tapée par son nom (l\'onglet dit si elle est trouvée ; ailleurs, le texte reprend la police de Paroles). « Même police pour les '
-         '3 éléments », « Retirer cette police ». Vérifier que la licence de la police permet cet usage.'],
+         'tapée par son nom (l\'onglet dit si elle est trouvée ; ailleurs, le texte reprend la police de Paroles). « Même police pour tous '
+         'les éléments », « Retirer cette police ». Vérifier que la licence de la police permet cet usage.'],
         ['Position', 'En pixels de l\'image 1920 × 1080 : X (bord gauche), Y (bord haut ; bandeau : haut pour 1 ligne, il grandit vers le haut), '
-         'largeur, hauteur. Scores et noms : « Déplacer » Candidat 1, Candidat 2 ou Les deux (écart gardé) ; flèches à l\'écran : 1 px '
+         'largeur, hauteur. Scores et noms : « Déplacer » Candidat 1, Candidat 2 ou Les deux (écart gardé) ; thèmes : Thème 1, 2, 3, '
+         'Thème choisi (où monte le thème validé) ou Tous ; chansons : Chanson 1, 2 ou Les deux ; flèches à l\'écran : 1 px '
          '(Maj+clic : un pas de grille).'],
     ], [22, 78], premiere_gras=True),
         encadre('Sobriété et découpe', 'Pas de vidéo : c\'est un choix, pour garder la fluidité sur un PC de diffusion modeste. Un halo ou des '
@@ -309,6 +311,24 @@ def histoire_mode_d_emploi(captures):
     h += [encadre('Revenir en arrière', '<b>Annuler la dernière action</b> (Ctrl+Z) revient en arrière à tout moment. Pendant la saisie, '
                   'annuler une validation remet les écrans à la proposition d\'avant sans effacer les cases. <b>Arrêter la chanson</b> ferme la '
                   'chanson en cours et vide les écrans (confirmation si elle a commencé). Changer de chanson en cours demande une confirmation.', 'info')]
+
+    h += [CondPageBreak(300), h2('7.4 Choix du thème et de la chanson (avant la chanson)'),
+          P('Le candidat choisit son thème parmi 3, puis sa chanson parmi 2, à l\'écran. Bloc <b>Choix du thème</b> de la conduite, sous les scores. '
+            'Chaque étape a son bouton, sa touche et sa commande Stream Deck.')]
+    h += [tableau(['Étape', 'Bouton', 'Touche', 'Effet à l\'écran'], [
+        ['1. Préparer', 'Préparer…', '', '3 thèmes et 2 chansons par thème, vérifiés en direct (thème en double, chanson en double) ; rien à l\'écran.'],
+        ['2. Montrer', 'Envoyer à l\'écran', 'T', 'Les 3 thèmes apparaissent un par un (incrustation ; texte sur le prompteur). Second appui : retirer.'],
+        ['3. Désigner', 'Thème 1, 2 ou 3', '1, 2, 3', 'Le thème désigné en surbrillance, les autres atténués ; on peut changer d\'avis.'],
+        ['4. Valider', 'Valider le thème', 'V', 'Le thème clignote et monte en haut ; les 2 chansons arrivent dessous (titre ; artiste et année).'],
+        ['5. Choisir', 'Chanson 1 ou 2', '1, 2', 'La chanson choisie en surbrillance, et chargée dans le jeu. « Afficher le titre » ou « Commencer » retire le choix.'],
+        ['Retour', 'Étape précédente', '(aucune)', 'Revient d\'une étape ; touche à choisir ou commande Stream Deck.'],
+    ], [13, 21, 11, 55], premiere_gras=True)]
+    h += fig('preparer-choix', 'fenêtre « Préparer le choix du thème »', hauteur_max=210)
+    h += fig('sortie-incrustation-choix-themes', 'incrustation : thème 2 désigné, les autres atténués (cadre d\'essai)', hauteur_max=170)
+    h += fig('sortie-incrustation-choix', 'incrustation : thème validé, monté en haut, et les 2 chansons', hauteur_max=170)
+    h += [encadre('Bon à savoir', 'Le choix est repris après un rechargement accidentel. L\'aspect et la place des cartouches se règlent dans '
+                  'Préférences, onglet Habillage, éléments « Thèmes » et « Chansons » (chapitre 6.3). L\'année vient de la case « Année » '
+                  'de l\'éditeur ou de la ligne « # annee: » du .txt.', 'info')]
 
     # 8. Jokers -------------------------------------------------------------
     h += [PageBreak(), h1('8. Les jokers'),
@@ -356,7 +376,7 @@ def histoire_mode_d_emploi(captures):
                'l\'émission, artiste, thème et candidat sur l\'écran titre, ligne suivante atténuée, aide-mémoire, aperçus.'],
               ['Écrans de sortie', 'Mode de chaque écran (prompteur ou incrustation), nombre de lignes, taille du texte (automatique ou 50 à 150 %), '
                'fond de l\'incrustation et du bandeau, couleurs du jeu (proposé, bloqué, juste, faux), durées du fondu du titre et du défilement.'],
-              ['Habillage', 'Bandeau des paroles, scores et noms de l\'incrustation : style, image, contour, police et texte, position X et Y, grille, '
+              ['Habillage', 'Bandeau des paroles, scores, noms, thèmes et chansons de l\'incrustation : style, image, contour, police et texte, position X et Y, grille, '
                'carton de référence, essai en direct (chapitre 6.3).'],
               ['Jeu', 'Jokers « 2 mots » et « 3 propositions » par candidat (0 à 5), choix proposé à « Rejouer la chanson », accents tolérants '
                'ou stricts, « Réinitialiser les jokers ».'],
@@ -438,6 +458,10 @@ def histoire_mode_d_emploi(captures):
               ['noir', 'Noir (second appui : réaffiche)', 'Noir'],
               ['scores', 'Scores à l\'antenne (second appui : les retire)', 'Afficher les scores'],
               ['noms', 'Noms des candidats à l\'antenne (second appui : les retire)', 'Afficher les noms'],
+              ['choixTheme', 'Choix du thème : envoyer à l\'écran (second appui : retirer)', 'Envoyer à l\'écran'],
+              ['choix1 / choix2 / choix3', 'Thème 1, 2, 3 ; une fois le thème validé, chanson 1, 2', 'Boutons des thèmes et des chansons'],
+              ['validerTheme', 'Valider le thème désigné', 'Valider le thème'],
+              ['retourChoix', 'Choix du thème : étape précédente', 'Étape précédente'],
           ], [32, 40, 28], premiere_gras=True)]
     h += puces([
         'Une commande n\'agit pas pendant qu\'une fenêtre de l\'écran opérateur est ouverte (confirmation, éditeur, préférences), comme une touche du clavier.',
@@ -465,6 +489,10 @@ def histoire_mode_d_emploi(captures):
               ['Noir (second appui : réaffiche)', 'F1'],
               ['Afficher les scores à l\'antenne (second appui : les retire)', 'S'],
               ['Afficher les noms des candidats à l\'antenne (second appui : les retire)', 'N'],
+              ['Choix du thème : envoyer à l\'écran (second appui : retirer)', 'T'],
+              ['Choix du thème : thème 1, 2, 3, puis (thème validé) chanson 1, 2', '1, 2, 3 (avec ou sans Maj, ou pavé numérique)'],
+              ['Choix du thème : valider le thème', 'V'],
+              ['Choix du thème : étape précédente', 'aucune (à choisir)'],
               ['Ouvrir un écran de sortie', 'F2'],
           ], [68, 32])]
     h += puces([
@@ -685,6 +713,10 @@ def histoire_protocole():
         ('Ajustement -5 sur un candidat.', 'Total corrigé.'),
         ('Rejouer une chanson déjà jouée.', 'Comptée une seule fois, avec son dernier résultat.'),
         ('Remettre les scores à zéro, confirmer.', 'Scores à 0, chansons « à venir », jokers rendus.'),
+        ('Choix du thème : Préparer… (choisir deux fois le même thème, puis 3 thèmes différents), Préparer.', 'Erreur affichée et « Préparer » grisé, puis accepté ; rien à l\'écran.'),
+        ('T, puis 2, puis V.', 'Les 3 thèmes un par un ; le 2e en surbrillance, les autres atténués ; il clignote, monte, les 2 chansons arrivent (titre, artiste - année).'),
+        ('Clic sur une chanson, puis Afficher le titre.', 'Chanson en surbrillance et chargée ; le choix quitte l\'écran au titre.'),
+        ('Sur le PC de diffusion : regarder les animations du choix sur l\'incrustation et le prompteur.', 'Animations fluides ; prompteur lisible en noir et blanc.'),
     ])
     h += pr.titre('9. Préférences et raccourcis')
     h += pr.tests('G', [
@@ -702,10 +734,11 @@ def histoire_protocole():
         ('Habillage : choisir le PNG des étudiants, régler ajustement, bord et position.', 'Aperçu fidèle ; rendu identique à l\'antenne ; texte bien placé dans le cadre.'),
         ('Habillage : choisir une vidéo ou une image de plus de 1,5 Mo.', 'Refus avec un message clair ; rien ne change.'),
         ('Habillage, Noms : « Importer une police… » (fichier TTF ou OTF de la charte), Enregistrer.', 'Noms dans cette police sur l\'incrustation, sur les deux PC de sortie ; prompteur inchangé.'),
-        ('Habillage : « Même police pour les 3 éléments », décocher « Gras », dérouler une chanson.', 'Paroles, scores et noms dans la police choisie, sans gras ; ligne trop longue toujours réduite pour tenir.'),
+        ('Habillage : « Même police pour tous les éléments », décocher « Gras », dérouler une chanson.', 'Paroles, scores et noms dans la police choisie, sans gras ; ligne trop longue toujours réduite pour tenir.'),
         ('Habillage, Bandeau : « Police installée sur ce PC… », taper Arial Black, puis un nom inventé.', '« trouvée sur ce PC », puis « introuvable » ; le texte garde alors la police de Paroles.'),
         ('Habillage : « Lister les polices de ce PC » (application installée).', 'Liste des polices du PC proposée dans le champ ; sinon message clair.'),
         ('Habillage : importer une image renommée en .ttf.', 'Refus avec un message clair ; rien ne change.'),
+        ('Habillage, Thèmes : « Thème choisi », glisser le cartouche ; Chansons : « Les deux », flèches.', 'Seule la place choisie bouge, puis les deux chansons ensemble ; rendu identique au choix du thème suivant.'),
         ('Sur le PC de diffusion, avec l\'image des étudiants : défilement rapide pendant 5 min, saisie, révélation.', 'Défilement fluide, aucune saccade ni retard visible.'),
         ('Recharger l\'écran d\'incrustation ; ouvrir l\'émission enregistrée sur un autre poste.', 'L\'image et la police reviennent seules ; l\'habillage suit l\'émission.'),
     ])
@@ -745,6 +778,7 @@ def histoire_protocole():
     h += pr.tests('L', [
         ('Companion, Generic HTTP : bouton GET …/action/ligneSuivante.', 'La ligne avance, Paroles n\'étant pas au premier plan.'),
         ('Boutons etapeSuivante, bloquer, reveler, corriger.', 'Chaque étape se déclenche dans l\'ordre.'),
+        ('Boutons choixTheme, choix2, validerTheme, choix1, retourChoix.', 'Choix du thème piloté depuis le Stream Deck, comme au clavier.'),
         ('Boutons annuler, noir, scores, noms, chansonSuivante.', 'Effets conformes au tableau du mode d\'emploi (chapitre 14).'),
         ('Commande pendant qu\'une fenêtre est ouverte (Préférences).', 'Aucune action.'),
         ('Commande sans écran opérateur pilote (hôte fermé).', 'Erreur explicite côté Companion, rien ne plante.'),
@@ -911,12 +945,11 @@ def histoire_suggestions():
     sections = [
         ('3.1 Jeu', 'J', [
             ('« La même chanson » : affrontement des candidats', 'Déroulé dédié à deux candidats sur la même chanson (prévu au lot 9).', 'Fidélité au jeu, moins de manipulations', 'Moyen'),
-            ('Choix des thèmes à l\'antenne', 'Écran des thèmes proposés au candidat, sélection affichée (en cours au lot 8).', 'Habillage plus vivant', 'Moyen'),
             ('Révélation mot par mot temporisée', 'Les mots passent au vert ou au rouge un par un, cadence réglable.', 'Suspense à l\'antenne', 'Faible'),
             ('Historique par candidat', 'Chansons jouées, résultats et jokers par candidat, imprimable.', 'Suivi et montage', 'Faible'),
         ]),
         ('3.2 Affichage et habillage', 'A', [
-            ('Habillage personnalisé, suite', 'Cartouches des thèmes et des chansons (bandeau, scores et noms réglables depuis la 0.8.2, police au choix depuis la 0.8.3).', 'Identité visuelle du tournage', 'Moyen'),
+            ('Habillage personnalisé, suite', 'Fichiers et positions de la charte des étudiants (tous les éléments réglables depuis la 0.8.4, police au choix depuis la 0.8.3).', 'Identité visuelle du tournage', 'Faible'),
             ('Cadres animés (vidéo)', 'Vidéo en boucle avec couche alpha à la place d\'une image, si le PC de diffusion le permet.', 'Habillage plus vivant', 'Moyen'),
             ('Animations du bandeau', 'Entrée et sortie du bandeau (fondu, glissé) réglables.', 'Rendu plus soigné', 'Faible'),
             ('Écran d\'attente', 'Image ou texte affiché entre deux chansons à la place du noir.', 'Moins d\'écran vide', 'Faible'),

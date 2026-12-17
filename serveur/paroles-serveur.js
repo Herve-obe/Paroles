@@ -33,7 +33,8 @@ const os = require('node:os');
    sauf « Ouvrir un écran de sortie » : le navigateur exige un vrai clic). */
 const ACTIONS = [
   'ligneSuivante', 'lignePrecedente', 'etapeSuivante', 'bloquer', 'reveler', 'corriger',
-  'chansonPrecedente', 'chansonSuivante', 'annuler', 'noir', 'scores', 'noms'
+  'chansonPrecedente', 'chansonSuivante', 'annuler', 'noir', 'scores', 'noms',
+  'choixTheme', 'choix1', 'choix2', 'choix3', 'validerTheme', 'retourChoix'
 ];
 
 const TYPES = {
@@ -52,7 +53,7 @@ const TYPES = {
 
 const DELAI_PILOTE = 10000;  // ms : le pilote qui recharge sa page retrouve la main
 const TAILLE_MAX = 3 * 1000 * 1000; // un message ne dépasse pas 3 Mo (image de 1,5 Mo ou police de 2 Mo au plus, en base64, lot 8)
-const IMAGES_MAX = 12;              // images et polices d'habillage gardées pour les écrans qui arrivent (0.8.3)
+const IMAGES_MAX = 16;              // images et polices d'habillage gardées pour les écrans qui arrivent (5 éléments, 0.8.4)
 
 /** Adresses IPv4 du PC sur le réseau local (ex. 172.23.0.12). */
 function adressesLocales() {

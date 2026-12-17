@@ -38,7 +38,7 @@
   const AJUSTEMENTS = ['etirer', 'ajuster', 'bords'];
   const BORDS = ['aucun', 'filet', 'halo', 'filet-halo'];
   const STYLES = ['aucun', 'couleur', 'image']; // rien (texte seul), couleur de fond et contour, image
-  const ELEMENTS = ['bandeau', 'scores', 'noms'];
+  const ELEMENTS = ['bandeau', 'scores', 'noms', 'themes', 'chansons'];
   const PAS_GRILLE = [10, 20, 40, 60, 80, 120];
   const LARGEUR = 1920;
   const HAUTEUR = 1080;
@@ -217,7 +217,11 @@
    */
   const DEFAUTS_ELEMENT = {
     scores: { largeur: 200, hauteur: 120, tailleTexte: 72, positions: [{ x: 90, y: 60 }, { x: 1630, y: 60 }] },
-    noms: { largeur: 360, hauteur: 64, tailleTexte: 38, positions: [{ x: 90, y: 196 }, { x: 1470, y: 196 }] }
+    noms: { largeur: 360, hauteur: 64, tailleTexte: 38, positions: [{ x: 90, y: 196 }, { x: 1470, y: 196 }] },
+    // Choix du thème (0.8.4) : 3 places de thème, puis la place du thème choisi (en haut).
+    themes: { largeur: 900, hauteur: 120, tailleTexte: 60, positions: [{ x: 510, y: 330 }, { x: 510, y: 490 }, { x: 510, y: 650 }, { x: 510, y: 170 }] },
+    // Cartouches des chansons du thème choisi : titre, et « Artiste - année » dessous.
+    chansons: { largeur: 1100, hauteur: 160, tailleTexte: 56, positions: [{ x: 410, y: 380 }, { x: 410, y: 590 }] }
   };
 
   function creerElement(type) {
@@ -303,6 +307,8 @@
       bandeau: creerCadre(),
       scores: creerElement('scores'),
       noms: creerElement('noms'),
+      themes: creerElement('themes'),
+      chansons: creerElement('chansons'),
       grille: normaliserGrille(null),
       reference: normaliserReference(null),
       polices: []
@@ -319,6 +325,8 @@
       bandeau: normaliserCadre(s.bandeau),
       scores: normaliserElement('scores', s.scores),
       noms: normaliserElement('noms', s.noms),
+      themes: normaliserElement('themes', s.themes),
+      chansons: normaliserElement('chansons', s.chansons),
       grille: normaliserGrille(s.grille),
       reference: normaliserReference(s.reference),
       polices
@@ -338,10 +346,18 @@
    *   { element: 'bandeau' }
    *   { element: 'scores' | 'noms', candidat: 0 | 1 }           un seul candidat
    *   { element: 'scores' | 'noms', candidat: 'deux', ref: 0|1 } les deux ensemble
+   *   { element: 'themes', candidat: 0 à 3 } (3 : thème choisi), 'chansons' : 0 ou 1 ;
+   *   'deux' : toutes les places de l'élément ensemble (0.8.4)
    * Les positions sont celles du coin en haut à gauche, en pixels de
    * l'image 1920 × 1080 ; pour le bandeau, à sa hauteur pour 1 ligne
    * (il grandit vers le haut pendant le jeu).
    */
+
+  /** Numéro de place (candidat, thème, chanson) ramené dans la liste des positions. */
+  function place(n, nombre) {
+    const i = Number(n);
+    return Number.isInteger(i) && i >= 0 && i < nombre ? i : 0;
+  }
 
   /** Valeur ramenée sur la grille. */
   function aimanter(v, pas) {
@@ -355,7 +371,7 @@
       return { x: b.gauche, y: HAUTEUR - b.bas - b.hauteur };
     }
     const e = h[cible.element];
-    const i = cible.candidat === 'deux' ? (cible.ref === 1 ? 1 : 0) : (cible.candidat === 1 ? 1 : 0);
+    const i = place(cible.candidat === 'deux' ? cible.ref : cible.candidat, e.positions.length);
     return { x: e.positions[i].x, y: e.positions[i].y };
   }
 
@@ -376,12 +392,12 @@
     const maxX = LARGEUR - e.largeur;
     const maxY = HAUTEUR - e.hauteur;
     if (cible.candidat !== 'deux') {
-      const p = e.positions[cible.candidat === 1 ? 1 : 0];
+      const p = e.positions[place(cible.candidat, e.positions.length)];
       p.x = borne(x, 0, maxX, p.x);
       p.y = borne(y, 0, maxY, p.y);
       return h;
     }
-    const ref = e.positions[cible.ref === 1 ? 1 : 0];
+    const ref = e.positions[place(cible.ref, e.positions.length)];
     let dx = Math.round(Number(x) - ref.x);
     let dy = Math.round(Number(y) - ref.y);
     if (!Number.isFinite(dx)) dx = 0;

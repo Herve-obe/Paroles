@@ -65,6 +65,15 @@
         <button type="button" id="btn-scores" title="Afficher les scores sur les écrans de sortie">Afficher les scores</button>
         <button type="button" id="btn-noms" title="Afficher les noms des candidats sur l'écran d'incrustation">Afficher les noms</button>
       </div>
+      <!-- Choix du thème (0.8.4) : 3 thèmes, puis 2 chansons du thème validé -->
+      <div class="choix-theme" id="choix-theme">
+        <div class="choix-theme-ligne">
+          <span class="en-jeu-titre">Choix du thème</span>
+          <button type="button" id="btn-preparer-choix" title="Choisir les 3 thèmes et les 2 chansons de chaque thème">Préparer…</button>
+          <button type="button" id="btn-envoyer-choix" title="Montrer les 3 thèmes sur les écrans de sortie (touche T ; second appui : retirer)">Envoyer à l'écran</button>
+        </div>
+        <div id="choix-theme-boutons"></div>
+      </div>
       <div class="filtre">
         <label>Thème <select id="filtre-theme"></select></label>
       </div>
@@ -155,6 +164,7 @@
   <script src="js/noyau/journal.js"></script>
   <script src="js/noyau/sauvegarde.js"></script>
   <script src="js/noyau/affichage.js"></script>
+  <script src="js/noyau/choix-theme.js"></script>
   <script src="js/commun/liaison.js"></script>
   <script src="js/commun/rendu-paroles.js"></script>
   <script src="js/commun/rendu-sortie.js"></script>
@@ -167,6 +177,7 @@
   <script src="js/operateur/chanson-en-cours.js"></script>
   <script src="js/operateur/pilotage.js"></script>
   <script src="js/operateur/proposition.js"></script>
+  <script src="js/operateur/choix-theme-ui.js"></script>
   <script src="js/operateur/cadre-essai.js"></script>
   <script src="js/operateur/images.js"></script>
   <script src="js/operateur/polices.js"></script>

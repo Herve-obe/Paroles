@@ -4,7 +4,7 @@
  *
  * Format (UTF-8, éditable dans le Bloc-notes) :
  *   # titre: Titre de la chanson        (obligatoire)
- *   # artiste: ...   # theme: ...   # note: ...   # faux1: ...   # faux2: ...
+ *   # artiste: ...   # annee: ...   # theme: ...   # note: ...   # faux1: ...   # faux2: ...
  *
  *   Une ligne de paroles par ligne affichée
  *   Et je chante [ces mots à trouver]
@@ -76,6 +76,7 @@
           champs.titre = valeur;
           break;
         case 'artiste':
+        case 'annee':
         case 'theme':
         case 'note':
         case 'faux1':
@@ -127,6 +128,7 @@
     const facultatif = (cle, valeur) => { if (surUneLigne(valeur)) lignes.push('# ' + cle + ': ' + surUneLigne(valeur)); };
 
     facultatif('artiste', chanson.artiste);
+    facultatif('annee', chanson.annee);
     facultatif('theme', chanson.theme);
     facultatif('note', chanson.note);
     facultatif('faux1', chanson.faux1);

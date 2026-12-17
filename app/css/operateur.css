@@ -286,6 +286,19 @@ body.operateur { display: flex; flex-direction: column; height: 100vh; overflow:
 .scores-liste strong { color: var(--antenne); }
 .scores button { padding: 4px 8px; font-size: 13px; margin-left: auto; }
 .scores button.actif { background: var(--antenne); border-color: var(--antenne); color: #1b1405; }
+/* Choix du thème (0.8.4) : boutons des étapes, dans la conduite */
+.choix-theme { display: flex; flex-direction: column; gap: 6px; padding: 8px 14px; border-bottom: 1px solid var(--bord); font-size: 13px; color: var(--texte-2); }
+.choix-theme .en-jeu-titre { font-weight: 700; color: var(--antenne); text-transform: uppercase; font-size: 12px; letter-spacing: .05em; }
+.choix-theme-ligne { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; }
+.choix-theme button { padding: 4px 8px; font-size: 13px; }
+.choix-theme button.actif { background: var(--antenne); border-color: var(--antenne); color: #1b1405; }
+#choix-theme-boutons { display: flex; flex-direction: column; gap: 6px; }
+#choix-theme-boutons p { margin: 0; }
+/* Fenêtre « Préparer le choix du thème » */
+.boite-dialogue:has(.preparer-choix) { width: min(900px, 100%); }
+.preparer-choix-grille { display: grid; grid-template-columns: auto 1fr 1fr 1fr; align-items: center; gap: 8px; margin-top: 10px; }
+.preparer-choix-grille select { min-width: 0; padding: 5px 6px; font-size: 13px; }
+.preparer-choix-erreurs { color: var(--danger); min-height: 1.2em; margin: 8px 0 0; }
 .badge-scores { font-size: 13px; font-weight: 700; padding: 3px 10px; border-radius: 6px; background: var(--antenne); color: #1b1405; white-space: nowrap; align-self: center; }
 /* Dialogue « Candidats et scores » : nom, score, ajustement */
 .liste-candidats .ligne-candidat { display: grid; grid-template-columns: 90px 1fr 60px 80px 150px; align-items: center; gap: 8px; color: var(--texte); }

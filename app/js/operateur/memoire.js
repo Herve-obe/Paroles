@@ -65,6 +65,7 @@
       focus,
       noir: app.noir,
       filtreTheme: app.filtreTheme,
+      choix: app.choix,
       empreinteEnregistree: app.empreinteEnregistree
     });
     if (!ecrire(CLES.sauvegarde, texte) && !alerteStockage) {
@@ -116,6 +117,7 @@
       app.historique.remplacer(r.historique);
       app.noir = r.noir;
       app.filtreTheme = r.filtreTheme;
+      app.choix = r.choix;
       app.empreinteEnregistree = r.empreinteEnregistree;
       app.selection = r.courante;
       app.rafraichir();
@@ -245,6 +247,7 @@
     app.noir = false;
     app.scoresAffiches = false;
     app.nomsAffiches = false;
+    app.choix = null;
     app.empreinteEnregistree = null;
     app.noter('Nouvelle émission');
     app.rafraichir();
@@ -300,6 +303,7 @@
     app.noir = false;
     app.scoresAffiches = false;
     app.nomsAffiches = false;
+    app.choix = null;
     if (lu.images) {
       for (const donnees of Object.values(lu.images)) await P.images.ajouter(donnees);
     }
