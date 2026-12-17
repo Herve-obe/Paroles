@@ -169,12 +169,34 @@ describe('Lot 8 (0.8.4, 0.8.5) : choix du thème et de la chanson, 4 thèmes par
     await operateur.click('#btn-envoyer-choix');
     await incrustation.waitForFunction(() => document.querySelectorAll('#scene .element-themes.visible').length === 4);
     await incrustation.waitForFunction(() => document.querySelector('#scene .element-themes[data-place="1"]').classList.contains('joue'));
-    assert.ok(await operateur.isDisabled('#choix-theme-boutons [data-choix-theme="1"]'));
+    assert.equal(await operateur.getAttribute('#choix-theme-boutons [data-choix-theme="1"]', 'aria-disabled'), 'true');
+    await operateur.click('#choix-theme-boutons [data-choix-theme="1"]', { force: true });
     await operateur.keyboard.press('2');
-    assert.equal(await operateur.evaluate(() => Paroles.app.choix.designe), null, 'touche 2 sans effet');
+    assert.equal(await operateur.evaluate(() => Paroles.app.choix.designe), null, 'clic et touche 2 sans effet');
     await operateur.click('#choix-theme-boutons [data-choix-rendre="1"]');
     await operateur.waitForFunction(() => Paroles.app.choix.joues.length === 0);
     await incrustation.waitForFunction(() => !document.querySelector('#scene .element-themes.joue'));
+    await operateur.click('#btn-envoyer-choix');
+    await operateur.waitForFunction(() => Paroles.app.choix.etape === 'pret');
+  });
+
+  test('thème joué : clic droit pour le remettre en jeu (refaire la prise), refusé pendant un choix en cours', async () => {
+    await operateur.evaluate(() => { Paroles.app.choix.joues = [2]; Paroles.app.rafraichir(); });
+    const bouton = '#choix-theme-boutons [data-choix-theme="2"]';
+    assert.match(await operateur.getAttribute(bouton, 'title'), /Clic droit/);
+    // Pendant un choix en cours (thème désigné), le clic droit est refusé avec un message.
+    await operateur.click('#btn-envoyer-choix');
+    await operateur.waitForFunction(() => Paroles.app.choix.etape === 'themes');
+    await operateur.click('#choix-theme-boutons [data-choix-theme="0"]');
+    await operateur.waitForFunction(() => Paroles.app.choix.etape === 'designe');
+    await operateur.click(bouton, { button: 'right', force: true });
+    await operateur.waitForFunction(() => /remettre ce thème en jeu/i.test(document.body.textContent));
+    assert.deepEqual(await operateur.evaluate(() => Paroles.app.choix.joues), [2]);
+    await operateur.click('#choix-theme-boutons [data-choix-action="retour"]');
+    await operateur.waitForFunction(() => Paroles.app.choix.etape === 'themes');
+    await operateur.click(bouton, { button: 'right', force: true });
+    await operateur.waitForFunction(() => Paroles.app.choix.joues.length === 0);
+    assert.equal(await operateur.getAttribute(bouton, 'aria-disabled'), null);
     await operateur.click('#btn-envoyer-choix');
     await operateur.waitForFunction(() => Paroles.app.choix.etape === 'pret');
   });

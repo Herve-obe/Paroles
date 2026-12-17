@@ -329,7 +329,7 @@ def histoire_mode_d_emploi(captures):
         ['Fin', 'Envoyer à l\'écran (retirer)', 'T', 'Après la chanson, retirer le choix marque le thème « joué » et passe la main à l\'autre candidat.'],
     ], [13, 21, 11, 55], premiere_gras=True)]
     h += [P('Dans « Préparer… », Paroles compare le nombre de mots à trouver de chaque chanson à la table de la production '
-            '(20 points : 3 mots, 30 : 5, 40 : 6, 50 : 8) et l\'indique en orange, sans bloquer. « Remettre en jeu » rend un thème '
+            '(20 points : 3 mots, 30 : 5, 40 : 6, 50 : 8) et l\'indique en orange, sans bloquer. « Remettre en jeu », ou un clic droit sur le thème, rend un thème '
             'marqué joué par erreur.')]
     h += fig('preparer-choix', 'fenêtre « Préparer le choix du thème » : 4 thèmes, leurs points, premier candidat', hauteur_max=210)
     h += fig('sortie-incrustation-choix-themes', 'incrustation : thème 2 désigné, les autres atténués (cadre d\'essai)', hauteur_max=170)
@@ -731,7 +731,7 @@ def histoire_protocole():
         ('T, puis 2, puis V.', 'Les 4 thèmes un par un ; le 2e en surbrillance, les autres atténués ; il clignote, monte, les 2 chansons arrivent (titre, artiste - année).'),
         ('Clic sur une chanson, puis Afficher le titre.', 'Chanson en surbrillance et chargée ; « En jeu » montre le candidat du tour et les points du thème ; le choix quitte l\'écran au titre.'),
         ('Touche P, puis P.', 'Encart « points » et « mots manquants » sur l\'incrustation, puis retiré.'),
-        ('Après la chanson : T pour retirer le choix, puis T.', 'Le thème joué est grisé et refusé ; « Au tour de » l\'autre candidat ; « Remettre en jeu » le rend.'),
+        ('Après la chanson : T pour retirer le choix, puis T.', 'Le thème joué est grisé et refusé ; « Au tour de » l\'autre candidat ; « Remettre en jeu » ou un clic droit le rend.'),
         ('Sur le PC de diffusion : regarder les animations du choix sur l\'incrustation et le prompteur.', 'Animations fluides ; prompteur lisible en noir et blanc.'),
     ])
     h += pr.titre('9. Préférences et raccourcis')

@@ -66,10 +66,14 @@
     const themes = el('div', 'choix-theme-ligne');
     e.themes.forEach((t, i) => {
       const joue = (e.joues || []).indexOf(i) >= 0;
-      const b = bouton((i + 1) + ' · ' + t.nom + ' · ' + t.points + ' pts' + (joue ? ' (joué)' : ''), { choixTheme: String(i) }, C.possible(e, { type: 'designer', theme: i }));
+      // Un thème joué reste cliquable (sans effet) pour recevoir le clic droit « remettre en jeu ».
+      const b = bouton((i + 1) + ' · ' + t.nom + ' · ' + t.points + ' pts' + (joue ? ' (joué)' : ''), { choixTheme: String(i) },
+        joue || C.possible(e, { type: 'designer', theme: i }));
       b.classList.toggle('actif', e.designe === i);
       b.classList.toggle('joue', joue);
-      b.title = joue ? 'Thème déjà joué dans cette manche (grisé à l\'écran)' : 'Thème désigné par le candidat (touche ' + (i + 1) + ')';
+      if (joue) b.setAttribute('aria-disabled', 'true');
+      b.title = joue ? 'Thème déjà joué dans cette manche (grisé à l\'écran). Clic droit : le remettre en jeu (refaire la prise).'
+        : 'Thème désigné par le candidat (touche ' + (i + 1) + ')';
       themes.appendChild(b);
       if (joue && C.possible(e, { type: 'rendre', theme: i })) {
         const r = bouton('Remettre en jeu', { choixRendre: String(i) }, true);
@@ -189,15 +193,26 @@
   }
 
   function installer(app) {
+    const P = Paroles;
+    const C = P.choixTheme;
     document.getElementById('btn-preparer-choix').addEventListener('click', () => preparer(app));
     document.getElementById('btn-envoyer-choix').addEventListener('click', () => app.basculerChoix());
     document.getElementById('choix-theme').addEventListener('click', (ev) => {
       const b = ev.target.closest('button');
-      if (!b || b.disabled) return;
+      if (!b || b.disabled || b.getAttribute('aria-disabled') === 'true') return;
       if (b.dataset.choixTheme !== undefined) app.actionChoix({ type: 'designer', theme: Number(b.dataset.choixTheme) });
       else if (b.dataset.choixChanson !== undefined) app.actionChoix({ type: 'choisir', chanson: Number(b.dataset.choixChanson) });
       else if (b.dataset.choixRendre !== undefined) app.actionChoix({ type: 'rendre', theme: Number(b.dataset.choixRendre) });
       else if (b.dataset.choixAction) app.actionChoix({ type: b.dataset.choixAction });
+    });
+    // Clic droit sur un thème joué : le remettre en jeu (refaire la prise, décision du 17 décembre 2026).
+    document.getElementById('choix-theme').addEventListener('contextmenu', (ev) => {
+      const b = ev.target.closest('button.joue[data-choix-theme]');
+      if (!b || !app.choix) return;
+      ev.preventDefault();
+      const action = { type: 'rendre', theme: Number(b.dataset.choixTheme) };
+      if (C.possible(app.choix, action)) app.actionChoix(action);
+      else P.dialogues.notifier('Pour remettre ce thème en jeu, revenez d\'abord à l\'étape des thèmes (« Étape précédente ») ou retirez le choix de l\'écran.', 'erreur');
     });
   }
 

@@ -7,6 +7,6 @@
 (function (racine) {
   'use strict';
   const Paroles = (racine.Paroles = racine.Paroles || {});
-  Paroles.VERSION = '0.8.5';
+  Paroles.VERSION = '0.8.6';
   Paroles.DATE_VERSION = '17 décembre 2026';
 })(typeof globalThis !== 'undefined' ? globalThis : window);

@@ -2,7 +2,25 @@
 
 Journal des versions livrées, la plus récente en tête (protocole de livraison, étape 3). Chaque version est construite et testée par la CI ; elle n'est « validée » qu'une fois essayée par Hervé.
 
-## Situation actuelle : 0.8.5
+## Situation actuelle : 0.8.6
+
+Livrée le 17 décembre 2026. Lot 8, septième partie : thème joué remis en jeu par un clic droit.
+
+**Ce qui change**
+
+- Choix du thème : un **clic droit** sur un thème joué, dans le panneau « Choix du thème », le remet en jeu (par exemple pour refaire une prise), en plus du bouton « Remettre en jeu ». Pendant un choix en cours, il est refusé avec un message.
+- Le thème joué reste **grisé** à l'écran (décision d'Hervé, la question est retirée du mail à la production).
+- Hors dépôt : mail à la production mis à jour, avec la liste précise de ce qu'il faut pour chaque chanson (mots à trouver, 2e fausse proposition, finale).
+
+**Pourquoi** : réponse d'Hervé du 17 décembre 2026 : « on le grise et si besoin, on peut le réactiver avec un clic droit, si on veut refaire la prise ».
+
+**Ce qui reste ouvert**
+
+- Réponses de la production (jokers et 2e fausses propositions, mots exacts, finale).
+- Images de Fred reçues le 17 décembre 2026 (fond, cadres des thèmes, des chansons, des joueurs, des scores, finale), police attendue le 18 : à intégrer à l'habillage.
+- Lot 9 : la finale du conducteur.
+
+## Version 0.8.5
 
 Livrée le 17 décembre 2026. Lot 8, sixième partie : adaptation au dossier de la production (conducteur, points par thème, chansons).
 
