@@ -3,7 +3,6 @@
 # theme: Années 80
 # note: Exemple livré avec l'application, paroles inventées. Trou sur une seule ligne, avec un mot laissé en clair au milieu.
 # faux1: on recommence tout sûrement
-# faux2: je pardonne tout enfin
 
 Les néons clignotent au-dessus du boulevard
 On danse sans savoir où la nuit nous emmène

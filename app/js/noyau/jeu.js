@@ -89,7 +89,13 @@
     return resultat;
   }
 
-  /* ----- Joker « 3 propositions » (section 7.2) ----- */
+  /*
+   * ----- Joker « 2 propositions » (section 7.2) -----
+   * Décision du 18 décembre 2026 (réponse de la prod) : la vraie phrase et une
+   * seule fausse. Le joker s'appelait « 3 propositions » : son nom interne
+   * (troisPropositions, jokerTroisPropositions) est gardé pour que les émissions
+   * déjà enregistrées et les préférences restent lisibles.
+   */
 
   /** Mots d'une fausse proposition, sans ponctuation, un par mot à trouver. */
   function motsDe(texte) {
@@ -97,15 +103,18 @@
     return M.decouper(texte).filter(M.estMot).map(M.nettoyer);
   }
 
-  /** Les 3 sources : 0 = la bonne réponse, 1 = fausse proposition 1, 2 = fausse proposition 2. */
+  /** Les 2 sources : 0 = la bonne réponse, 1 = la fausse proposition (« # faux1: »). */
   function sources(chanson) {
-    return [Paroles.chanson.motsATrouver(chanson).map((m) => m.mot), motsDe(chanson.faux1), motsDe(chanson.faux2)];
+    return [Paroles.chanson.motsATrouver(chanson).map((m) => m.mot), motsDe(chanson.faux1)];
   }
+
+  /** Nombre de versions montrées par le joker. */
+  const NB_VERSIONS = 2;
 
   /** Ordre tiré au hasard au déclenchement du joker (puis fixe). */
   function tirerOrdre(hasard) {
     const tirage = hasard || Math.random;
-    const ordre = [0, 1, 2];
+    const ordre = [0, 1];
     for (let i = ordre.length - 1; i > 0; i -= 1) {
       const j = Math.floor(tirage() * (i + 1));
       const t = ordre[i]; ordre[i] = ordre[j]; ordre[j] = t;
@@ -114,12 +123,13 @@
   }
 
   function ordreValable(ordre) {
-    return Array.isArray(ordre) && ordre.length === 3 && ordre.slice().sort().join() === '0,1,2';
+    return Array.isArray(ordre) && ordre.length === NB_VERSIONS && ordre.slice().sort().join() === '0,1';
   }
 
   /**
-   * Les 3 versions repérées A, B, C, dans l'ordre tiré. Les mots révélés par
-   * le joker « 2 mots » sont le vrai mot, identique dans les 3 versions.
+   * Les 2 versions repérées A, B, dans l'ordre tiré. Les mots révélés par
+   * le joker « 2 mots » sont le vrai mot, identique dans les 2 versions.
+   * Un état enregistré par une ancienne version (ordre à 3) perd la source 2.
    * @returns {Array<{lettre: string, mots: Array<{texte: string, joker: boolean}>}>}
    */
   function versions(etat, chanson) {
@@ -127,13 +137,13 @@
     if (!t) return [];
     const s = sources(chanson);
     const joker = etat.joker || [];
-    return t.ordre.map((source, i) => ({
-      lettre: 'ABC'.charAt(i),
+    return t.ordre.filter((source) => source < s.length).map((source, i) => ({
+      lettre: 'AB'.charAt(i),
       mots: s[0].map((bon, k) => (joker.indexOf(k) >= 0 ? { texte: bon, joker: true } : { texte: s[source][k] || '', joker: false }))
     }));
   }
 
-  /** Les 3 versions ne restent à l'écran que jusqu'au choix (ou à la validation). */
+  /** Les versions ne restent à l'écran que jusqu'au choix (ou à la validation). */
   function sansVersions(etat) {
     const j = jokersDe(etat);
     if (!j.troisPropositions || !j.troisPropositions.visible) return {};
@@ -296,15 +306,15 @@
         Paroles.chanson.troisPropositionsDisponible(chanson),
       effet: (etat, chanson, a) => ({
         jokers: Object.assign({}, jokersDe(etat), {
-          troisPropositions: { candidat: a.candidat || null, ordre: ordreValable(a.ordre) ? a.ordre.slice() : [0, 1, 2], visible: true }
+          troisPropositions: { candidat: a.candidat || null, ordre: ordreValable(a.ordre) ? a.ordre.slice() : [0, 1], visible: true }
         })
       })
     },
     choisirVersion: {
-      // Le candidat choisit A, B ou C : les cases non verrouillées en reprennent les mots.
+      // Le candidat choisit A ou B : les cases non verrouillées en reprennent les mots.
       possible: (etat, chanson, a) => {
         const t = jokersDe(etat).troisPropositions;
-        return etat.phase === 'saisie' && !!t && t.visible && [0, 1, 2].indexOf(a.version) >= 0;
+        return etat.phase === 'saisie' && !!t && t.visible && a.version >= 0 && a.version < versions(etat, chanson).length;
       },
       effet: (etat, chanson, a) => Object.assign(sansVersions(etat), {
         proposition: avecMotsDuJoker(etat, chanson, versions(etat, chanson)[a.version].mots.map((m) => m.texte))

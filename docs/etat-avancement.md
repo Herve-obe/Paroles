@@ -2,7 +2,26 @@
 
 Journal des versions livrées, la plus récente en tête (protocole de livraison, étape 3). Chaque version est construite et testée par la CI ; elle n'est « validée » qu'une fois essayée par Hervé.
 
-## Situation actuelle : 0.9.0
+## Situation actuelle : 0.9.1
+
+Livrée le 18 décembre 2026. Lot 9, suite : joker « 2 propositions », après la réponse écrite de la production.
+
+**Ce qui change**
+
+- **Joker « 2 propositions »** (ex-« 3 propositions ») : les écrans montrent 2 versions, A et B, la vraie et la fausse proposition du fichier (`faux1`) ; un bouton par version pour l'opérateur, la bonne repérée.
+- **Une seule fausse proposition** : l'éditeur n'a plus qu'un champ « Fausse proposition » ; la ligne `faux2` des anciens fichiers est gardée mais ignorée, et l'import ne signale plus « fausse proposition 2 absente ».
+- Les émissions et préférences enregistrées restent lisibles (nom interne du joker inchangé).
+
+**Pourquoi** : réponse de la production du 18 décembre 2026 (« une fausse proposition par joker ») et choix d'Hervé : « 2 propositions ». Les chansons de la production ont été remises au format Paroles avec les nouveaux points (hors dépôt).
+
+**Ce qui reste ouvert**
+
+- Nouvelle finale de la production (jusqu'au bout de « Amour plastique », un mot = un point, le plus loin gagne, compteurs à zéro) et chansons de finale sans mots à trouver : choix d'Hervé, attendre le règlement complet de la production.
+- Nombre de jokers par candidat : sans réponse de la production.
+- 4 chansons à faire corriger par la production (nombre de mots du joker) et 3 à faire confirmer.
+- Carton « La finale » de Fred ; qui affiche le fond étoilé et les fenêtres caméra.
+
+## Version 0.9.0
 
 Livrée le 18 décembre 2026. Lot 9 : la finale du conducteur de la production, et les 4 candidats, 2 par manche.
 

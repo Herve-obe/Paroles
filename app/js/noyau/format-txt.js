@@ -4,7 +4,7 @@
  *
  * Format (UTF-8, éditable dans le Bloc-notes) :
  *   # titre: Titre de la chanson        (obligatoire)
- *   # artiste: ...   # annee: ...   # theme: ...   # note: ...   # faux1: ...   # faux2: ...
+ *   # artiste: ...   # annee: ...   # theme: ...   # note: ...   # faux1: ...   (# faux2: ... des anciens fichiers : lue, gardée, ignorée depuis 0.9.1)
  *   # manche: 1   # points: 20      (facultatifs, 0.8.7 : manches préparées à l'avance)
  *
  *   Une ligne de paroles par ligne affichée

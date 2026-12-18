@@ -8,7 +8,7 @@
  * moment de jouer (retour d'essai 0.4.1). Il n'y a plus de mode
  * ORCHESTRE / PLAYBACK.
  *   {
- *     id, titre, artiste, annee (texte, 0.8.4), theme (sert à classer la conduite), note, faux1, faux2,
+ *     id, titre, artiste, annee (texte, 0.8.4), theme (sert à classer la conduite), note, faux1, faux2 (ancienne, ignorée depuis 0.9.1),
  *     lignes: [ { mots: [ { texte: 'toi,', aTrouver: true }, ... ] }, ... ]
  *   }
  * Chaque « mot » garde sa ponctuation collée (« toi, ») pour l'affichage
@@ -373,12 +373,14 @@
     return { valide: true, vide: false, nbMots, message: '' };
   }
 
-  /** Le joker « 3 propositions » demande deux fausses propositions correctes. */
+  /**
+   * Le joker « 2 propositions » (ex-« 3 propositions », décision du 18 décembre
+   * 2026) demande une fausse proposition correcte (« # faux1: »). La fausse
+   * proposition 2 des anciens fichiers est gardée mais ne sert plus.
+   */
   function troisPropositionsDisponible(chanson) {
     const nb = motsATrouver(chanson).length;
-    return nb > 0 &&
-      verifierFausseProposition(chanson.faux1, nb).valide &&
-      verifierFausseProposition(chanson.faux2, nb).valide;
+    return nb > 0 && verifierFausseProposition(chanson.faux1, nb).valide;
   }
 
   /** Vrai si la chanson n'a aucun mot à trouver (signalée « sans trou » dans la conduite). */
@@ -408,15 +410,10 @@
       // pour être complétée plus tard ; la conduite la signale « sans trou ».
       avertissements.push('Aucun mot à trouver : la chanson n\'a pas de passage à trou pour le jeu. Marquez les mots à trouver avec « Modifier ».');
     } else {
-      const indisponible = ' : le joker « 3 propositions » sera indisponible pour cette chanson.';
       const v1 = verifierFausseProposition(chanson.faux1, nb);
-      const v2 = verifierFausseProposition(chanson.faux2, nb);
-      if (v1.vide && v2.vide) {
-        avertissements.push('Fausses propositions absentes' + indisponible);
-      } else {
-        [v1, v2].forEach((v, i) => {
-          if (!v.valide) avertissements.push('Fausse proposition ' + (i + 1) + ' ' + (v.vide ? 'absente' : ': ' + v.message) + indisponible);
-        });
+      if (!v1.valide) {
+        avertissements.push('Fausse proposition ' + (v1.vide ? 'absente' : ': ' + v1.message) +
+          ' : le joker « 2 propositions » sera indisponible pour cette chanson.');
       }
 
       if (nb <= 2) {

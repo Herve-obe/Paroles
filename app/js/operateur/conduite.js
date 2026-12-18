@@ -290,7 +290,7 @@
       jokers.className = 'jokers-candidat';
       if (n <= em.candidats.length) {
         const r = P.emission.jokersRestants(em, n, app.preferences.jokers);
-        jokers.textContent = '2 mots : ' + r.deuxMots + ' · 3 prop. : ' + r.troisPropositions;
+        jokers.textContent = '2 mots : ' + r.deuxMots + ' · 2 prop. : ' + r.troisPropositions;
       }
       ligne.append(numero, champ, score, ajustement, jokers);
       contenu.appendChild(ligne);
@@ -333,7 +333,7 @@
     const depart = app.preferences.jokers;
     const ok = await P.dialogues.confirmer(
       'Réinitialiser les jokers ?',
-      'Chaque candidat retrouve ses jokers de départ (« 2 mots » : ' + depart.deuxMots + ', « 3 propositions » : ' + depart.troisPropositions +
+      'Chaque candidat retrouve ses jokers de départ (« 2 mots » : ' + depart.deuxMots + ', « 2 propositions » : ' + depart.troisPropositions +
         '). Les scores et les résultats sont gardés.',
       'Réinitialiser'
     );

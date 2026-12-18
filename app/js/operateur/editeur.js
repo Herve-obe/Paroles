@@ -32,8 +32,8 @@
             <label class="champ"><span>Manche</span><select name="manche" title="Manche du conducteur (manches préparées à l'avance)"><option value="">aucune</option><option value="1">Manche 1</option><option value="2">Manche 2</option></select></label>
             <label class="champ"><span>Points</span><select name="points" title="Points du thème de cette chanson"><option value="">aucun</option><option value="10">10 points</option><option value="20">20 points</option><option value="30">30 points</option><option value="40">40 points</option><option value="50">50 points</option></select></label>
           </div>
-          <label class="champ"><span id="libelle-faux1">Fausse proposition 1</span><input name="faux1"><span class="etat-champ" data-etat="faux1"></span></label>
-          <label class="champ"><span id="libelle-faux2">Fausse proposition 2</span><input name="faux2"><span class="etat-champ" data-etat="faux2"></span></label>
+          <label class="champ"><span id="libelle-faux1">Fausse proposition</span><input name="faux1"><span class="etat-champ" data-etat="faux1"></span></label>
+          <input type="hidden" name="faux2"><!-- ancienne fausse proposition 2, gardée sans être utilisée (0.9.1) -->
           <label class="champ"><span>Note libre</span><textarea name="note" rows="3"></textarea></label>
         </div>
         <div class="editeur-paroles">
@@ -171,15 +171,15 @@
     }
 
     // Fausses propositions : nombre de mots attendu et contrôle (règle 8).
-    ['faux1', 'faux2'].forEach((nom, i) => {
-      q('#libelle-' + nom).textContent = 'Fausse proposition ' + (i + 1) + (nb ? ' (' + nb + ' mot' + (nb > 1 ? 's' : '') + ' attendu' + (nb > 1 ? 's' : '') + ')' : '');
+    ['faux1'].forEach((nom) => {
+      q('#libelle-' + nom).textContent = 'Fausse proposition' + (nb ? ' (' + nb + ' mot' + (nb > 1 ? 's' : '') + ' attendu' + (nb > 1 ? 's' : '') + ')' : '');
       const etat = q('[data-etat="' + nom + '"]');
       const v = P.chanson.verifierFausseProposition(champ(nom).value, nb);
       etat.className = 'etat-champ';
       if (!nb) {
         etat.textContent = 'Marquez d\'abord les mots à trouver.';
       } else if (v.vide) {
-        etat.textContent = 'Facultative : sans elle, le joker « 3 propositions » est indisponible.';
+        etat.textContent = 'Facultative : sans elle, le joker « 2 propositions » est indisponible.';
       } else if (!v.valide) {
         etat.classList.add('ko');
         etat.textContent = 'Refusée : ' + v.message + '.';

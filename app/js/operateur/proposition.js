@@ -12,8 +12,8 @@
  * - Une fois bloquée : la suggestion « Juste » / « Faux » de chaque mot, que
  *   l'opérateur peut basculer d'un clic (faute de frappe, mot bien chanté).
  * - Joker « 2 mots » (lot 5) : les cases révélées montrent le bon mot, en
- *   vert, et sont verrouillées. Joker « 3 propositions » : tant que les 3
- *   versions sont à l'écran, un bouton par version (A, B, C) remplit les cases.
+ *   vert, et sont verrouillées. Joker « 2 propositions » : tant que les 2
+ *   versions sont à l'écran, un bouton par version (A, B) remplit les cases.
  */
 (function (racine) {
   'use strict';
@@ -99,7 +99,7 @@
     });
   }
 
-  /** Joker « 3 propositions » : un bouton par version tant qu'elles sont à l'écran. */
+  /** Joker « 2 propositions » : un bouton par version tant qu'elles sont à l'écran. */
   function afficherVersions(zone, app, chanson) {
     const P = Paroles;
     const bloc = zone.querySelector('#choix-versions');
@@ -113,7 +113,7 @@
     bloc.textContent = '';
     const titre = document.createElement('p');
     titre.className = 'choix-versions-titre';
-    titre.textContent = 'Joker 3 propositions : cliquez sur la version choisie par le candidat.';
+    titre.textContent = 'Joker 2 propositions : cliquez sur la version choisie par le candidat.';
     bloc.appendChild(titre);
     P.jeu.versions(app.jeu, chanson).forEach((v, i) => {
       const bouton = document.createElement('button');

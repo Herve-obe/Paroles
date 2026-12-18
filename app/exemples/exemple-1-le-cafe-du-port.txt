@@ -3,7 +3,6 @@
 # theme: Chansons de bord de mer
 # note: Exemple livré avec l'application, paroles inventées. Trou sur deux lignes, suivi d'une ligne après le trou.
 # faux1: tous les matins d'hiver que le premier bateau
-# faux2: toutes les nuits d'automne que le petit navire
 
 Sur le quai, les mouettes se disputent le matin
 Le patron du café chante en rangeant ses verres

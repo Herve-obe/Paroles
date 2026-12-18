@@ -38,8 +38,8 @@
  * pas de paroles à montrer (écran vide ou titre) : voir pourEcran().
  *
  * Jokers (lot 5) : les mots révélés par « 2 mots » ont l'état 'joker'
- * (vert) pendant la saisie et le blocage. Pendant « 3 propositions », les
- * écrans montrent les 3 versions à la place du trou :
+ * (vert) pendant la saisie et le blocage. Pendant « 2 propositions », les
+ * écrans montrent les 2 versions à la place du trou :
  *   { noir: bool, type: 'propositions', versions: [ { lettre, mots: [ { texte, joker } ] } ] }
  */
 (function (racine) {
@@ -134,7 +134,7 @@
     }
     if (jeu.phase === 'intro') return { noir, type: 'vide' }; // écran sans paroles entre titre et ligne 1
 
-    // Joker « 3 propositions » : les 3 versions à la place du trou, jusqu'au choix.
+    // Joker « 2 propositions » : les 2 versions à la place du trou, jusqu'au choix.
     const trois = Paroles.jeu.jokersDe(jeu).troisPropositions;
     if (jeu.phase === 'saisie' && trois && trois.visible) {
       return { noir, type: 'propositions', versions: Paroles.jeu.versions(jeu, chanson) };

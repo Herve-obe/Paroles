@@ -89,8 +89,8 @@
       const bons = Paroles.chanson.motsATrouver(chanson);
       noter('Joker « 2 mots »', (apres.joker || []).filter((k) => (avant.joker || []).indexOf(k) < 0).map((k) => bons[k].mot).join(' '));
     }
-    if (!ja.troisPropositions && jb.troisPropositions) noter('Joker « 3 propositions »');
-    if (type === 'choisirVersion' && action.version != null) noter('Version choisie', 'ABC'.charAt(action.version));
+    if (!ja.troisPropositions && jb.troisPropositions) noter('Joker « 2 propositions »');
+    if (type === 'choisirVersion' && action.version != null) noter('Version choisie', 'AB'.charAt(action.version));
     if (avant.phase === 'saisie' && apres.phase === 'bloque') noter('Proposition bloquée', (apres.proposition || []).map((m) => m || '_').join(' '));
     if (avant.phase === 'bloque' && apres.phase === 'saisie') noter('Proposition débloquée');
     if (!J.estRevele(avant) && J.estRevele(apres)) {

@@ -33,7 +33,7 @@ Un opérateur pilote l'application depuis la régie. Elle remplit **six fonction
 | 1 | Préparer les paroles | Avant l'émission, tape les paroles dans l'application ou importe un `.txt`, et marque les mots à trouver | Rien |
 | 2 | Faire défiler | Pendant la chanson, passe à la ligne suivante en suivant le chant | Les paroles ligne par ligne, puis des `_` à la place des mots à trouver |
 | 3 | Saisir la proposition | Tape les mots que le candidat propose, et les corrige s'il change d'avis | Ses mots en **jaune** à la place des `_` |
-| 4 | Donner un joker | Sur demande du candidat, déclenche un joker « 2 mots » ou « 3 propositions » | L'aide du joker |
+| 4 | Donner un joker | Sur demande du candidat, déclenche un joker « 2 mots » ou « 2 propositions » | L'aide du joker |
 | 5 | Bloquer | Quand le candidat dit « je bloque », verrouille la proposition | Sa proposition en **bleu** |
 | 6 | Révéler | Révèle la réponse mot par mot | Chaque mot en **vert** (juste) ou **rouge** (faux), puis les mots faux remplacés par les bons (aucun statut à l'écran, section 9.3) |
 
@@ -163,7 +163,7 @@ L'écran opérateur ne montre en grand que les boutons utiles à l'étape en cou
 | Intro (écran sans paroles, après le titre) | « Afficher la première ligne » |
 | Défilement | « Ligne suivante », « Ligne précédente » ; après le trou, aussi « Saisir la proposition » |
 | Passage à trou | « Saisir la proposition », « Ligne suivante », « Ligne précédente » |
-| Saisie | Champs de saisie, « Valider la proposition » (Entrée), « Bloquer » (Ctrl+Entrée), « Joker 2 mots », « Joker 3 propositions » |
+| Saisie | Champs de saisie, « Valider la proposition » (Entrée), « Bloquer » (Ctrl+Entrée), « Joker 2 mots », « Joker 2 propositions » |
 | Bloqué | « Révéler le résultat » (R), « Débloquer » |
 | Résultat révélé | « Afficher la correction » (Maj+R), « Chanson suivante », « Rejouer la chanson », « Ligne suivante » |
 | Correction affichée | « Chanson suivante », « Rejouer la chanson », « Ligne suivante » |
@@ -183,9 +183,9 @@ Les boutons du bandeau ne portent pas de touche : les raccourcis sont modifiable
 - **Nouvelle chanson :** formulaire avec titre (obligatoire), artiste, année (facultative, montrée au choix du thème, 3.2.2), thème (texte libre, par exemple « Années 80 » : il classe la chanson dans la conduite), note libre. Le candidat et les points ne sont pas dans l'éditeur : ils se choisissent au moment de jouer (section 10). Il n'y a pas de mode ORCHESTRE / PLAYBACK.
 - **Paroles :** grande zone de texte où l'opérateur tape ou colle les paroles, **une ligne de texte = une ligne affichée à l'écran**. Les lignes vides sont ignorées. Des paroles peuvent suivre le passage à trou, ou non, au choix de l'opérateur.
 - **Mots à trouver :** l'opérateur sélectionne les mots à la souris puis clique sur « Marquer comme mots à trouver » ; ils apparaissent surlignés. « Démarquer » annule. Une chanson peut avoir **plusieurs passages à trou**, même s'ils ne se suivent pas (décision du 14 décembre 2026, lot 8) : une ligne sans mot marqué entre deux lignes marquées sépare deux passages, et reste affichée en clair. Tous les mots marqués de la chanson forment **un seul jeu** : une seule saisie, un seul blocage, une seule révélation, tout ou rien sur l'ensemble ; les jokers et les fausses propositions portent sur l'ensemble des mots marqués. Des mots non marqués peuvent aussi se trouver au milieu d'un passage (par exemple `Et [je] chante [ces mots]`) : ils restent affichés en clair et n'ont pas de case. L'éditeur indique le nombre de passages.
-- **Fausses propositions** (pour le joker « 3 propositions », section 7.2), rédigées en amont par les étudiants : deux champs « Fausse proposition 1 » et « Fausse proposition 2 », chacun avec **exactement le même nombre de mots** que le passage à trou. L'éditeur affiche le nombre de mots attendu et refuse un nombre différent : la fausse proposition est alors marquée invalide (le texte est conservé pour être corrigé) et le joker « 3 propositions » est indisponible pour cette chanson tant qu'elle n'est pas corrigée.
+- **Fausse proposition** (pour le joker « 2 propositions », section 7.2), rédigée en amont par les étudiants : un champ « Fausse proposition », avec **exactement le même nombre de mots** que le passage à trou. L'éditeur affiche le nombre de mots attendu et refuse un nombre différent : la fausse proposition est alors marquée invalide (le texte est conservé pour être corrigé) et le joker « 2 propositions » est indisponible pour cette chanson tant qu'elle n'est pas corrigée. Depuis la 0.9.1 (décision du 18 décembre 2026), il n'y a plus de 2e fausse proposition : celle d'un ancien fichier (`faux2`) est lue et gardée, mais ne sert plus et ne déclenche plus d'avertissement.
 - **Aperçu :** un bouton montre la chanson telle qu'elle s'affichera, `_` compris.
-- **Contrôles à l'enregistrement**, avec un message clair : titre manquant (erreur) ; aucun mot à trouver, fausses propositions absentes ou du mauvais nombre de mots (avertissements seulement). Une chanson **sans mot à trouver** s'enregistre pour être complétée plus tard ; elle est repérée « sans trou » dans la conduite, se déroule normalement mais n'ouvre aucune saisie (retour d'essai 0.4.2).
+- **Contrôles à l'enregistrement**, avec un message clair : titre manquant (erreur) ; aucun mot à trouver, fausse proposition absente ou du mauvais nombre de mots (avertissements seulement). Une chanson **sans mot à trouver** s'enregistre pour être complétée plus tard ; elle est repérée « sans trou » dans la conduite, se déroule normalement mais n'ouvre aucune saisie (retour d'essai 0.4.2).
 
 ### 4.2 Import et export d'un fichier texte
 
@@ -198,7 +198,6 @@ Un fichier `.txt` en UTF-8 par chanson, éditable aussi dans le Bloc-notes :
 # theme: Années 80
 # note: remarque libre pour l'opérateur
 # faux1: ces notes à chanter et la fin du refrain
-# faux2: ces airs à danser et le bout du couplet
 # manche: 1
 # points: 20
 
@@ -273,14 +272,17 @@ Une ligne après le trou (facultative)
 - Les autres cases gardent ce qui y est tapé : seuls les 2 mots révélés s'ajoutent à l'affichage. Annuler le joker rend ses 2 cases sans effacer la frappe des autres.
 - Si le passage à trou compte 2 mots ou moins, le joker est indisponible pour cette chanson.
 
-### 7.2 Joker « 3 propositions »
+### 7.2 Joker « 2 propositions »
 
-- Affiche sur les écrans de sortie **3 versions du passage à trou**, repérées A, B et C : la bonne et les deux fausses propositions préparées dans l'éditeur. Chaque version ne montre que la suite des mots à trouver (par exemple « A : tous les soirs d'été »), pas les lignes complètes.
-- Si le joker « 2 mots » a déjà été utilisé, les mots qu'il a révélés apparaissent avec le vrai mot, identique dans les 3 versions.
+Appelé « 3 propositions » jusqu'à la 0.9.0. Décision du 18 décembre 2026 (réponse de la production) : la vraie phrase et **une seule** fausse proposition.
+
+- Affiche sur les écrans de sortie **2 versions du passage à trou**, repérées A et B : la bonne et la fausse proposition préparée dans l'éditeur (`faux1`). Chaque version ne montre que la suite des mots à trouver (par exemple « A : tous les soirs d'été »), pas les lignes complètes.
+- Si le joker « 2 mots » a déjà été utilisé, les mots qu'il a révélés apparaissent avec le vrai mot, identique dans les 2 versions.
 - L'ordre est tiré au hasard au déclenchement du joker, puis reste fixe.
-- Sur les écrans de sortie, les 3 versions remplacent le passage à trou, à la même taille, l'une sous l'autre (dans l'incrustation, le bandeau s'agrandit).
-- Le candidat choisit ; l'opérateur clique sur la version choisie (un bouton par version, la bonne repérée « bonne » pour l'opérateur seulement), qui remplit les cases de saisie non verrouillées (en jaune). Les 3 versions disparaissent alors de l'écran. L'opérateur peut encore corriger les cases avant le blocage. Valider ou bloquer une proposition tapée sans choisir retire aussi les 3 versions.
-- Le joker est indisponible si la chanson n'a pas ses deux fausses propositions.
+- Sur les écrans de sortie, les 2 versions remplacent le passage à trou, à la même taille, l'une sous l'autre (dans l'incrustation, le bandeau s'agrandit).
+- Le candidat choisit ; l'opérateur clique sur la version choisie (un bouton par version, la bonne repérée « bonne » pour l'opérateur seulement), qui remplit les cases de saisie non verrouillées (en jaune). Les 2 versions disparaissent alors de l'écran. L'opérateur peut encore corriger les cases avant le blocage. Valider ou bloquer une proposition tapée sans choisir retire aussi les 2 versions.
+- Le joker est indisponible si la chanson n'a pas sa fausse proposition avec le bon nombre de mots.
+- Le nom interne du joker (`troisPropositions`) ne change pas, pour que les émissions et préférences déjà enregistrées restent lisibles ; un ancien état enregistré avec 3 versions n'en montre que 2.
 
 ### 7.3 Règles communes
 
@@ -370,7 +372,7 @@ Le résultat calculé est **une suggestion** : avant et pendant la révélation,
 | Nom de l'émission | Texte libre, modifiable dans « Préférences » mais propre à chaque émission (enregistré avec elle, pas dans les préférences du PC) | « Émission JJ/MM » (jour et mois de la création de l'émission) |
 | Nombre et noms des candidats | 1 à 4, texte libre | 2 : Candidat 1, Candidat 2 |
 | Éléments affichés | Activer ou désactiver chaque élément : nom de l'émission (bandeau opérateur), artiste sur l'écran titre, thème sur l'écran titre, nom du candidat sur l'écran titre, ligne suivante atténuée, aide-mémoire des raccourcis, aperçus des écrans de sortie | Tout activé, sauf thème et nom du candidat sur l'écran titre |
-| Jokers par candidat | Nombre de « 2 mots » et de « 3 propositions », de 0 à 5 | 1 et 1 |
+| Jokers par candidat | Nombre de « 2 mots » et de « 2 propositions », de 0 à 5 | 1 et 1 |
 | Mode de chaque écran de sortie | Prompteur / Incrustation | Écran 1 prompteur, écran 2 incrustation |
 | Nombre de lignes affichées, par mode d'écran | 1, 2, 3 | Prompteur : 2 ; incrustation : 1 |
 | Taille du texte | Automatique ou fixe (50 à 150 % de la taille normale ; une ligne trop longue est toujours réduite pour tenir) | Automatique |
@@ -439,7 +441,7 @@ Dans les préférences, un onglet « Raccourcis » permet de les modifier :
 - Aucune fenêtre bloquante du navigateur (`alert`, `confirm`) : les confirmations s'affichent dans la page.
 - Fonctionnement continu pendant 4 heures sans ralentissement.
 - **Journal :** chaque événement est horodaté avec l'heure du PC (chanson lancée, passage à trou, joker utilisé, proposition bloquée, résultat). Export en `.csv` pour retrouver les moments clés au montage : séparateur point-virgule, encodage UTF-8 avec BOM (accents corrects dans Excel en français), heure au format `HH:MM:SS.mmm`. Conseil de tournage : caler le timecode des caméras sur l'heure du jour du PC pour que le journal donne directement les points d'entrée.
-  - Événements notés (lot 6) : chanson chargée, chanson lancée, première ligne (après l'intro), passage à trou, saisie de la proposition, joker « 2 mots » (mots révélés), joker « 3 propositions », version choisie, proposition bloquée (mots), débloquée, résultat révélé (bonne réponse et points, ou mauvaise réponse), correction affichée, annulation, chanson rejouée, chanson arrêtée, « Noir », scores à l'antenne, scores remis à zéro, jokers réinitialisés, étapes du choix du thème (3.2.2), émission enregistrée ou ouverte, reprise après rechargement. Les simples changements de ligne ne sont pas notés.
+  - Événements notés (lot 6) : chanson chargée, chanson lancée, première ligne (après l'intro), passage à trou, saisie de la proposition, joker « 2 mots » (mots révélés), joker « 2 propositions », version choisie, proposition bloquée (mots), débloquée, résultat révélé (bonne réponse et points, ou mauvaise réponse), correction affichée, annulation, chanson rejouée, chanson arrêtée, « Noir », scores à l'antenne, scores remis à zéro, jokers réinitialisés, étapes du choix du thème (3.2.2), émission enregistrée ou ouverte, reprise après rechargement. Les simples changements de ligne ne sont pas notés.
   - Colonnes du `.csv` : Date ; Heure ; Chanson ; Candidat (en jeu) ; Événement ; Détail.
   - Bouton « Journal » du bandeau : les 15 derniers événements, « Exporter le journal (.csv) », « Vider le journal » (avec confirmation). Le journal est gardé dans le navigateur (5000 derniers événements), il ne fait pas partie du fichier d'émission.
 
@@ -453,7 +455,7 @@ Dans les préférences, un onglet « Raccourcis » permet de les modifier :
 4. Case vide = mot faux ; tous les mots justes = « Bonne réponse » ; un seul faux = « Mauvaise réponse ».
 5. Une bascule manuelle juste ou faux l'emporte sur le calcul.
 6. Joker « 2 mots » : révèle les 2 premiers mots vides, décrémente le compteur, indisponible à 0 ou si le trou compte 2 mots ou moins ; annulation = joker rendu.
-7. Joker « 3 propositions » : 3 versions dont la bonne, ordre fixe après tirage, indisponible sans fausses propositions ; le choix remplit les cases.
+7. Joker « 2 propositions » : 2 versions dont la bonne, ordre fixe après tirage, indisponible sans fausse proposition ; le choix remplit les cases.
 8. Une fausse proposition qui n'a pas le même nombre de mots que le passage à trou est refusée par l'éditeur.
 9. « Rejouer la chanson » : avec « Rendre les jokers », le compteur revient à sa valeur d'avant la chanson ; avec « Garder les jokers consommés », il ne change pas.
 10. Scores : tout ou rien, valeur saisie pour « La même chanson », points retirés par « Annuler », chanson rejouée comptée une fois, ajustement, remise à zéro (10.1).
@@ -479,7 +481,7 @@ Dans les préférences, un onglet « Raccourcis » permet de les modifier :
 | 6 | Préférences, raccourcis modifiables, sauvegarde automatique, fichier d'émission, journal | Rechargement en pleine chanson sans perte ; raccourci modifié actif et conservé |
 | 7 | Mode serveur local (section 2.1) et application à installer (section 2.2) : `Paroles-Setup.exe`, sessions partagées qui se reconnaissent sur le réseau, écrans de sortie sur d'autres postes, sources navigateur d'OBS à fond transparent, adresses d'action pour le Stream Deck (Companion) | Deux postes du réseau de la régie synchronisés ; une source OBS transparente ; une action déclenchée depuis le Stream Deck |
 | 8 | Retours des étudiants après l'essai de la 0.7.2 (décision du 14 décembre 2026) : plusieurs passages à trou dans une chanson ; habillage de l'incrustation aux couleurs des cartons des étudiants (violet, contour blanc, halo, leur police) ; scores en blanc dans les cadres violets ; choix des thèmes (4 par manche depuis le dossier de la production, 0.8.5) puis des 2 chansons à l'écran, avec animation ; encart points et mots manquants | Chanson à deux passages jouée de bout en bout ; incrustation conforme à la charte des étudiants ; choix d'un thème et d'une chanson à l'écran |
-| 9 | Finale du conducteur de la production (chanson imposée, second finaliste seulement si besoin), qui remplace « La même chanson » (décision du 17 décembre 2026) ; 4 candidats, 2 par manche, et candidats de la manche à l'écran (décision du 18 décembre 2026) ; réalisé dans la 0.9.0, réglages de la finale en attente des réponses de la production | Selon le temps disponible |
+| 9 | Finale du conducteur de la production (chanson imposée, second finaliste seulement si besoin), qui remplace « La même chanson » (décision du 17 décembre 2026) ; 4 candidats, 2 par manche, et candidats de la manche à l'écran (décision du 18 décembre 2026) ; réalisé dans la 0.9.0, réglages de la finale en attente des réponses de la production ; joker « 2 propositions » (réponse de la production du 18 décembre 2026) dans la 0.9.1 | Selon le temps disponible |
 
 **Recette finale sur le PC d'exploitation :**
 
@@ -518,9 +520,9 @@ Réponses du formateur aux questions de l'étape 1, déjà reportées dans les s
 | 9 | « Annuler la dernière action » | Toutes les actions de jeu, pas lettre par lettre, limité à la chanson en cours (3.3) |
 | 10 | Deux jokers sur une chanson | Permis dans la limite des compteurs (7.3) |
 | 11 | Joker « 2 mots » avec moins de 2 cases vides | Complète avec les premières cases remplies non verrouillées (7.1) |
-| 12 | « 2 mots » puis « 3 propositions » | Mots révélés identiques dans A, B, C ; le choix ne remplit que les cases non verrouillées (7.2) |
-| 13 | Contenu de A, B, C | Seulement la suite des mots du trou (7.2) |
-| 14 | Correction après « 3 propositions » | Possible avant le blocage (7.2) |
+| 12 | « 2 mots » puis « 2 propositions » | Mots révélés identiques dans A et B ; le choix ne remplit que les cases non verrouillées (7.2) |
+| 13 | Contenu de A et B | Seulement la suite des mots du trou (7.2) |
+| 14 | Correction après « 2 propositions » | Possible avant le blocage (7.2) |
 | 15 | Catégorie, points, thème, note | Un champ catégorie qui donne les points ; champs thème et note ; clés `theme` et `note` dans le `.txt` (4.1, 4.2) ; depuis la 0.4.2, les points se choisissent au moment de jouer et le thème classe la conduite |
 | 16 | Nombre de candidats | 1 à 4, 2 par défaut (10, 11) ; depuis la 0.4.2, le candidat se choisit au moment de jouer, plus dans le `.txt` |
 | 17 | ORCHESTRE / PLAYBACK | Simple information pour l'opérateur (4.1) ; supprimé en 0.4.2 à la demande du formateur |
@@ -561,6 +563,13 @@ Décision du formateur du 5 décembre 2026 (lot 7, version 0.7.1) : parmi les so
 - installation sans droits d'administrateur ; pare-feu à autoriser en « Réseaux privés » sur chaque poste.
 
 Décision du formateur du 10 décembre 2026 (version 0.7.2) : à chaque livraison, un pack sur le modèle de celui de SynthéGen (installeur, mode d'emploi PDF, protocole de test PDF à remplir, document de suggestions PDF), avec les liens « latest » de l'installeur et du pack (15). Les documents sont fabriqués par la CI depuis le dépôt (`docs/pack/`) ; l'installeur prend le nom `Paroles-Setup-X.Y.Z.exe`.
+
+Décisions du formateur du 18 décembre 2026, après la réponse écrite de la production (PDF du 18 décembre 2026, hors dépôt), réalisées dans la 0.9.1 :
+
+- **joker « 2 propositions »** : la production demande **une seule** fausse proposition par joker ; le joker « 3 propositions » devient « 2 propositions » (la vraie et la fausse, A et B) ; la clé `faux2` n'est plus demandée ni contrôlée (4.1, 4.2, 7.2) ;
+- **points des thèmes** de la production : manche 1 Disney 20, Youtubeurs 30, GP 40, Tata Véro 50 ; manche 2 Dessins animés 20, Musiques de film 30, Années 2010 40, Connais vite fait 50 ; un seul passage à trou par chanson ; reportés dans les `.txt` des chansons (hors dépôt), sans changement de l'application ;
+- **nouvelle finale** annoncée par la production (aller jusqu'au bout de la chanson, un mot = un point, le plus loin gagne, compteurs remis à zéro) et **chansons de finale sans mots à trouver** : en attente du règlement complet de la production ; la finale de la 0.9.0 reste en place d'ici là ;
+- **nombre de jokers par candidat** : toujours sans réponse de la production (réglable, 1 et 1 par défaut).
 
 Décisions du formateur du 18 décembre 2026, réalisées dans la 0.9.0 (lot 9, « Préparer la finale » demandé « en attendant » les réponses de la production) :
 

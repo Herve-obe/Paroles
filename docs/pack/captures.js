@@ -93,7 +93,7 @@ async function principal() {
   await op.click('button[data-action="corriger"]');
   await capturer(ecrans[0], 'sortie-prompteur-correction');
 
-  // 5. Joker « 3 propositions » sur la seconde chanson.
+  // 5. Joker « 2 propositions » sur la seconde chanson.
   await op.click('#liste-conduite li[data-id] >> nth=1');
   await op.click('#btn-charger');
   if (await op.isVisible('#dialogue')) await op.click('#dialogue button:has-text("Changer de chanson")');

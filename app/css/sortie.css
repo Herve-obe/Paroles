@@ -231,7 +231,7 @@
 .scene[data-mode="incrustation"] .scores-sortie { gap: 90px; font-size: calc(60px * var(--echelle-texte, 1)); overflow: hidden; }
 .scene[data-mode="incrustation"] .score-ligne { display: flex; gap: 24px; }
 
-/* ---------- Joker « 3 propositions » : 3 versions A, B, C (lot 5) ---------- */
+/* ---------- Joker « 2 propositions » : 2 versions A, B (lot 5, 0.9.1) ---------- */
 .scene .versions-sortie { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: center; align-items: stretch; }
 .scene .version-ligne { white-space: nowrap; overflow: hidden; text-align: left; }
 .scene .version-lettre { display: inline-block; min-width: 1.5em; margin-right: .35em; padding: 0 .3em; border-radius: .2em; text-align: center; background: var(--propose); color: #1b1405; }

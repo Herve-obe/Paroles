@@ -228,7 +228,7 @@
       const chanson = app.chansonCourante();
       if (!chanson || !app.jeu) return;
       const jokers = P.jeu.jokersDe(app.jeu);
-      const utilises = [jokers.deuxMots && '« 2 mots »', jokers.troisPropositions && '« 3 propositions »'].filter(Boolean);
+      const utilises = [jokers.deuxMots && '« 2 mots »', jokers.troisPropositions && '« 2 propositions »'].filter(Boolean);
       let choix = 'rendre';
       if (utilises.length) {
         const defaut = app.preferences.rejouerJokers === 'garder' ? 'garder' : 'rendre';
@@ -677,7 +677,7 @@
       const r = app.jokersRestants();
       const candidat = P.emission.nomCandidat(app.emission, P.emission.enJeu(app.emission).candidat);
       document.getElementById('titre-jokers').textContent = 'Jokers de ' + candidat;
-      document.getElementById('jokers-restants').textContent = '« 2 mots » : ' + r.deuxMots + ' · « 3 propositions » : ' + r.troisPropositions;
+      document.getElementById('jokers-restants').textContent = '« 2 mots » : ' + r.deuxMots + ' · « 2 propositions » : ' + r.troisPropositions;
     }
   };
 

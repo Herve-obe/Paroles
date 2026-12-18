@@ -325,7 +325,7 @@ body.operateur { display: flex; flex-direction: column; height: 100vh; overflow:
 /* ---------- Lot 5 : jokers, sélection de plusieurs chansons ---------- */
 /* Case révélée par le joker « 2 mots » : le bon mot, en vert, verrouillé */
 .case-mot.joker, .case-mot.joker:disabled { color: var(--juste); border-color: var(--juste); opacity: 1; }
-/* Joker « 3 propositions » : un bouton par version, à cliquer selon le choix du candidat */
+/* Joker « 2 propositions » : un bouton par version, à cliquer selon le choix du candidat */
 .choix-versions { display: grid; gap: 6px; margin-bottom: 10px; }
 .choix-versions[hidden] { display: none; }
 .choix-versions-titre { margin: 0; font-size: 13px; color: var(--texte-2); }

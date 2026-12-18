@@ -17,7 +17,7 @@
  * - les scores (sur demande de l'opérateur) apparaissent en fondu, comme le titre ;
  *   dans l'incrustation (0.8.2), scores et noms des candidats sont dans leurs
  *   propres cadres, par-dessus le reste, chacun à sa position ;
- * - de même pour les 3 versions du joker « 3 propositions » (lot 5).
+ * - de même pour les 2 versions du joker « 2 propositions » (lot 5, 0.9.1).
  */
 (function (racine) {
   'use strict';
@@ -50,8 +50,8 @@
 
   /* Hauteur du bandeau d'incrustation selon le nombre de lignes affichées. */
   const HAUTEUR_BANDEAU = { 1: 140, 2: 210, 3: 270 };
-  /* Hauteur du bandeau pour les 3 versions du joker « 3 propositions ». */
-  const HAUTEUR_VERSIONS = 300;
+  /* Hauteur du bandeau pour les versions du joker « 2 propositions ». */
+  const HAUTEUR_VERSIONS = 230; // 2 versions depuis la 0.9.1 (300 pour les 3 versions d'avant)
 
   /*
    * Taille du texte fixe (préférences, lot 6) : toutes les tailles et les
@@ -549,7 +549,7 @@
   }
 
   /**
-   * Joker « 3 propositions » (lot 5) : les 3 versions A, B, C, une par ligne.
+   * Joker « 2 propositions » (lot 5, 0.9.1) : les 2 versions A, B, une par ligne.
    * Les mots révélés par le joker « 2 mots » sont en vert.
    */
   function blocVersions(a) {
@@ -567,7 +567,7 @@
     return bloc;
   }
 
-  /** Titre et artiste (ou scores, ou versions du joker « 3 propositions »), en fondu. */
+  /** Titre et artiste (ou scores, ou versions du joker « 2 propositions »), en fondu. */
   function dessinerTitre(r, a, fondu) {
     if (a.type === 'titre' || a.type === 'scores' || a.type === 'propositions' || a.type === 'choix') {
       clearTimeout(r.minuteurTitre);
@@ -607,7 +607,7 @@
         }
         r.cleTitre = cle;
         ajusterTailles(r.titre);
-        // Les 3 versions gardent la même taille : celle de la plus longue, réduite.
+        // Les 2 versions gardent la même taille : celle de la plus longue, réduite.
         if (a.type === 'propositions') {
           const lignes = Array.from(r.titre.querySelectorAll('.version-ligne'));
           const taille = Math.min.apply(null, lignes.map((l) => parseFloat(getComputedStyle(l).fontSize)));
@@ -794,7 +794,7 @@
       const surLeTrou = a.type === 'paroles' && a.lignes.length && a.lignes[0].role === 'trou';
       const hauteur = surLeTrou
         ? base + ((a.lignes.length - 1) * PAS_TROU.incrustation + (a.statut ? RANG_STATUT.incrustation : 0)) * echelleTexte
-        : a.type === 'propositions' ? base + (HAUTEUR_VERSIONS - HAUTEUR_BANDEAU[1]) * echelleTexte // le bandeau s'agrandit pour les 3 versions
+        : a.type === 'propositions' ? base + (HAUTEUR_VERSIONS - HAUTEUR_BANDEAU[1]) * echelleTexte // le bandeau s'agrandit pour les 2 versions
           : base + ((HAUTEUR_BANDEAU[nombre] || HAUTEUR_BANDEAU[1]) - HAUTEUR_BANDEAU[1]) * echelleTexte;
       r.cadre.style.height = hauteur + 'px';
       // Scores et noms dans leurs cadres (0.8.2), aides de placement.

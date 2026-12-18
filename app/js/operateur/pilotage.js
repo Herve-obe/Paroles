@@ -33,7 +33,7 @@
     const b = { action, libelle: libelle + ' (' + restant + ')', style: 'secondaire joker', raccourci: 'aucun' };
     if (P.jeu.jokersDe(app.jeu)[type]) b.indisponible = 'Déjà utilisé sur cette chanson';
     else if (type === 'deuxMots' && !P.chanson.deuxMotsDisponible(chanson)) b.indisponible = 'Indisponible : le passage à trou compte 2 mots ou moins';
-    else if (type === 'troisPropositions' && !P.chanson.troisPropositionsDisponible(chanson)) b.indisponible = 'Indisponible : il manque les deux fausses propositions (ou elles n\'ont pas le bon nombre de mots)';
+    else if (type === 'troisPropositions' && !P.chanson.troisPropositionsDisponible(chanson)) b.indisponible = 'Indisponible : il manque la fausse proposition (ou elle n\'a pas le bon nombre de mots)';
     else if (restant <= 0) b.indisponible = 'Plus de joker de ce type pour ' + P.emission.nomCandidat(app.emission, P.emission.enJeu(app.emission).candidat);
     return b;
   }
@@ -71,7 +71,7 @@
           { action: 'validerProposition', libelle: 'Valider la proposition', raccourci: 'aucun', touche: 'Entrée' },
           { action: 'bloquer', libelle: 'Bloquer', style: 'principal' },
           boutonJoker(app, 'jokerDeuxMots', 'Joker 2 mots'),
-          boutonJoker(app, 'jokerTroisPropositions', 'Joker 3 propositions')
+          boutonJoker(app, 'jokerTroisPropositions', 'Joker 2 propositions')
         ];
       case 'bloque':
         return [

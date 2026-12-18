@@ -356,7 +356,7 @@
     });
     droite.appendChild(choixElement);
     droite.appendChild(el('p', 'pref-aide', bandeau
-      ? 'Bandeau des paroles, du titre et des 3 versions. Le prompteur ne change pas.'
+      ? 'Bandeau des paroles, du titre et des 2 versions du joker. Le prompteur ne change pas.'
       : AIDES_HAB[s.element]));
 
     const gStyle = el('fieldset', 'pref-groupe');
@@ -698,7 +698,7 @@
   function panneauJeu(b) {
     const p = el('div', 'pref-panneau');
     p.appendChild(ligne('Jokers « 2 mots » par candidat', nombre('jokers2', b.jokers.deuxMots, 0, 5, 1), '0 à 5, pour toute l\'émission.'));
-    p.appendChild(ligne('Jokers « 3 propositions » par candidat', nombre('jokers3', b.jokers.troisPropositions, 0, 5, 1), '0 à 5, pour toute l\'émission.'));
+    p.appendChild(ligne('Jokers « 2 propositions » par candidat', nombre('jokers3', b.jokers.troisPropositions, 0, 5, 1), '0 à 5, pour toute l\'émission.'));
     p.appendChild(ligne('Choix proposé à « Rejouer la chanson »', choix('rejouerJokers', [['rendre', 'Rendre les jokers'], ['garder', 'Garder les jokers consommés']], b.rejouerJokers)));
     p.appendChild(ligne('Accents à la comparaison', choix('accents', [['tolerant', 'Tolérant (ete = été)'], ['strict', 'Strict']], b.accents)));
     const reinit = el('button', null, 'Réinitialiser les jokers…');

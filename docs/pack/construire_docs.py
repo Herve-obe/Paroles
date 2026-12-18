@@ -75,7 +75,7 @@ def histoire_mode_d_emploi(captures):
               ['Passage à trou', 'Les mots à trouver (entre crochets dans le fichier .txt), affichés « _ » à l\'écran.'],
               ['Proposition', 'Les mots chantés par le candidat, tapés par l\'opérateur : jaune (proposée), bleu (bloquée).'],
               ['Révélation', 'Mots justes en vert, faux en rouge ; la correction remplace ensuite les faux par les bons.'],
-              ['Joker « 2 mots » / « 3 propositions »', 'Aides du candidat : 2 mots révélés, ou 3 versions A, B, C dont la bonne.'],
+              ['Joker « 2 mots » / « 2 propositions »', 'Aides du candidat : 2 mots révélés, ou 2 versions A et B dont la bonne.'],
               ['Session partagée', 'Plusieurs postes du réseau reliés à un PC hôte qui pilote (application installée).'],
               ['Pilote', 'Le seul écran opérateur qui commande l\'émission ; les autres ne pilotent pas.'],
               ['Key / Fill', 'Découpe (transparence) et remplissage (image) de l\'incrustation, sortis par OBS ou vMix vers le mélangeur.'],
@@ -83,10 +83,10 @@ def histoire_mode_d_emploi(captures):
           P('<b>Fonctions principales</b>', 'h3')]
     h += puces([
         'Préparation des chansons : import de fichiers .txt (un par chanson, ou un dossier entier, par glisser-déposer), '
-        'éditeur intégré, marquage des mots à trouver à la souris, fausses propositions pour le joker.',
+        'éditeur intégré, marquage des mots à trouver à la souris, fausse proposition pour le joker.',
         'Défilement des lignes au rythme du chant, sur deux écrans de sortie synchronisés (prompteur et incrustation).',
         'Saisie de la proposition invisible à l\'antenne jusqu\'à sa validation, blocage, révélation et correction à la main.',
-        'Jokers « 2 mots » et « 3 propositions » par candidat, « Rejouer la chanson », scores en tout ou rien sur toute l\'émission, affichables à l\'antenne.',
+        'Jokers « 2 mots » et « 2 propositions » par candidat, « Rejouer la chanson », scores en tout ou rien sur toute l\'émission, affichables à l\'antenne.',
         'Préférences, raccourcis clavier modifiables, sauvegarde automatique avec reprise après plantage, fichier d\'émission, journal horodaté exportable pour le montage.',
         'Nouveautés 0.7 : application à installer par un seul fichier, sessions partagées entre les postes du réseau (les postes se '
         'reconnaissent seuls), sources navigateur OBS et vMix à fond transparent, pilotage par Stream Deck (Companion) même '
@@ -196,7 +196,7 @@ def histoire_mode_d_emploi(captures):
         'Sélectionner à la souris les mots à trouver, puis <b>Marquer comme mots à trouver</b> ; <b>Démarquer</b> retire le marquage. '
         'Une chanson peut avoir <b>plusieurs passages à trou</b>, séparés par des lignes en clair : tous les mots cachés forment '
         'une seule proposition (une saisie, une révélation, tout ou rien). L\'éditeur indique le nombre de passages.',
-        '<b>Fausses propositions</b> 1 et 2 (joker « 3 propositions ») : l\'éditeur indique le nombre de mots attendu et refuse un nombre différent.',
+        '<b>Fausse proposition</b> (joker « 2 propositions », une seule depuis la 0.9.1) : l\'éditeur indique le nombre de mots attendu et refuse un nombre différent.',
         '<b>Aperçu</b> : la chanson telle qu\'à l\'écran, avec les « _ ».',
     ])
     h += [h2('5.3 La conduite')]
@@ -209,13 +209,14 @@ def histoire_mode_d_emploi(captures):
     ])
     h += [h2('5.4 Format des fichiers .txt'),
           P('Un fichier par chanson, en UTF-8, modifiable dans le Bloc-notes (un fichier ANSI ou Mac Roman, ancien format Mac, est converti avec un avertissement). Seul « titre » est obligatoire. Les mots à '
-            'trouver sont entre crochets, fermés sur la même ligne et autour de mots entiers. « faux1 » et « faux2 » '
-            'doivent avoir exactement le même nombre de mots que l\'ensemble des mots à trouver. Une ligne sans crochet entre '
+            'trouver sont entre crochets, fermés sur la même ligne et autour de mots entiers. « faux1 » (la fausse '
+            'proposition) doit avoir exactement le même nombre de mots que l\'ensemble des mots à trouver ; une apostrophe ou un '
+            'trait d\'union ne coupe pas le mot (« j\'vous » compte pour 1). La ligne « faux2 » des anciens fichiers est ignorée. Une ligne sans crochet entre '
             'deux lignes à crochets sépare deux passages à trou. « manche » (1 ou 2) et « points » (10 à 50), facultatives, '
             'servent aux manches préparées à l\'avance (chapitre 7.4).'),
           P('<font face="Mono" size="7.6"># titre: Le café du port<br/># artiste: Les Marées Basses<br/># annee: 1987<br/>'
             '# theme: Chansons de bord de mer<br/># faux1: tous les matins d\'hiver que le premier bateau<br/>'
-            '# faux2: toutes les nuits d\'automne que le petit navire<br/># manche: 1<br/># points: 40<br/><br/>'
+            '# manche: 1<br/># points: 40<br/><br/>'
             'Moi j\'attends sur le banc [tous les soirs d\'été]<br/>[Que le dernier ferry] me ramène à toi</font>', 'code')]
 
     # 6. Écrans de sortie ---------------------------------------------------
@@ -371,7 +372,7 @@ def histoire_mode_d_emploi(captures):
 
     # 8. Jokers -------------------------------------------------------------
     h += [PageBreak(), h1('8. Les jokers'),
-          P('Chaque candidat a, pour toute l\'émission, 1 joker « 2 mots » et 1 joker « 3 propositions » (nombre réglable dans les '
+          P('Chaque candidat a, pour toute l\'émission, 1 joker « 2 mots » et 1 joker « 2 propositions » (nombre réglable dans les '
             'Préférences, onglet Jeu). Le bloc « Jokers de … » montre ce qui reste au candidat en jeu. Les boutons apparaissent à l\'étape '
             '« Saisie de la proposition », avec le nombre restant ; ils sont grisés s\'il ne reste rien, si le joker a déjà servi sur la '
             'chanson ou s\'il est indisponible (l\'info-bulle dit pourquoi). Les deux jokers peuvent servir sur la même chanson.'),
@@ -379,12 +380,12 @@ def histoire_mode_d_emploi(captures):
               ['2 mots', 'Une fenêtre propose les 2 premiers mots encore vides, cochés ; cliquer d\'autres mots si besoin (jamais plus de 2 : '
                'un 3e mot décoche le plus ancien), puis « Révéler ces 2 mots ». Ils s\'affichent en vert, leurs cases sont verrouillées, ils comptent justes.',
                'Le passage à trou compte 2 mots ou moins.'],
-              ['3 propositions', 'Les écrans montrent 3 versions A, B, C (la bonne et les deux fausses du fichier, ordre tiré au hasard). Sous '
+              ['2 propositions', 'Les écrans montrent 2 versions A et B (la bonne et la fausse du fichier, ordre tiré au hasard). Sous '
                '« Proposition du candidat », cliquer la version choisie (la bonne est repérée « bonne », pour l\'opérateur seulement) : '
                'les cases se remplissent en jaune, on peut encore corriger avant de bloquer.',
-               'La chanson n\'a pas ses deux fausses propositions avec le bon nombre de mots.'],
+               'La chanson n\'a pas sa fausse proposition avec le bon nombre de mots.'],
           ], [16, 58, 26], premiere_gras=True)]
-    h += fig('sortie-prompteur-joker3', 'prompteur pendant le joker « 3 propositions »', hauteur_max=170)
+    h += fig('sortie-prompteur-joker3', 'prompteur pendant le joker « 2 propositions »', hauteur_max=170)
     h += puces([
         'Erreur de clic : <b>Annuler la dernière action</b> rend le joker (la frappe des autres cases reste).',
         '<b>Rejouer la chanson</b> (après le résultat) : la chanson repart au début, sans proposition, et son résultat s\'efface. Si des jokers '
@@ -417,7 +418,7 @@ def histoire_mode_d_emploi(captures):
                'fond de l\'incrustation et du bandeau, couleurs du jeu (proposé, bloqué, juste, faux), durées du fondu du titre et du défilement.'],
               ['Habillage', 'Bandeau des paroles, scores, noms, thèmes et chansons de l\'incrustation : style, image, contour, police et texte, position X et Y, grille, '
                'carton de référence, essai en direct (chapitre 6.3).'],
-              ['Jeu', 'Jokers « 2 mots » et « 3 propositions » par candidat (0 à 5), choix proposé à « Rejouer la chanson », accents tolérants '
+              ['Jeu', 'Jokers « 2 mots » et « 2 propositions » par candidat (0 à 5), choix proposé à « Rejouer la chanson », accents tolérants '
                'ou stricts, « Réinitialiser les jokers ».'],
               ['Raccourcis', 'Touches de chaque action (chapitre 15).'],
           ], [20, 80], premiere_gras=True)]
@@ -742,9 +743,9 @@ def histoire_protocole():
         ('À la saisie, joker « 2 mots ».', 'Fenêtre avec 2 mots cochés ; un 3e mot décoche le plus ancien.'),
         ('« Révéler ces 2 mots ».', 'Mots en vert à l\'antenne, cases verrouillées ; compteur à 0.'),
         ('Annuler la dernière action.', 'Joker rendu ; frappe des autres cases conservée.'),
-        ('Joker « 3 propositions ».', 'A, B, C à l\'antenne ; « bonne » repérée pour l\'opérateur seulement.'),
+        ('Joker « 2 propositions ».', 'A et B à l\'antenne ; « bonne » repérée pour l\'opérateur seulement.'),
         ('Cliquer la version choisie par le candidat.', 'Cases remplies en jaune, versions retirées ; correction encore possible.'),
-        ('Chanson sans fausses propositions.', 'Joker « 3 propositions » grisé, info-bulle explicite.'),
+        ('Chanson sans fausse proposition.', 'Joker « 2 propositions » grisé, info-bulle explicite.'),
         ('Après le résultat : Rejouer la chanson, « Rendre les jokers ».', 'Chanson au début, résultat effacé, jokers rendus.'),
         ('Rejouer avec « Garder les jokers consommés ».', 'Compteurs inchangés.'),
         ('Changer de candidat en jeu.', 'Le bloc Jokers montre ceux du nouveau candidat.'),

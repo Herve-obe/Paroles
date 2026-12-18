@@ -4,7 +4,7 @@ Application locale qui pilote l'affichage des paroles et du jeu depuis la régie
 
 La référence est le cahier des charges : [CDC_Application_Paroles.md](CDC_Application_Paroles.md).
 
-Version 0.9.0 · Édition du 18 décembre 2026. Le numéro de version est affiché en haut à gauche de l'écran opérateur ; l'historique est dans [docs/etat-avancement.md](docs/etat-avancement.md).
+Version 0.9.1 · Édition du 18 décembre 2026. Le numéro de version est affiché en haut à gauche de l'écran opérateur ; l'historique est dans [docs/etat-avancement.md](docs/etat-avancement.md).
 
 > **Version provisoire (lots 8 et 9 en cours ; lots 1 à 7 validés).** Disponible : la conduite, l'éditeur de chansons, l'import et l'export `.txt`, le défilement des lignes, les 2 écrans de sortie (prompteur et incrustation), « Noir », la saisie de la proposition, le blocage, la révélation, la correction, les scores des candidats, les jokers, « Rejouer la chanson », les préférences, les raccourcis modifiables, la sauvegarde automatique, le fichier d'émission, le journal, le mode serveur local (plusieurs postes, OBS, vMix, Stream Deck) et l'application à installer, avec les sessions partagées entre postes, l'habillage de l'incrustation (cadres, scores et noms des candidats, polices), le choix du thème et de la chanson à l'écran (manche à 4 thèmes) et l'encart des points et des mots manquants. Nouveau : la finale du conducteur de la production (lot 9, à la place de « La même chanson ») et les 4 candidats, 2 par manche ; ses réglages attendent les réponses de la production. À venir : la charte des étudiants (lot 8).
 
@@ -73,7 +73,7 @@ Par défaut, l'écran 1 est le **prompteur** (fond noir, gros caractères, la li
 - **Importer** : « Importer un dossier » charge d'un coup tous les fichiers `.txt` d'un dossier (toutes les chansons de l'émission) ; « Importer .txt » charge un ou plusieurs fichiers ; on peut aussi glisser-déposer des fichiers `.txt`, **ou le dossier entier**, n'importe où sur la fenêtre (dans un dossier, seuls les `.txt` sont pris, sous-dossiers compris). Si le navigateur ne peut pas lire ce qui est déposé, un message le dit : utilisez alors « Importer un dossier ». Deux exemples sont fournis dans `app/exemples`.
 - **Chanson sans mots à trouver** : un `.txt` sans crochets est importé quand même, pour marquer les mots à trouver dans Paroles (« Modifier »). Le compte rendu d'import le signale, et la conduite le repère par une pastille orange **« sans trou »**. Elle se déroule normalement mais n'ouvre aucune saisie tant que les mots ne sont pas marqués.
 - **Nouvelle chanson** : remplir le formulaire (titre, artiste, **année**, facultative, montrée au choix du thème, thème), taper ou coller les paroles (une ligne de texte = une ligne à l'écran), sélectionner à la souris les mots à trouver puis cliquer sur « Marquer comme mots à trouver ». Les mots marqués apparaissent entre crochets et surlignés. « Démarquer » retire le marquage des mots sélectionnés.
-- **Fausses propositions** : l'éditeur indique le nombre de mots attendu et refuse un nombre différent.
+- **Fausse proposition** (une seule depuis la 0.9.1) : l'éditeur indique le nombre de mots attendu et refuse un nombre différent.
 - **Aperçu** : montre la chanson avec les `_` à la place des mots à trouver.
 - **Exporter la chanson** : enregistre le `.txt` de la chanson sélectionnée (Chrome et Edge ouvrent une fenêtre « Enregistrer sous »).
 - **Conduite** : les chansons sont classées automatiquement par **thème** (le `# theme:` du fichier), thèmes par ordre alphabétique, chansons sans thème à la fin. Le menu « Thème » filtre l'affichage. Un clic sélectionne une chanson ; « Modifier », « Supprimer » agissent sur elle ; « Monter » et « Descendre » changent son ordre à l'intérieur de son thème.
@@ -136,10 +136,10 @@ Changer de chanson pendant qu'une chanson est en cours demande une confirmation.
 
 ## Jokers
 
-Chaque candidat a, pour toute l'émission, 1 joker « 2 mots » et 1 joker « 3 propositions » (réglable au lot 6). Le bloc **« Jokers de … »**, à droite, montre ce qui reste au candidat en jeu. Les boutons des jokers apparaissent à l'étape « Saisie de la proposition », avec le nombre restant ; ils sont grisés quand il ne reste rien, quand le joker a déjà servi sur la chanson, ou quand il est indisponible (l'info-bulle dit pourquoi). Les deux jokers peuvent servir sur la même chanson.
+Chaque candidat a, pour toute l'émission, 1 joker « 2 mots » et 1 joker « 2 propositions » (réglable au lot 6). Le bloc **« Jokers de … »**, à droite, montre ce qui reste au candidat en jeu. Les boutons des jokers apparaissent à l'étape « Saisie de la proposition », avec le nombre restant ; ils sont grisés quand il ne reste rien, quand le joker a déjà servi sur la chanson, ou quand il est indisponible (l'info-bulle dit pourquoi). Les deux jokers peuvent servir sur la même chanson.
 
 - **Joker « 2 mots »** : une fenêtre propose les 2 premiers mots encore vides, déjà cochés ; cliquez sur d'autres mots si besoin (il n'y en a jamais plus de 2 : cocher un 3e mot décoche le plus ancien), puis « Révéler ces 2 mots ». Ils s'affichent en vert sur les écrans, leurs cases sont verrouillées, et ils comptent toujours justes. Indisponible si le passage à trou compte 2 mots ou moins.
-- **Joker « 3 propositions »** : les écrans montrent 3 versions A, B, C (la bonne et les deux fausses propositions du fichier, dans un ordre tiré au hasard). Sous « Proposition du candidat », un bouton par version (la bonne est repérée « bonne », pour vous seulement) : cliquez sur celle que choisit le candidat. Les cases se remplissent (en jaune) et les versions disparaissent ; vous pouvez encore corriger avant de bloquer. Indisponible si la chanson n'a pas ses deux fausses propositions (`faux1`, `faux2`) avec le bon nombre de mots.
+- **Joker « 2 propositions »** (appelé « 3 propositions » jusqu'à la 0.9.0 ; la production veut la vraie phrase et une seule fausse) : les écrans montrent 2 versions A et B (la bonne et la fausse proposition du fichier, dans un ordre tiré au hasard). Sous « Proposition du candidat », un bouton par version (la bonne est repérée « bonne », pour vous seulement) : cliquez sur celle que choisit le candidat. Les cases se remplissent (en jaune) et les versions disparaissent ; vous pouvez encore corriger avant de bloquer. Indisponible si la chanson n'a pas sa fausse proposition (`faux1`) avec le bon nombre de mots.
 - **Erreur de clic** : « Annuler la dernière action » rend le joker (la frappe des autres cases reste).
 - **« Rejouer la chanson »** (après le résultat) : la chanson repart au début, sans proposition, et son résultat s'efface. Si elle a utilisé des jokers, choisissez **« Rendre les jokers »** (le candidat les récupère) ou **« Garder les jokers consommés »**.
 
@@ -166,7 +166,7 @@ Bouton **« Préférences »** du bandeau, cinq onglets. Les changements s'appli
       - « Même police pour tous les éléments » copie la police, le gras et l'italique de l'élément choisi ; « Retirer cette police » enlève une police importée (les éléments qui l'utilisaient reprennent la police de Paroles).
     - **Position**, en pixels de l'image 1920 × 1080 : X (bord gauche), Y (bord haut ; pour le bandeau, le haut du bandeau pour 1 ligne, il grandit vers le haut pendant le jeu), largeur, hauteur. Pour les scores et les noms, « Déplacer » : « Candidat 1 », « Candidat 2 » ou « Les deux » (ils gardent leur écart) ; les flèches à l'écran déplacent de 1 px (Maj+clic : un pas de grille). Les deux cadres de score ont le même aspect et la même taille, de même pour les deux noms. Pour les thèmes : « Thème 1 », « Thème 2 », « Thème 3 », « Thème choisi » (la place où monte le thème validé) ou « Tous » ; pour les chansons : « Chanson 1 », « Chanson 2 » ou « Les deux ».
   - Les images et les polices importées sont gardées sur ce PC et dans le fichier d'émission : une émission ouverte sur un autre poste retrouve son habillage.
-- **Jeu** : nombre de jokers « 2 mots » et « 3 propositions » par candidat (0 à 5), choix proposé à « Rejouer la chanson », accents tolérants ou stricts, « Réinitialiser les jokers ».
+- **Jeu** : nombre de jokers « 2 mots » et « 2 propositions » par candidat (0 à 5), choix proposé à « Rejouer la chanson », accents tolérants ou stricts, « Réinitialiser les jokers ».
 - **Raccourcis** : voir ci-dessous.
 
 « Valeurs par défaut (hors raccourcis) » remet tout à sa valeur de départ, sauf les touches.
@@ -252,7 +252,6 @@ Un fichier par chanson, en UTF-8, modifiable dans le Bloc-notes (un fichier enre
 # theme: Chansons de bord de mer
 # note: remarque libre
 # faux1: tous les matins d'hiver que le premier bateau
-# faux2: toutes les nuits d'automne que le petit navire
 # manche: 1
 # points: 40
 
@@ -264,7 +263,7 @@ Mais le ferry s'en va, et je reste là
 
 - Seul `titre` est obligatoire. `theme` classe la chanson dans la conduite. `annee` (facultative) s'affiche sous le titre au choix du thème. `manche` (1 ou 2) et `points` (10 à 50), facultatives, servent aux manches préparées à l'avance (0.8.7). Le candidat et les points en jeu se choisissent au moment de jouer. Les anciennes lignes `candidat`, `categorie` et `mode` sont ignorées.
 - Les mots à trouver sont entre crochets. Une chanson peut avoir plusieurs passages à trou, séparés par des lignes en clair : tous les mots cachés forment une seule proposition. Un crochet se ferme sur la même ligne et entoure des mots entiers.
-- `faux1` et `faux2` (pour le joker « 3 propositions ») doivent avoir exactement le même nombre de mots que l'ensemble des mots à trouver (tous passages compris).
+- `faux1` (la fausse proposition du joker « 2 propositions ») doit avoir exactement le même nombre de mots que l'ensemble des mots à trouver (tous passages compris). Une apostrophe ou un trait d'union ne coupe pas le mot : « j'vous », « qu'à », « Qu'est-ce » comptent pour 1 mot. La ligne `faux2` des anciens fichiers est ignorée depuis la 0.9.1.
 - Le détail complet est dans la section 4.2 du cahier des charges.
 
 ## Contenu du dossier
