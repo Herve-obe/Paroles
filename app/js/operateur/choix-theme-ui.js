@@ -51,6 +51,15 @@
     envoyer.disabled = !e;
     envoyer.textContent = e && e.etape !== 'pret' ? 'Retirer de l\'écran' : 'Envoyer à l\'écran';
     envoyer.classList.toggle('actif', !!e && e.etape !== 'pret');
+    // Manches préparées à l'avance (0.8.7) : enregistrée dans l'émission, ou proposée d'après les .txt.
+    for (let n = 1; n <= C.NOMBRE_MANCHES; n += 1) {
+      const b = document.getElementById('btn-manche-' + n);
+      if (!b) continue;
+      const enregistree = !!(app.emission.manches || [])[n - 1];
+      b.title = 'Préparer la manche ' + n + (enregistree ? ' enregistrée dans l\'émission' : ' proposée d\'après la manche et les points des chansons (rien d\'enregistré)') +
+        ' ; Stream Deck : manche' + n;
+      b.classList.toggle('actif', !!e && e.manche === n);
+    }
     const zone = document.getElementById('choix-theme-boutons');
     zone.textContent = '';
     if (!e) {
@@ -101,30 +110,87 @@
     zone.appendChild(bas);
   }
 
-  /** Fenêtre « Préparer le choix du thème » : la manche, 4 thèmes avec leurs points, 2 chansons par thème. */
-  async function preparer(app) {
+  /**
+   * Met une préparation vérifiée en place (étape « pret », rien à l'écran).
+   * manche : numéro de la manche préparée d'où elle vient, ou null.
+   */
+  function mettreEnPlace(app, prep, premier, manche) {
     const P = Paroles;
     const C = P.choixTheme;
+    const etaitAffiche = app.choix && app.choix.etape !== 'pret';
+    app.choix = C.creer(prep, { premier, manche });
+    const quoi = manche ? 'Manche ' + manche + ' préparée' : 'Choix du thème préparé';
+    app.noter(quoi, app.choix.themes.map((t) => t.nom + ' (' + t.points + ')').join(', '));
+    app.rafraichir();
+    P.dialogues.notifier(quoi + (etaitAffiche ? ' ; l\'ancien choix est retiré de l\'écran.' : ' : « Envoyer à l\'écran » (ou T) pour la montrer.'));
+  }
+
+  /**
+   * Boutons « Manche 1 » et « Manche 2 », commandes manche1 et manche2 (0.8.7) :
+   * prépare la manche enregistrée (sinon celle proposée d'après les .txt) ;
+   * si elle n'est pas complète, ouvre « Préparer… » sur cette manche.
+   */
+  function chargerManche(app, n) {
+    const C = Paroles.choixTheme;
+    const m = C.prepManche(app.emission, n);
+    if (m.themes.length === C.NOMBRE_THEMES && C.verifier(m.themes, app.emission).ok) mettreEnPlace(app, m.themes, m.premier, n);
+    else preparer(app, { manche: n });
+  }
+
+  /**
+   * Fenêtre « Préparer le choix du thème » : la manche, 4 thèmes avec leurs
+   * points, 2 chansons par thème, le candidat qui choisit en premier.
+   * options.manche : manche à ouvrir (0.8.7).
+   */
+  async function preparer(app, options) {
+    const P = Paroles;
+    const C = P.choixTheme;
+    const o = options || {};
     const disponibles = C.themesDisponibles(app.emission);
-    const depart = app.choix
-      ? app.choix.themes.map((t) => ({ theme: t.nom, points: t.points, chansons: t.chansons.slice() }))
-      : C.proposer(app.emission);
-    while (depart.length < C.NOMBRE_THEMES) depart.push({ theme: '', points: C.POINTS_DEFAUT[depart.length], chansons: [] });
+    const complet = (liste) => {
+      const l = liste.map((t) => ({ theme: t.theme, points: t.points, chansons: (t.chansons || []).slice() }));
+      while (l.length < C.NOMBRE_THEMES) l.push({ theme: '', points: C.POINTS_DEFAUT[l.length], chansons: [] });
+      return l.slice(0, C.NOMBRE_THEMES);
+    };
+    const mancheDepart = o.manche || (app.choix && app.choix.manche) || '';
+    let depart;
+    let premierDepart = app.choix && app.choix.premier === 2 ? 2 : 1;
+    if (o.manche) {
+      const m = C.prepManche(app.emission, o.manche);
+      depart = complet(m.themes);
+      premierDepart = m.premier;
+    } else {
+      depart = complet(app.choix
+        ? app.choix.themes.map((t) => ({ theme: t.nom, points: t.points, chansons: t.chansons }))
+        : C.proposer(app.emission));
+    }
 
     const contenu = el('div', 'preparer-choix');
     contenu.appendChild(el('p', null, 'Préparez la manche : 4 thèmes, leurs points et 2 chansons par thème, dans l\'ordre où ils apparaîtront à l\'écran. ' +
-      'Le thème d\'une chanson se règle avec « Modifier » ; l\'année aussi (elle s\'affiche sous le titre). ' +
-      'Préparer remet les 4 thèmes en jeu.'));
+      'Le thème d\'une chanson se règle avec « Modifier » ; l\'année, la manche et les points aussi. ' +
+      'Préparer remet les 4 thèmes en jeu. Une manche enregistrée se prépare ensuite d\'un clic (« Manche 1 », « Manche 2 »).'));
+    // Manche du conducteur (0.8.7) : remplit la fenêtre avec la manche enregistrée, ou proposée d'après les .txt.
+    const entete = el('div', 'preparer-choix-premier');
+    const mancheLigne = el('label', null, 'Manche : ');
+    const manche = el('select');
+    manche.name = 'manche';
+    manche.add(new Option('sans manche', ''));
+    for (let n = 1; n <= C.NOMBRE_MANCHES; n += 1) {
+      manche.add(new Option('Manche ' + n + ((app.emission.manches || [])[n - 1] ? ' (enregistrée)' : ''), String(n)));
+    }
+    manche.value = String(mancheDepart);
+    mancheLigne.appendChild(manche);
     // Candidat qui choisit en premier (tirage au sort), puis à tour de rôle.
-    const premierLigne = el('label', 'preparer-choix-premier', 'Choisit en premier : ');
+    const premierLigne = el('label', null, 'Choisit en premier : ');
     const premier = el('select');
     premier.name = 'premier';
     [1, 2].forEach((n) => premier.add(new Option(P.emission.nomCandidat(app.emission, n), String(n))));
-    premier.value = String(app.choix && app.choix.premier === 2 ? 2 : 1);
+    premier.value = String(premierDepart);
     premierLigne.appendChild(premier);
-    contenu.appendChild(premierLigne);
+    entete.append(mancheLigne, premierLigne);
+    contenu.appendChild(entete);
     const grille = el('div', 'preparer-choix-grille');
-    const options = (select, liste, valeur) => {
+    const options_ = (select, liste, valeur) => {
       select.textContent = '';
       select.add(new Option('(choisir)', ''));
       liste.forEach(([v, l]) => select.add(new Option(l, v)));
@@ -133,25 +199,29 @@
     const rangs = depart.map((t, i) => {
       const theme = el('select');
       theme.name = 'theme' + i;
-      options(theme, disponibles.map((d) => [d.nom, d.nom + ' (' + d.chansons.length + ' chanson' + (d.chansons.length > 1 ? 's' : '') + ')']), t.theme);
+      options_(theme, disponibles.map((d) => [d.nom, d.nom + ' (' + d.chansons.length + ' chanson' + (d.chansons.length > 1 ? 's' : '') + ')']), '');
       const chansons = [0, 1].map((j) => {
         const s = el('select');
         s.name = 'chanson' + i + '-' + j;
         return s;
       });
-      const remplirChansons = (garder) => {
+      const remplirChansons = (ids) => {
         const d = disponibles.find((x) => x.nom === theme.value);
         const liste = (d ? d.chansons : []).map((id) => [id, libelleChanson(P.emission.trouver(app.emission, id))]);
-        chansons.forEach((s, j) => options(s, liste, garder ? (t.chansons[j] || '') : (liste[j] ? liste[j][0] : '')));
+        chansons.forEach((s, j) => options_(s, liste, ids ? (ids[j] || '') : (liste[j] ? liste[j][0] : '')));
       };
-      remplirChansons(true);
-      theme.addEventListener('change', () => { remplirChansons(false); verifier(); });
       const points = el('select');
       points.name = 'points' + i;
       C.POINTS_PERMIS.forEach((n) => points.add(new Option(n + ' pts', String(n))));
-      points.value = String(t.points || C.POINTS_DEFAUT[i]);
+      const remplir = (v) => {
+        theme.value = disponibles.some((d) => d.nom === v.theme) ? v.theme : '';
+        points.value = String(v.points || C.POINTS_DEFAUT[i]);
+        remplirChansons(v.chansons || []);
+      };
+      remplir(t);
+      theme.addEventListener('change', () => { remplirChansons(null); verifier(); });
       grille.append(el('span', 'pref-libelle', 'Thème ' + (i + 1)), theme, points, chansons[0], chansons[1]);
-      return { theme, points, chansons };
+      return { theme, points, chansons, remplir };
     });
     contenu.appendChild(grille);
     const erreurs = el('p', 'preparer-choix-erreurs');
@@ -162,40 +232,67 @@
 
     const lire = () => rangs.map((r) => ({ theme: r.theme.value, points: Number(r.points.value), chansons: r.chansons.map((s) => s.value) }));
     let confirmer = null;
+    let enregistrer = null;
     function verifier() {
       const v = C.verifier(lire(), app.emission);
       erreurs.textContent = v.ok ? '' : v.erreurs.join(' ');
       avertissements.textContent = C.controlerMots(lire(), app.emission).join(' ');
       if (confirmer) confirmer.disabled = !v.ok;
+      if (enregistrer) enregistrer.disabled = !v.ok || !manche.value;
       return v.ok;
     }
     grille.addEventListener('change', verifier);
+    manche.addEventListener('change', () => {
+      if (manche.value) {
+        const m = C.prepManche(app.emission, Number(manche.value));
+        complet(m.themes).forEach((t, i) => rangs[i].remplir(t));
+        premier.value = String(m.premier);
+      }
+      verifier();
+    });
 
     const attente = P.dialogues.ouvrir({
       titre: 'Préparer le choix du thème',
       message: contenu,
-      boutons: [{ libelle: 'Annuler', valeur: false }, { libelle: 'Préparer', valeur: true, style: 'principal' }],
+      boutons: [
+        { libelle: 'Annuler', valeur: false },
+        { libelle: 'Enregistrer la manche', valeur: 'enregistrer' },
+        { libelle: 'Préparer', valeur: true, style: 'principal' }
+      ],
       defaut: true,
       annuler: false
     });
     confirmer = document.querySelector('#dialogue .actions button.principal');
+    enregistrer = Array.from(document.querySelectorAll('#dialogue .actions button')).find((b) => b.textContent === 'Enregistrer la manche');
+    if (enregistrer) enregistrer.title = 'Garder cette manche dans l\'émission, sans toucher au choix en cours';
     verifier();
-    if (!(await attente)) return;
+    const reponse = await attente;
+    if (!reponse) return;
     if (!verifier()) { // Entrée avec une erreur : rien n'est préparé, on le dit
       P.dialogues.notifier('Choix du thème non préparé : ' + erreurs.textContent, 'erreur');
       return;
     }
-    const etaitAffiche = app.choix && app.choix.etape !== 'pret';
-    app.choix = C.creer(lire(), { premier: Number(premier.value) });
-    app.noter('Choix du thème préparé', app.choix.themes.map((t) => t.nom).join(', '));
-    app.rafraichir();
-    P.dialogues.notifier(etaitAffiche ? 'Choix du thème préparé ; l\'ancien choix est retiré de l\'écran.' : 'Choix du thème préparé : « Envoyer à l\'écran » (ou T) pour le montrer.');
+    const n = Number(manche.value) || null;
+    if (n) {
+      C.enregistrerManche(app.emission, n, lire(), Number(premier.value));
+      app.noter('Manche ' + n + ' enregistrée', lire().map((t) => t.theme + ' (' + t.points + ')').join(', '));
+    }
+    if (reponse === 'enregistrer') {
+      app.rafraichir();
+      P.dialogues.notifier('Manche ' + n + ' enregistrée dans l\'émission : « Manche ' + n + ' » la prépare d\'un clic. Pensez à enregistrer l\'émission.');
+      return;
+    }
+    mettreEnPlace(app, lire(), Number(premier.value), n);
   }
 
   function installer(app) {
     const P = Paroles;
     const C = P.choixTheme;
     document.getElementById('btn-preparer-choix').addEventListener('click', () => preparer(app));
+    ['btn-manche-1', 'btn-manche-2'].forEach((id) => {
+      const b = document.getElementById(id);
+      b.addEventListener('click', () => chargerManche(app, Number(b.dataset.manche)));
+    });
     document.getElementById('btn-envoyer-choix').addEventListener('click', () => app.basculerChoix());
     document.getElementById('choix-theme').addEventListener('click', (ev) => {
       const b = ev.target.closest('button');
@@ -216,5 +313,5 @@
     });
   }
 
-  Paroles.choixThemeUI = { afficher, installer, preparer };
+  Paroles.choixThemeUI = { afficher, installer, preparer, chargerManche };
 })(typeof globalThis !== 'undefined' ? globalThis : window);

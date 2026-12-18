@@ -4,7 +4,7 @@ Application locale qui pilote l'affichage des paroles et du jeu depuis la régie
 
 La référence est le cahier des charges : [CDC_Application_Paroles.md](CDC_Application_Paroles.md).
 
-Version 0.8.6 · Édition du 17 décembre 2026. Le numéro de version est affiché en haut à gauche de l'écran opérateur ; l'historique est dans [docs/etat-avancement.md](docs/etat-avancement.md).
+Version 0.8.7 · Édition du 18 décembre 2026. Le numéro de version est affiché en haut à gauche de l'écran opérateur ; l'historique est dans [docs/etat-avancement.md](docs/etat-avancement.md).
 
 > **Version provisoire (lot 8 en cours ; lots 1 à 7 validés).** Disponible : la conduite, l'éditeur de chansons, l'import et l'export `.txt`, le défilement des lignes, les 2 écrans de sortie (prompteur et incrustation), « Noir », la saisie de la proposition, le blocage, la révélation, la correction, les scores des candidats, les jokers, « Rejouer la chanson », les préférences, les raccourcis modifiables, la sauvegarde automatique, le fichier d'émission, le journal, le mode serveur local (plusieurs postes, OBS, vMix, Stream Deck) et l'application à installer, avec les sessions partagées entre postes, l'habillage de l'incrustation (cadres, scores et noms des candidats, polices), le choix du thème et de la chanson à l'écran (manche à 4 thèmes) et l'encart des points et des mots manquants. À venir : la charte des étudiants (lot 8), la finale du conducteur de la production (lot 9, à la place de « La même chanson »).
 
@@ -99,6 +99,8 @@ Comme dans le conducteur de la production : à chaque manche, 2 candidats choisi
 
 Le panneau indique à qui c'est le tour (« Au tour de … de choisir un thème »), puis « Manche terminée » quand les 4 thèmes sont joués. « Remettre en jeu », à côté d'un thème joué, ou un **clic droit** sur ce thème le remet en jeu (erreur, ou prise à refaire ; pendant un choix en cours, revenir d'abord à l'étape des thèmes). « Étape précédente » revient d'une étape (sans touche par défaut : à mettre sur le Stream Deck ou sur une touche de votre choix). Le choix est repris après un rechargement accidentel. L'aspect et la place des cartouches se règlent dans Préférences, onglet « Habillage », éléments « Thèmes » et « Chansons ».
 
+**Manches préparées à l'avance (0.8.7).** Avant le tournage, préparez les 2 manches du conducteur : dans « Préparer… », choisissez « Manche 1 » (ou « Manche 2 ») en haut de la fenêtre. Paroles la remplit avec les chansons dont la case « Manche » (ligne `# manche:` du `.txt`) porte ce numéro, thèmes rangés par points (case « Points », ligne `# points:`). Vérifiez, corrigez si besoin, puis « Enregistrer la manche » : elle est gardée dans le fichier d'émission (pensez à « Enregistrer l'émission »). Le jour du tournage, un clic sur **« Manche 1 »** ou **« Manche 2 »** (bloc « Choix du thème », commandes Stream Deck `manche1` et `manche2`) la prépare, rien n'apparaît à l'écran avant « Envoyer à l'écran ». Si une chanson de la manche a été supprimée, la fenêtre « Préparer… » s'ouvre avec l'erreur.
+
 **Encart points et mots manquants** (demandé par la production) : « Afficher l'encart » (ou P), sous les scores, montre sur l'incrustation les points en jeu et, dessous, le nombre de mots à trouver de la chanson chargée (par exemple « 30 points / 5 mots manquants »). Un second appui le retire. Son aspect et sa place se règlent dans l'onglet « Habillage », élément « Encart points et mots ».
 
 ## Dérouler une chanson
@@ -188,6 +190,7 @@ Chaque raccourci a son bouton à l'écran. Les touches actives sont rappelées e
 | Choix du thème : thème 1 à 4, puis (thème validé) chanson 1, 2 | 1, 2, 3, 4 (rangée du haut, avec ou sans Maj, ou pavé numérique) |
 | Choix du thème : valider le thème | V |
 | Choix du thème : étape précédente | aucune (Stream Deck ou touche à choisir) |
+| Choix du thème : préparer la manche 1 / la manche 2 | aucune (Stream Deck ou touche à choisir) |
 | Ouvrir un écran de sortie | F2 |
 
 Les raccourcis ne fonctionnent pas quand on tape dans un champ (l'éditeur par exemple). Une touche maintenue enfoncée ne répète pas l'action. Dans les cases de la proposition, les touches restent fixes (Entrée, Ctrl+Entrée, Espace, Tab).
@@ -214,7 +217,7 @@ Avec l'application installée, « Créer une session partagée » fait tout cela
 
 **Stream Deck (Bitfocus Companion)**
 
-- Dans Companion, module « Generic HTTP », une requête **GET** par bouton : `http://…:8080/action/ligneSuivante`, `…/action/reveler`, etc. Actions : ligneSuivante, lignePrecedente, etapeSuivante, bloquer, reveler, corriger, chansonPrecedente, chansonSuivante, annuler, noir, scores, noms, encart (points et mots manquants) ; choix du thème : choixTheme (envoyer ou retirer), choix1, choix2, choix3, choix4 (thème, puis chanson), validerTheme, retourChoix (étape précédente). La liste complète des adresses est sur la page `http://localhost:8080/aide-serveur`.
+- Dans Companion, module « Generic HTTP », une requête **GET** par bouton : `http://…:8080/action/ligneSuivante`, `…/action/reveler`, etc. Actions : ligneSuivante, lignePrecedente, etapeSuivante, bloquer, reveler, corriger, chansonPrecedente, chansonSuivante, annuler, noir, scores, noms, encart (points et mots manquants) ; choix du thème : choixTheme (envoyer ou retirer), choix1, choix2, choix3, choix4 (thème, puis chanson), validerTheme, retourChoix (étape précédente), manche1 et manche2 (manches préparées à l'avance). La liste complète des adresses est sur la page `http://localhost:8080/aide-serveur`.
 - Une commande n'agit pas pendant qu'une fenêtre de Paroles est ouverte (confirmation, éditeur, préférences), comme une touche du clavier.
 
 **Un seul pilote**
@@ -237,6 +240,8 @@ Un fichier par chanson, en UTF-8, modifiable dans le Bloc-notes (un fichier enre
 # note: remarque libre
 # faux1: tous les matins d'hiver que le premier bateau
 # faux2: toutes les nuits d'automne que le petit navire
+# manche: 1
+# points: 40
 
 Sur le quai, les mouettes se disputent le matin
 Moi j'attends sur le banc [tous les soirs d'été]
@@ -244,7 +249,7 @@ Moi j'attends sur le banc [tous les soirs d'été]
 Mais le ferry s'en va, et je reste là
 ```
 
-- Seul `titre` est obligatoire. `theme` classe la chanson dans la conduite. `annee` (facultative) s'affiche sous le titre au choix du thème. Le candidat et les points ne s'écrivent pas dans le fichier : ils se choisissent au moment de jouer. Les anciennes lignes `candidat`, `categorie` et `mode` sont ignorées.
+- Seul `titre` est obligatoire. `theme` classe la chanson dans la conduite. `annee` (facultative) s'affiche sous le titre au choix du thème. `manche` (1 ou 2) et `points` (10 à 50), facultatives, servent aux manches préparées à l'avance (0.8.7). Le candidat et les points en jeu se choisissent au moment de jouer. Les anciennes lignes `candidat`, `categorie` et `mode` sont ignorées.
 - Les mots à trouver sont entre crochets. Une chanson peut avoir plusieurs passages à trou, séparés par des lignes en clair : tous les mots cachés forment une seule proposition. Un crochet se ferme sur la même ligne et entoure des mots entiers.
 - `faux1` et `faux2` (pour le joker « 3 propositions ») doivent avoir exactement le même nombre de mots que l'ensemble des mots à trouver (tous passages compris).
 - Le détail complet est dans la section 4.2 du cahier des charges.

@@ -5,6 +5,7 @@
  * Format (UTF-8, éditable dans le Bloc-notes) :
  *   # titre: Titre de la chanson        (obligatoire)
  *   # artiste: ...   # annee: ...   # theme: ...   # note: ...   # faux1: ...   # faux2: ...
+ *   # manche: 1   # points: 20      (facultatifs, 0.8.7 : manches préparées à l'avance)
  *
  *   Une ligne de paroles par ligne affichée
  *   Et je chante [ces mots à trouver]
@@ -83,6 +84,14 @@
         case 'faux2':
           champs[cle] = valeur;
           break;
+        case 'manche':
+          if (chanson.lireManche(valeur)) champs.manche = valeur;
+          else if (valeur) ajouter(avertissements, numero, 'manche « ' + valeur + ' » ignorée (attendu : 1 ou 2)');
+          break;
+        case 'points':
+          if (chanson.lirePointsChanson(valeur)) champs.points = valeur;
+          else if (valeur) ajouter(avertissements, numero, 'points « ' + valeur + ' » ignorés (attendu : 10, 20, 30, 40 ou 50)');
+          break;
         default:
           if (ANCIENNES_CLES.indexOf(cle) >= 0) break; // ancienne information : ignorée sans message
           ajouter(avertissements, numero, 'information inconnue « ' + corps.slice(0, deuxPoints).trim() + ' », ignorée');
@@ -133,6 +142,8 @@
     facultatif('note', chanson.note);
     facultatif('faux1', chanson.faux1);
     facultatif('faux2', chanson.faux2);
+    facultatif('manche', chanson.manche);
+    facultatif('points', chanson.points);
     lignes.push('');
     chanson.lignes.forEach((ligne) => lignes.push(Paroles.chanson.ecrireLigne(ligne.mots)));
 

@@ -2,7 +2,26 @@
 
 Journal des versions livrées, la plus récente en tête (protocole de livraison, étape 3). Chaque version est construite et testée par la CI ; elle n'est « validée » qu'une fois essayée par Hervé.
 
-## Situation actuelle : 0.8.6
+## Situation actuelle : 0.8.7
+
+Livrée le 18 décembre 2026. Lot 8, huitième partie : manches préparées à l'avance.
+
+**Ce qui change**
+
+- **Manches préparées à l'avance** : dans « Préparer… », la case « Manche » remplit la fenêtre avec la manche 1 ou 2, proposée d'après les chansons (thèmes rangés par points) ; « Enregistrer la manche » la garde dans le fichier d'émission. Le jour du tournage, les boutons **« Manche 1 »** et **« Manche 2 »** du bloc « Choix du thème » la préparent d'un clic (commandes Stream Deck `manche1` et `manche2`).
+- Chansons : cases **« Manche »** et **« Points »** dans l'éditeur, lignes `# manche:` et `# points:` dans les `.txt` (facultatives).
+- Hors dépôt : les 18 chansons de la production régénérées avec ces deux lignes.
+- Cahier des charges : décisions du jour sur les images de Fred (4e cartouche plus haut : oubli ; thème choisi de la même taille que les autres ; Fred aligne caméras, noms et scores sur tous ses écrans et fournit le bandeau des paroles et l'encart).
+
+**Pourquoi** : choix d'Hervé du 18 décembre 2026 parmi les pistes « en attendant » les réponses de la production : moins de manipulations le jour du tournage.
+
+**Ce qui reste ouvert**
+
+- Réponses de la production (jokers et 2e fausses propositions, mots exacts, finale).
+- Maquettes adaptées de Fred et sa police ; positions définitives de l'habillage.
+- Lot 9 : la finale du conducteur.
+
+## Version 0.8.6
 
 Livrée le 17 décembre 2026. Lot 8, septième partie : thème joué remis en jeu par un clic droit.
 

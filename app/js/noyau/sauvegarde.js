@@ -42,6 +42,9 @@
     em.ajustements = source.ajustements && typeof source.ajustements === 'object' ? copie(source.ajustements) : {};
     em.jokersGardes = source.jokersGardes && typeof source.jokersGardes === 'object' ? copie(source.jokersGardes) : {};
     if (source.enJeu) E.definirEnJeu(em, source.enJeu);
+    if (Paroles.choixTheme && Array.isArray(source.manches)) {
+      em.manches = em.manches.map((m, i) => Paroles.choixTheme.normaliserManche(source.manches[i]));
+    }
     return em;
   }
 

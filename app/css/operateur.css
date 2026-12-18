@@ -224,6 +224,7 @@ body.operateur { display: flex; flex-direction: column; height: 100vh; overflow:
 .champ > span { font-size: 13px; color: var(--texte-2); }
 .champ .obligatoire { color: var(--antenne); }
 .champ-radio { display: flex; gap: 14px; padding-top: 2px; }
+.champ-double { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .champ-radio label { display: flex; align-items: center; gap: 6px; }
 .champ textarea { resize: vertical; min-height: 56px; }
 .etat-champ { font-size: 13px; min-height: 18px; }

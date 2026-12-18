@@ -14,6 +14,8 @@
  *     suivi: { idChanson: { etat: 'a_venir' | 'en_cours' | 'jouee', resultat: null,
  *              candidat, categorie, points (notés quand le résultat est révélé) } },
  *     ajustements: { numeroCandidat: points ajoutés ou retirés à la main },
+ *     manches: [manche 1, manche 2]  manches préparées à l'avance (0.8.7) :
+ *              { themes: [{ theme, points, chansons: [id, id] }] × 4, premier } ou null
  *     jokersGardes: { numeroCandidat: { deuxMots, troisPropositions } }  jokers
  *                   consommés sur des chansons rejouées avec « Garder les jokers »
  *   }
@@ -50,7 +52,8 @@
       chansons: [],
       suivi: {},
       ajustements: {},
-      jokersGardes: {}
+      jokersGardes: {},
+      manches: [null, null] // manches préparées à l'avance (0.8.7) : { themes, premier } ou null
     };
   }
 

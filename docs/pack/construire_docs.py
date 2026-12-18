@@ -211,10 +211,11 @@ def histoire_mode_d_emploi(captures):
           P('Un fichier par chanson, en UTF-8, modifiable dans le Bloc-notes (un fichier ANSI ou Mac Roman, ancien format Mac, est converti avec un avertissement). Seul « titre » est obligatoire. Les mots à '
             'trouver sont entre crochets, fermés sur la même ligne et autour de mots entiers. « faux1 » et « faux2 » '
             'doivent avoir exactement le même nombre de mots que l\'ensemble des mots à trouver. Une ligne sans crochet entre '
-            'deux lignes à crochets sépare deux passages à trou.'),
+            'deux lignes à crochets sépare deux passages à trou. « manche » (1 ou 2) et « points » (10 à 50), facultatives, '
+            'servent aux manches préparées à l\'avance (chapitre 7.4).'),
           P('<font face="Mono" size="7.6"># titre: Le café du port<br/># artiste: Les Marées Basses<br/># annee: 1987<br/>'
             '# theme: Chansons de bord de mer<br/># faux1: tous les matins d\'hiver que le premier bateau<br/>'
-            '# faux2: toutes les nuits d\'automne que le petit navire<br/><br/>'
+            '# faux2: toutes les nuits d\'automne que le petit navire<br/># manche: 1<br/># points: 40<br/><br/>'
             'Moi j\'attends sur le banc [tous les soirs d\'été]<br/>[Que le dernier ferry] me ramène à toi</font>', 'code')]
 
     # 6. Écrans de sortie ---------------------------------------------------
@@ -330,7 +331,12 @@ def histoire_mode_d_emploi(captures):
     ], [13, 21, 11, 55], premiere_gras=True)]
     h += [P('Dans « Préparer… », Paroles compare le nombre de mots à trouver de chaque chanson à la table de la production '
             '(20 points : 3 mots, 30 : 5, 40 : 6, 50 : 8) et l\'indique en orange, sans bloquer. « Remettre en jeu », ou un clic droit sur le thème, rend un thème '
-            'marqué joué par erreur.')]
+            'marqué joué par erreur.'),
+          P('<b>Manches préparées à l\'avance.</b> Avant le tournage, dans « Préparer… », choisir « Manche 1 » ou « Manche 2 » en haut '
+            'de la fenêtre : Paroles la remplit avec les chansons de cette manche (case « Manche » de l\'éditeur, ligne « # manche: » du '
+            '.txt), thèmes rangés par points (case « Points », « # points: »). Vérifier, puis « Enregistrer la manche » : elle est gardée '
+            'dans le fichier d\'émission. Le jour J, les boutons <b>Manche 1</b> et <b>Manche 2</b> du bloc « Choix du thème » '
+            '(commandes <b>manche1</b> et <b>manche2</b>) la préparent d\'un clic ; une manche devenue impossible ouvre « Préparer… » avec l\'erreur.')]
     h += fig('preparer-choix', 'fenêtre « Préparer le choix du thème » : 4 thèmes, leurs points, premier candidat', hauteur_max=210)
     h += fig('sortie-incrustation-choix-themes', 'incrustation : thème 2 désigné, les autres atténués (cadre d\'essai)', hauteur_max=170)
     h += fig('sortie-incrustation-choix', 'incrustation : thème validé, monté à sa place, et les 2 chansons', hauteur_max=170)
@@ -475,6 +481,7 @@ def histoire_mode_d_emploi(captures):
               ['encart', 'Encart des points et des mots manquants : afficher ou retirer', 'Afficher l\'encart'],
               ['validerTheme', 'Valider le thème désigné', 'Valider le thème'],
               ['retourChoix', 'Choix du thème : étape précédente', 'Étape précédente'],
+              ['manche1 / manche2', 'Préparer la manche 1 ou 2 enregistrée (ou proposée)', 'Manche 1, Manche 2'],
           ], [32, 40, 28], premiere_gras=True)]
     h += puces([
         'Une commande n\'agit pas pendant qu\'une fenêtre de l\'écran opérateur est ouverte (confirmation, éditeur, préférences), comme une touche du clavier.',
@@ -507,6 +514,7 @@ def histoire_mode_d_emploi(captures):
               ['Encart des points et des mots manquants', 'P'],
               ['Choix du thème : valider le thème', 'V'],
               ['Choix du thème : étape précédente', 'aucune (à choisir)'],
+              ['Choix du thème : préparer la manche 1 / la manche 2', 'aucune (à choisir)'],
               ['Ouvrir un écran de sortie', 'F2'],
           ], [68, 32])]
     h += puces([
@@ -731,6 +739,7 @@ def histoire_protocole():
         ('T, puis 2, puis V.', 'Les 4 thèmes un par un ; le 2e en surbrillance, les autres atténués ; il clignote, monte, les 2 chansons arrivent (titre, artiste - année).'),
         ('Clic sur une chanson, puis Afficher le titre.', 'Chanson en surbrillance et chargée ; « En jeu » montre le candidat du tour et les points du thème ; le choix quitte l\'écran au titre.'),
         ('Touche P, puis P.', 'Encart « points » et « mots manquants » sur l\'incrustation, puis retiré.'),
+        ('Importer les .txt avec « # manche: » et « # points: ». Préparer…, Manche : « Manche 2 », Enregistrer la manche ; puis bouton « Manche 2 ».', 'Fenêtre remplie avec les 4 thèmes de la manche 2, rangés par points ; enregistrée ; le bouton la prépare d\'un clic, rien à l\'écran.'),
         ('Après la chanson : T pour retirer le choix, puis T.', 'Le thème joué est grisé et refusé ; « Au tour de » l\'autre candidat ; « Remettre en jeu » ou un clic droit le rend.'),
         ('Sur le PC de diffusion : regarder les animations du choix sur l\'incrustation et le prompteur.', 'Animations fluides ; prompteur lisible en noir et blanc.'),
     ])
@@ -794,7 +803,7 @@ def histoire_protocole():
     h += pr.tests('L', [
         ('Companion, Generic HTTP : bouton GET …/action/ligneSuivante.', 'La ligne avance, Paroles n\'étant pas au premier plan.'),
         ('Boutons etapeSuivante, bloquer, reveler, corriger.', 'Chaque étape se déclenche dans l\'ordre.'),
-        ('Boutons choixTheme, choix2, validerTheme, choix1, encart, retourChoix.', 'Choix du thème piloté depuis le Stream Deck, comme au clavier.'),
+        ('Boutons manche1, choixTheme, choix2, validerTheme, choix1, encart, retourChoix.', 'Choix du thème piloté depuis le Stream Deck, comme au clavier.'),
         ('Boutons annuler, noir, scores, noms, chansonSuivante.', 'Effets conformes au tableau du mode d\'emploi (chapitre 14).'),
         ('Commande pendant qu\'une fenêtre est ouverte (Préférences).', 'Aucune action.'),
         ('Commande sans écran opérateur pilote (hôte fermé).', 'Erreur explicite côté Companion, rien ne plante.'),

@@ -31,6 +31,8 @@
 
   const NOMBRE_THEMES = 4;
   const NOMBRE_CHANSONS = 2;
+  /* Manches préparées à l'avance (conducteur de la production, 0.8.7). */
+  const NOMBRE_MANCHES = 2;
   /* Points proposés par défaut, dans l'ordre des thèmes (dossier de la production). */
   const POINTS_DEFAUT = [20, 30, 40, 50];
   const POINTS_PERMIS = [10, 20, 30, 40, 50];
@@ -41,6 +43,12 @@
   function lirePoints(v) {
     const n = Number(v);
     return POINTS_PERMIS.indexOf(n) >= 0 ? n : null;
+  }
+
+  /** Numéro de manche (1 ou 2), ou null. */
+  function lireNumeroManche(v) {
+    const n = Number(v);
+    return Number.isInteger(n) && n >= 1 && n <= NOMBRE_MANCHES ? n : null;
   }
 
   /** Thèmes de la conduite, avec leurs chansons dans l'ordre de la conduite. */
@@ -58,6 +66,55 @@
       .filter((t) => t.chansons.length >= NOMBRE_CHANSONS)
       .slice(0, NOMBRE_THEMES)
       .map((t, i) => ({ theme: t.nom, points: POINTS_DEFAUT[i], chansons: t.chansons.slice(0, NOMBRE_CHANSONS) }));
+  }
+
+  /**
+   * Préparation proposée pour une manche (0.8.7) : les thèmes des chansons
+   * de cette manche (clé « manche » du .txt), rangés par points croissants
+   * (points des chansons, sinon selon leur place), avec leurs 2 premières
+   * chansons dans l'ordre de la conduite ; 4 thèmes au plus.
+   */
+  function proposerManche(em, n) {
+    const manche = String(n);
+    const E = Paroles.emission;
+    const themes = E.themes(em).map((nom) => {
+      const ids = E.ordreAffiche(em, nom).filter((id) => E.trouver(em, id).manche === manche);
+      const points = ids.map((id) => lirePoints(E.trouver(em, id).points)).find((p) => p !== null);
+      return { theme: nom, points: points === undefined ? null : points, chansons: ids.slice(0, NOMBRE_CHANSONS) };
+    }).filter((t) => t.chansons.length > 0);
+    // Ordre : par points (les thèmes sans points après), puis ordre alphabétique (stable).
+    themes.sort((a, b) => (a.points === null ? 99 : a.points) - (b.points === null ? 99 : b.points));
+    return themes.slice(0, NOMBRE_THEMES).map((t, i) => ({ theme: t.theme, points: t.points === null ? POINTS_DEFAUT[i] : t.points, chansons: t.chansons }));
+  }
+
+  /** Préparation d'une manche relue (fichier, mémoire), ou null si elle est abîmée. */
+  function normaliserManche(source) {
+    if (!source || typeof source !== 'object' || !Array.isArray(source.themes) || source.themes.length !== NOMBRE_THEMES) return null;
+    const themes = source.themes.map((t) => (t && typeof t === 'object' ? {
+      theme: String(t.theme == null ? '' : t.theme).trim(),
+      points: lirePoints(t.points),
+      chansons: Array.isArray(t.chansons) ? t.chansons.slice(0, NOMBRE_CHANSONS).map((id) => String(id || '')) : []
+    } : null));
+    if (themes.some((t) => !t || !t.theme || t.points === null || t.chansons.length !== NOMBRE_CHANSONS)) return null;
+    if (source.premier !== 1 && source.premier !== 2) return null;
+    return { themes, premier: source.premier };
+  }
+
+  /**
+   * Préparation d'une manche (1 ou 2) : celle enregistrée dans l'émission,
+   * sinon la proposition. Rend une copie : { themes, premier, enregistree }.
+   */
+  function prepManche(em, n) {
+    const enregistree = (em.manches || [])[n - 1];
+    if (enregistree) return { themes: JSON.parse(JSON.stringify(enregistree.themes)), premier: enregistree.premier, enregistree: true };
+    return { themes: proposerManche(em, n), premier: 1, enregistree: false };
+  }
+
+  /** Enregistre la préparation d'une manche dans l'émission (copie). */
+  function enregistrerManche(em, n, prep, premier) {
+    if (!Array.isArray(em.manches)) em.manches = [null, null];
+    em.manches[n - 1] = normaliserManche({ themes: JSON.parse(JSON.stringify(prep)), premier: Number(premier) === 2 ? 2 : 1 });
+    return em.manches[n - 1];
   }
 
   /**
@@ -119,6 +176,7 @@
         chansons: t.chansons.slice(0, NOMBRE_CHANSONS)
       })),
       premier: o.premier === 2 || o.premier === '2' ? 2 : 1,
+      manche: lireNumeroManche(o.manche), // manche préparée d'où vient le choix (0.8.7), ou null
       joues: [],
       etape: 'pret',
       designe: null,
@@ -251,7 +309,7 @@
     if (designe === null && ETAPES.indexOf(etape) >= 2) etape = 'themes';
     if (chanson === null && etape === 'chanson') etape = 'valide';
     return {
-      themes, premier: s.premier === 2 ? 2 : 1, joues, etape,
+      themes, premier: s.premier === 2 ? 2 : 1, manche: lireNumeroManche(s.manche), joues, etape,
       designe: etape === 'pret' || etape === 'themes' ? null : designe, chanson: etape === 'chanson' ? chanson : null
     };
   }
@@ -262,8 +320,8 @@
   }
 
   Paroles.choixTheme = {
-    NOMBRE_THEMES, NOMBRE_CHANSONS, POINTS_DEFAUT, POINTS_PERMIS, MOTS_PAR_POINTS,
-    themesDisponibles, proposer, verifier, controlerMots, creer, normaliser, possible, appliquer, actionDuNumero,
+    NOMBRE_THEMES, NOMBRE_CHANSONS, NOMBRE_MANCHES, POINTS_DEFAUT, POINTS_PERMIS, MOTS_PAR_POINTS,
+    themesDisponibles, proposer, proposerManche, normaliserManche, prepManche, enregistrerManche, verifier, controlerMots, creer, normaliser, possible, appliquer, actionDuNumero,
     pointsDuTheme, candidatDuTour, mancheTerminee, chansonChoisie, pourEcran, sousTitre
   };
 })(typeof globalThis !== 'undefined' ? globalThis : window);

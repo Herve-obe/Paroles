@@ -38,6 +38,8 @@
     { action: 'choix4', libelle: 'Choix du thème : thème 4', touches: ['4', "'"] },
     { action: 'validerTheme', libelle: 'Choix du thème : valider le thème désigné', touches: ['V'] },
     { action: 'retourChoix', libelle: 'Choix du thème : étape précédente', touches: [] },
+    { action: 'manche1', libelle: 'Choix du thème : préparer la manche 1 (préparée à l\'avance)', touches: [] },
+    { action: 'manche2', libelle: 'Choix du thème : préparer la manche 2 (préparée à l\'avance)', touches: [] },
     { action: 'ouvrirEcran', libelle: 'Ouvrir un écran de sortie', touches: ['F2'] }
   ];
 

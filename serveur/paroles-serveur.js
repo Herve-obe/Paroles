@@ -34,7 +34,7 @@ const os = require('node:os');
 const ACTIONS = [
   'ligneSuivante', 'lignePrecedente', 'etapeSuivante', 'bloquer', 'reveler', 'corriger',
   'chansonPrecedente', 'chansonSuivante', 'annuler', 'noir', 'scores', 'noms', 'encart',
-  'choixTheme', 'choix1', 'choix2', 'choix3', 'choix4', 'validerTheme', 'retourChoix'
+  'choixTheme', 'choix1', 'choix2', 'choix3', 'choix4', 'validerTheme', 'retourChoix', 'manche1', 'manche2'
 ];
 
 const TYPES = {

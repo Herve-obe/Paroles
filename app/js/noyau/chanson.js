@@ -56,6 +56,18 @@
    * Crée une chanson complète à partir de champs (les absents prennent
    * leur valeur par défaut).
    */
+  /** Manche d'une chanson : '1' à '9', sinon '' (0.8.7). */
+  function lireManche(v) {
+    const t = texte(v);
+    return /^[1-9]$/.test(t) ? t : '';
+  }
+
+  /** Points d'une chanson (ceux de son thème) : '10', '20', '30', '40' ou '50', sinon '' (0.8.7). */
+  function lirePointsChanson(v) {
+    const t = texte(v);
+    return ['10', '20', '30', '40', '50'].indexOf(t) >= 0 ? t : '';
+  }
+
   function creer(champs) {
     const c = champs || {};
     return {
@@ -64,6 +76,8 @@
       artiste: texte(c.artiste),
       annee: texte(c.annee),
       theme: texte(c.theme),
+      manche: lireManche(c.manche),     // manche de la production, '1' ou '2' (0.8.7) ; '' si aucune
+      points: lirePointsChanson(c.points), // points de son thème, '10' à '50' (0.8.7) ; '' si aucun
       note: texte(c.note),
       faux1: texte(c.faux1),
       faux2: texte(c.faux2),
@@ -414,6 +428,8 @@
     CANDIDAT_MAX,
     categorie,
     creer,
+    lireManche,
+    lirePointsChanson,
     analyserLigne,
     analyserParoles,
     analyserTexte,

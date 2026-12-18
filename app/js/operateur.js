@@ -531,6 +531,10 @@
         case 'retourChoix':
           app.actionChoix({ type: 'retour' });
           break;
+        case 'manche1':
+        case 'manche2':
+          P.choixThemeUI.chargerManche(app, action === 'manche1' ? 1 : 2);
+          break;
         case 'ouvrirEcran':
           P.sorties.ouvrir();
           break;
