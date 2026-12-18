@@ -4,9 +4,9 @@ Application locale qui pilote l'affichage des paroles et du jeu depuis la régie
 
 La référence est le cahier des charges : [CDC_Application_Paroles.md](CDC_Application_Paroles.md).
 
-Version 0.8.7 · Édition du 18 décembre 2026. Le numéro de version est affiché en haut à gauche de l'écran opérateur ; l'historique est dans [docs/etat-avancement.md](docs/etat-avancement.md).
+Version 0.9.0 · Édition du 18 décembre 2026. Le numéro de version est affiché en haut à gauche de l'écran opérateur ; l'historique est dans [docs/etat-avancement.md](docs/etat-avancement.md).
 
-> **Version provisoire (lot 8 en cours ; lots 1 à 7 validés).** Disponible : la conduite, l'éditeur de chansons, l'import et l'export `.txt`, le défilement des lignes, les 2 écrans de sortie (prompteur et incrustation), « Noir », la saisie de la proposition, le blocage, la révélation, la correction, les scores des candidats, les jokers, « Rejouer la chanson », les préférences, les raccourcis modifiables, la sauvegarde automatique, le fichier d'émission, le journal, le mode serveur local (plusieurs postes, OBS, vMix, Stream Deck) et l'application à installer, avec les sessions partagées entre postes, l'habillage de l'incrustation (cadres, scores et noms des candidats, polices), le choix du thème et de la chanson à l'écran (manche à 4 thèmes) et l'encart des points et des mots manquants. À venir : la charte des étudiants (lot 8), la finale du conducteur de la production (lot 9, à la place de « La même chanson »).
+> **Version provisoire (lots 8 et 9 en cours ; lots 1 à 7 validés).** Disponible : la conduite, l'éditeur de chansons, l'import et l'export `.txt`, le défilement des lignes, les 2 écrans de sortie (prompteur et incrustation), « Noir », la saisie de la proposition, le blocage, la révélation, la correction, les scores des candidats, les jokers, « Rejouer la chanson », les préférences, les raccourcis modifiables, la sauvegarde automatique, le fichier d'émission, le journal, le mode serveur local (plusieurs postes, OBS, vMix, Stream Deck) et l'application à installer, avec les sessions partagées entre postes, l'habillage de l'incrustation (cadres, scores et noms des candidats, polices), le choix du thème et de la chanson à l'écran (manche à 4 thèmes) et l'encart des points et des mots manquants. Nouveau : la finale du conducteur de la production (lot 9, à la place de « La même chanson ») et les 4 candidats, 2 par manche ; ses réglages attendent les réponses de la production. À venir : la charte des étudiants (lot 8).
 
 ## Télécharger la dernière version
 
@@ -78,7 +78,7 @@ Par défaut, l'écran 1 est le **prompteur** (fond noir, gros caractères, la li
 - **Exporter la chanson** : enregistre le `.txt` de la chanson sélectionnée (Chrome et Edge ouvrent une fenêtre « Enregistrer sous »).
 - **Conduite** : les chansons sont classées automatiquement par **thème** (le `# theme:` du fichier), thèmes par ordre alphabétique, chansons sans thème à la fin. Le menu « Thème » filtre l'affichage. Un clic sélectionne une chanson ; « Modifier », « Supprimer » agissent sur elle ; « Monter » et « Descendre » changent son ordre à l'intérieur de son thème.
 - **Sélection de plusieurs chansons** : comme dans l'Explorateur Windows, un clic sélectionne une chanson, **Maj+clic** ajoute toutes les chansons entre la dernière cliquée et celle-ci, **Ctrl+clic** ajoute ou retire une chanson. « Supprimer (n) » les retire toutes (après confirmation) ; « Exporter les n chansons » écrit un `.txt` par chanson dans le dossier que vous choisissez (un fichier déjà présent n'est remplacé qu'après confirmation). « Modifier », « Charger », « Monter » et « Descendre » ne marchent que sur une seule chanson.
-- **En jeu : candidat et points** : en haut de la conduite, choisissez d'abord le candidat et les points (10 à 50 ou La même chanson ; 10 points au départ), puis chargez la chanson à jouer. Pour « La même chanson », tapez la valeur dans la case **« Valeur »** qui apparaît. Quand le résultat est révélé, la chanson garde ce candidat et ces points (affichés dans la conduite).
+- **En jeu : candidat et points** : en haut de la conduite, choisissez d'abord le candidat et les points (10 à 50 ou Finale ; 10 points au départ), puis chargez la chanson à jouer. Pour « Finale », tapez la valeur dans la case **« Valeur »** qui apparaît (« La même chanson » n'existe plus depuis la 0.9.0 : la finale la remplace). Quand le résultat est révélé, la chanson garde ce candidat et ces points (affichés dans la conduite).
 
 ## Scores
 
@@ -86,6 +86,18 @@ Par défaut, l'écran 1 est le **prompteur** (fond noir, gros caractères, la li
 - **Scores et noms à l'antenne** (0.8.2) : « Afficher les scores » (ou S) et « Afficher les noms » (ou N), sous les scores de la conduite, montrent chacun de leur côté les cadres des scores et les cartouches des noms des candidats sur l'écran d'incrustation, par-dessus le reste, sans cacher les paroles. Un second appui les retire ; ils restent à l'antenne tant que vous ne les retirez pas. Sur le prompteur, les scores (un candidat par ligne, avec ses points) ne remplacent qu'un écran vide ou le titre, jamais les paroles du candidat. Pendant ce temps, l'écran opérateur affiche « Scores à l'antenne », « Noms à l'antenne ». Leur aspect et leur place se règlent dans Préférences, onglet « Habillage ».
 - **« Candidats et scores… »** : noms et nombre de candidats (1 à 4), score de chacun, **ajustement** à la main (par exemple `-5` ou `10`), jokers restants, **« Réinitialiser les jokers »** (scores gardés) et **« Remettre les scores à zéro »** (après la générale, par exemple : avec confirmation, tous les résultats sont effacés, les chansons redeviennent « à venir » et les jokers sont rendus).
 - Recharger une chanson déjà jouée ne change pas son résultat tant qu'elle n'a pas recommencé.
+- **4 candidats, 2 par manche** (0.9.0, conducteur de la production) : manche 1 avec les candidats 1 et 2, manche 2 avec les candidats 3 et 4. À l'écran, seuls les scores et les noms des **2 candidats de la manche** apparaissent (à gauche, puis à droite) ; ils choisissent les thèmes à tour de rôle. « Manche 1 », « Manche 2 » et « Commencer la finale » les règlent tout seuls ; avec plus de 2 candidats, la case **« À l'écran »** du bloc « Scores » les montre et permet de les changer à la main (leurs noms sont soulignés dans les scores).
+
+## Finale (0.9.0)
+
+Comme dans le conducteur : une **chanson imposée** ; les 2 finalistes sont les gagnants des 2 manches ; celui qui a le plus de points commence (égalité : tirage au sort) ; le second ne chante que si le premier n'a pas assez de points pour gagner. En attendant la règle exacte de la production, **c'est vous qui décidez** si le second chante. Bloc **« Finale »** de la conduite, sous « Choix du thème » :
+
+1. **« Préparer la finale… »** : la chanson imposée (Paroles propose la première du thème « Finale »), les 2 finalistes dans l'ordre de passage (proposés d'après les scores ; « Inverser l'ordre » après un tirage au sort), la **valeur de la finale** (points d'une bonne réponse) et la case **« Garder les points des manches »** (décochée : à l'écran, seulement les points de la finale ; les totaux de la conduite restent complets). La valeur et cette case attendent la réponse de la production : réglez-les ici, sans nouvelle version. La finale est gardée dans le fichier d'émission.
+2. **« Commencer la finale »** (Stream Deck `finale`) : la chanson imposée est chargée, le 1er finaliste est « En jeu » avec « Finale » à la valeur choisie, et les finalistes passent à l'écran. Déroulez ensuite la chanson comme d'habitude.
+3. Après le résultat du 1er : **« Faire chanter le 2e finaliste »** (Stream Deck `finaleSecond`) : le résultat du 1er est gardé (points et jokers consommés), la même chanson repart du début, sans sa proposition, pour le 2e finaliste. Ou directement :
+4. **« Terminer la finale »** (Stream Deck `finaleFin`) : les résultats sont notés au journal.
+
+Une ligne sous les boutons résume la finale (chanson, finalistes, valeur, étape, résultats). « Recommencer la finale » demande confirmation et efface ses résultats.
 
 ## Choix du thème et de la chanson (manche à 4 thèmes, 0.8.5)
 
@@ -191,6 +203,7 @@ Chaque raccourci a son bouton à l'écran. Les touches actives sont rappelées e
 | Choix du thème : valider le thème | V |
 | Choix du thème : étape précédente | aucune (Stream Deck ou touche à choisir) |
 | Choix du thème : préparer la manche 1 / la manche 2 | aucune (Stream Deck ou touche à choisir) |
+| Finale : commencer, faire chanter le 2e finaliste, terminer | aucune (Stream Deck ou touche à choisir) |
 | Ouvrir un écran de sortie | F2 |
 
 Les raccourcis ne fonctionnent pas quand on tape dans un champ (l'éditeur par exemple). Une touche maintenue enfoncée ne répète pas l'action. Dans les cases de la proposition, les touches restent fixes (Entrée, Ctrl+Entrée, Espace, Tab).
@@ -217,7 +230,7 @@ Avec l'application installée, « Créer une session partagée » fait tout cela
 
 **Stream Deck (Bitfocus Companion)**
 
-- Dans Companion, module « Generic HTTP », une requête **GET** par bouton : `http://…:8080/action/ligneSuivante`, `…/action/reveler`, etc. Actions : ligneSuivante, lignePrecedente, etapeSuivante, bloquer, reveler, corriger, chansonPrecedente, chansonSuivante, annuler, noir, scores, noms, encart (points et mots manquants) ; choix du thème : choixTheme (envoyer ou retirer), choix1, choix2, choix3, choix4 (thème, puis chanson), validerTheme, retourChoix (étape précédente), manche1 et manche2 (manches préparées à l'avance). La liste complète des adresses est sur la page `http://localhost:8080/aide-serveur`.
+- Dans Companion, module « Generic HTTP », une requête **GET** par bouton : `http://…:8080/action/ligneSuivante`, `…/action/reveler`, etc. Actions : ligneSuivante, lignePrecedente, etapeSuivante, bloquer, reveler, corriger, chansonPrecedente, chansonSuivante, annuler, noir, scores, noms, encart (points et mots manquants) ; choix du thème : choixTheme (envoyer ou retirer), choix1, choix2, choix3, choix4 (thème, puis chanson), validerTheme, retourChoix (étape précédente), manche1 et manche2 (manches préparées à l'avance) ; finale : finale (commencer), finaleSecond (2e finaliste), finaleFin (terminer). La liste complète des adresses est sur la page `http://localhost:8080/aide-serveur`.
 - Une commande n'agit pas pendant qu'une fenêtre de Paroles est ouverte (confirmation, éditeur, préférences), comme une touche du clavier.
 
 **Un seul pilote**

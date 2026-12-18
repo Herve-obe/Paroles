@@ -203,6 +203,19 @@ async function principal() {
   await capturer(ecrans[1], 'sortie-incrustation-encart');
   await op.keyboard.press('p');
 
+  // Finale (lot 9) : fenêtre « Préparer la finale », avec une chanson inventée du thème « Finale ».
+  await op.evaluate(() => {
+    Paroles.emission.ajouterChanson(Paroles.app.emission,
+      Paroles.chanson.creer({ titre: 'Le dernier refrain', artiste: 'Les Marées Basses', annee: '1991', theme: 'Finale', lignes: [] }));
+    Paroles.app.rafraichir();
+  });
+  await op.click('#btn-preparer-finale');
+  await op.waitForSelector('#dialogue:not([hidden]) .preparer-finale');
+  await op.fill('#dialogue input[name="valeur"]', '100');
+  await capturer(op, 'preparer-finale');
+  await op.click('#dialogue button:has-text("Annuler")');
+  await op.waitForSelector('#dialogue', { state: 'hidden' });
+
   await op.click('#btn-candidats');
   await op.waitForSelector('#dialogue:not([hidden])');
   await capturer(op, 'candidats-scores');

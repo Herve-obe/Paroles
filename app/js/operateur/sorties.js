@@ -73,7 +73,8 @@
       }),
       // Scores et noms des candidats, sur demande de l'opérateur (0.8.2).
       surimpression: {
-        candidats: Paroles.emission.scores(app.emission).map((s) => ({ nom: s.nom, points: s.points })),
+        // Lot 9 : seulement les 2 candidats de la manche (puis les finalistes).
+        candidats: Paroles.emission.scoresAEcran(app.emission).map((s) => ({ nom: s.nom, points: s.points })),
         scores: !!app.scoresAffiches,
         noms: !!app.nomsAffiches,
         essai: !!essai,

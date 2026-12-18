@@ -21,15 +21,17 @@
 
   const Paroles = (racine.Paroles = racine.Paroles || {});
 
-  /* Points en jeu (choisis au moment de jouer) : 10 à 50, La même chanson (valeur saisie).
-     « Finale » est retirée (décision du formateur, lot 5). */
+  /* Points en jeu (choisis au moment de jouer) : 10 à 50, Finale (valeur saisie).
+     Lot 9 (décision du 18 décembre 2026) : la finale du conducteur de la
+     production remplace « La même chanson » ; l'ancien code « meme » est lu
+     comme « finale ». */
   const CATEGORIES = [
     { code: '10', libelle: '10 points', points: 10 },
     { code: '20', libelle: '20 points', points: 20 },
     { code: '30', libelle: '30 points', points: 30 },
     { code: '40', libelle: '40 points', points: 40 },
     { code: '50', libelle: '50 points', points: 50 },
-    { code: 'meme', libelle: 'La même chanson', points: null }
+    { code: 'finale', libelle: 'Finale', points: null }
   ];
 
   const CANDIDAT_MAX = 4;
@@ -44,7 +46,8 @@
 
   /** Renvoie la catégorie correspondant à un code, ou null. */
   function categorie(code) {
-    return CATEGORIES.find((c) => c.code === code) || null;
+    const cle = code === 'meme' ? 'finale' : code; // « La même chanson » (avant le lot 9)
+    return CATEGORIES.find((c) => c.code === cle) || null;
   }
 
   /** Texte sans risque : null et undefined deviennent une chaîne vide. */

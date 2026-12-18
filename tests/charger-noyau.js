@@ -18,3 +18,4 @@ require('../app/js/noyau/journal.js');
 require('../app/js/noyau/sauvegarde.js');
 require('../app/js/noyau/affichage.js');
 require('../app/js/noyau/choix-theme.js');
+require('../app/js/noyau/finale.js');

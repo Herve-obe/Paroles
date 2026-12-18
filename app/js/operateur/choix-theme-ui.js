@@ -70,7 +70,7 @@
     const tour = el('p', 'choix-tour');
     tour.textContent = C.mancheTerminee(e)
       ? 'Manche terminée : les 4 thèmes ont été joués. « Préparer… » pour la manche suivante.'
-      : 'Au tour de ' + Paroles.emission.nomCandidat(app.emission, C.candidatDuTour(e)) + ' de choisir un thème.';
+      : 'Au tour de ' + Paroles.emission.nomCandidat(app.emission, Paroles.emission.candidatDuRang(app.emission, C.candidatDuTour(e))) + ' de choisir un thème.';
     zone.appendChild(tour);
     const themes = el('div', 'choix-theme-ligne');
     e.themes.forEach((t, i) => {
@@ -119,6 +119,8 @@
     const C = P.choixTheme;
     const etaitAffiche = app.choix && app.choix.etape !== 'pret';
     app.choix = C.creer(prep, { premier, manche });
+    // Lot 9 : manche 1 avec les candidats 1 et 2, manche 2 avec les candidats 3 et 4 (s'il y en a 4).
+    if (manche) P.emission.definirDuo(app.emission, P.emission.duoDeManche(app.emission, manche));
     const quoi = manche ? 'Manche ' + manche + ' préparée' : 'Choix du thème préparé';
     app.noter(quoi, app.choix.themes.map((t) => t.nom + ' (' + t.points + ')').join(', '));
     app.rafraichir();
@@ -184,7 +186,15 @@
     const premierLigne = el('label', null, 'Choisit en premier : ');
     const premier = el('select');
     premier.name = 'premier';
-    [1, 2].forEach((n) => premier.add(new Option(P.emission.nomCandidat(app.emission, n), String(n))));
+    // Les 2 candidats de la manche choisie (lot 9 : manche 2 avec les candidats 3 et 4).
+    const nommerPremier = () => {
+      const duo = manche.value ? P.emission.duoDeManche(app.emission, Number(manche.value)) : P.emission.duo(app.emission);
+      const valeur = premier.value || String(premierDepart);
+      premier.textContent = '';
+      [1, 2].forEach((n) => premier.add(new Option(P.emission.nomCandidat(app.emission, duo[n - 1] || n), String(n))));
+      premier.value = valeur;
+    };
+    nommerPremier();
     premier.value = String(premierDepart);
     premierLigne.appendChild(premier);
     entete.append(mancheLigne, premierLigne);
@@ -248,6 +258,7 @@
         complet(m.themes).forEach((t, i) => rangs[i].remplir(t));
         premier.value = String(m.premier);
       }
+      nommerPremier();
       verifier();
     });
 

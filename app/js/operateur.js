@@ -434,7 +434,7 @@
         if (app.courante !== id) return false; // changement de chanson refusé
         // En jeu (0.8.5) : points du thème et candidat dont c'est le tour.
         const points = C.pointsDuTheme(nouveau);
-        const candidat = C.candidatDuTour(nouveau);
+        const candidat = P.emission.candidatDuRang(app.emission, C.candidatDuTour(nouveau)); // lot 9 : candidats de la manche
         P.emission.definirEnJeu(app.emission, Object.assign(
           points ? { categorie: String(points) } : {},
           candidat <= app.emission.candidats.length ? { candidat } : {}
@@ -460,6 +460,89 @@
       };
       app.noter(notes[action.type][0], notes[action.type][1]);
       app.rafraichir();
+      return true;
+    },
+
+    /**
+     * « Commencer la finale » (lot 9) : charge la chanson imposée, met le 1er
+     * finaliste en jeu (catégorie « Finale » à la valeur choisie) et les
+     * finalistes à l'écran. Si l'opérateur refuse d'arrêter la chanson en
+     * cours, rien ne change.
+     */
+    async finaleCommencer() {
+      const F = P.finale;
+      const f = app.emission.finale;
+      if (!f) {
+        P.dialogues.notifier('Préparez d\'abord la finale (« Préparer la finale… »).', 'erreur');
+        return false;
+      }
+      if (!P.emission.trouver(app.emission, f.chanson)) {
+        P.dialogues.notifier('La chanson imposée n\'est plus dans la conduite : préparez la finale à nouveau.', 'erreur');
+        return false;
+      }
+      if (F.enCours(app.emission)) {
+        const ok = await P.dialogues.confirmer('Recommencer la finale ?',
+          'La finale a déjà commencé. La recommencer efface ses résultats (1er et 2e finalistes).', 'Recommencer la finale', 'danger');
+        if (!ok) return false;
+      }
+      if (app.courante === f.chanson) {
+        if (app.chansonEnCours()) {
+          const ok = await P.dialogues.confirmer('Commencer la finale ?',
+            'La chanson imposée est en cours : elle va repartir du début pour le 1er finaliste.', 'Commencer la finale');
+          if (!ok) return false;
+        }
+      } else {
+        await app.chargerChanson(f.chanson);
+        if (app.courante !== f.chanson) return false; // changement de chanson refusé
+      }
+      const premier = F.commencer(app.emission);
+      P.emission.definirEtat(app.emission, f.chanson, 'en_cours');
+      app.jeu = P.jeu.creer();
+      app.historique.vider();
+      if (app.choix && app.choix.etape !== 'pret') app.choix = P.choixTheme.appliquer(app.choix, { type: 'retirer' });
+      const nom = P.emission.nomCandidat(app.emission, premier);
+      app.noter('Finale commencée', nom + ' chante en premier ; finale : ' + f.valeur + ' points');
+      app.rafraichir();
+      P.dialogues.notifier('Finale : ' + nom + ' chante en premier. La chanson imposée est chargée.');
+      return true;
+    },
+
+    /** « Faire chanter le 2e finaliste » (lot 9) : la même chanson repart du début pour lui. */
+    finaleSecond() {
+      const F = P.finale;
+      if (!F.peutPasserAuSecond(app.emission)) {
+        P.dialogues.notifier('Le 2e finaliste chante après le résultat du 1er (finale commencée, résultat révélé).', 'erreur');
+        return false;
+      }
+      const id = app.emission.finale.chanson;
+      const premier = P.emission.attribution(app.emission, id);
+      const second = F.passerAuSecond(app.emission);
+      if (app.courante !== id) {
+        app.courante = id;
+        app.selection = id;
+      }
+      P.emission.definirEtat(app.emission, id, 'en_cours');
+      app.jeu = P.jeu.creer();
+      app.historique.vider();
+      const nom = P.emission.nomCandidat(app.emission, second);
+      app.noter('Finale : 2e finaliste', nom + (premier ? ' ; résultat du 1er gardé' : ''));
+      app.rafraichir();
+      P.dialogues.notifier('Finale : au tour de ' + nom + '. La chanson repart du début, sans la proposition du 1er finaliste.');
+      return true;
+    },
+
+    /** « Terminer la finale » (lot 9) : après un résultat. */
+    finaleTerminer() {
+      const F = P.finale;
+      if (!F.terminer(app.emission)) {
+        P.dialogues.notifier('La finale se termine après un résultat révélé.', 'erreur');
+        return false;
+      }
+      const texte = F.resultats(app.emission).map((r) => P.emission.nomCandidat(app.emission, r.candidat) + ' : ' +
+        (r.resultat === 'bonne' ? 'bonne réponse' : 'mauvaise réponse')).join(' ; ');
+      app.noter('Finale terminée', texte);
+      app.rafraichir();
+      P.dialogues.notifier('Finale terminée. ' + texte + '.');
       return true;
     },
 
@@ -535,6 +618,15 @@
         case 'manche2':
           P.choixThemeUI.chargerManche(app, action === 'manche1' ? 1 : 2);
           break;
+        case 'finale':
+          app.finaleCommencer();
+          break;
+        case 'finaleSecond':
+          app.finaleSecond();
+          break;
+        case 'finaleFin':
+          app.finaleTerminer();
+          break;
         case 'ouvrirEcran':
           P.sorties.ouvrir();
           break;
@@ -574,6 +666,7 @@
       boutonNoir.title = app.noir ? 'Écrans de sortie au noir : cliquez pour réafficher' : 'Vider tous les écrans de sortie';
       P.conduite.afficherScores(app);
       P.choixThemeUI.afficher(app);
+      P.finaleUI.afficher(app);
       app.afficherJokers();
       P.sorties.diffuser(app);
       P.memoire.sauvegarder(app); // sauvegarde automatique à chaque action (section 12)
@@ -594,6 +687,7 @@
   P.pilotage.installer(app);
   P.proposition.installer(app);
   P.choixThemeUI.installer(app);
+  P.finaleUI.installer(app);
   P.sorties.installer(app);
   P.raccourcis.installer({
     executer: app.executer,

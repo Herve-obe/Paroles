@@ -45,6 +45,9 @@
     if (Paroles.choixTheme && Array.isArray(source.manches)) {
       em.manches = em.manches.map((m, i) => Paroles.choixTheme.normaliserManche(source.manches[i]));
     }
+    // Lot 9 : candidats de la manche à l'écran, finale préparée.
+    if (Array.isArray(source.duo)) E.definirDuo(em, source.duo);
+    if (Paroles.finale) em.finale = Paroles.finale.normaliser(source.finale, em);
     return em;
   }
 

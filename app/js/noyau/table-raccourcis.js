@@ -40,6 +40,9 @@
     { action: 'retourChoix', libelle: 'Choix du thème : étape précédente', touches: [] },
     { action: 'manche1', libelle: 'Choix du thème : préparer la manche 1 (préparée à l\'avance)', touches: [] },
     { action: 'manche2', libelle: 'Choix du thème : préparer la manche 2 (préparée à l\'avance)', touches: [] },
+    { action: 'finale', libelle: 'Finale : commencer (1er finaliste)', touches: [] },
+    { action: 'finaleSecond', libelle: 'Finale : faire chanter le 2e finaliste', touches: [] },
+    { action: 'finaleFin', libelle: 'Finale : terminer', touches: [] },
     { action: 'ouvrirEcran', libelle: 'Ouvrir un écran de sortie', touches: ['F2'] }
   ];
 

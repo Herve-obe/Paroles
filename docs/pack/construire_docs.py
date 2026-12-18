@@ -279,7 +279,7 @@ def histoire_mode_d_emploi(captures):
     # 7. Dérouler une chanson ----------------------------------------------
     h += [PageBreak(), h1('7. Dérouler une chanson'), h2('7.1 Charger, afficher le titre, commencer')]
     h += etapes([
-        'En haut de la conduite, choisir le <b>candidat</b> et les <b>points</b> en jeu (10 à 50, ou La même chanson avec sa « Valeur »).',
+        'En haut de la conduite, choisir le <b>candidat</b> et les <b>points</b> en jeu (10 à 50, ou Finale avec sa « Valeur »).',
         'Sélectionner la chanson puis <b>Charger</b> (ou double-clic). Étape : « Chanson chargée ».',
         '<b>Afficher le titre</b> (facultatif, en fondu ; second clic : masquer), puis <b>Commencer</b> : si le titre était affiché, '
         'il disparaît en fondu et l\'écran reste sans paroles pendant l\'intro ; <b>Afficher la première ligne</b> (ou Espace) lance la ligne 1.',
@@ -347,6 +347,27 @@ def histoire_mode_d_emploi(captures):
     h += [encadre('Bon à savoir', 'Le choix et les thèmes joués sont repris après un rechargement accidentel. L\'aspect et la place des '
                   'cartouches se règlent dans Préférences, onglet Habillage, éléments « Thèmes » et « Chansons » (chapitre 6.3). L\'année '
                   'vient de la case « Année » de l\'éditeur ou de la ligne « # annee: » du .txt.', 'info')]
+
+    h += [CondPageBreak(300), h2('7.5 La finale et les 4 candidats'),
+          P('Comme dans le conducteur de la production : la manche 1 se joue avec les candidats 1 et 2, la manche 2 avec les candidats '
+            '3 et 4. À l\'écran, seuls les scores et les noms des <b>2 candidats de la manche</b> apparaissent ; « Manche 1 », « Manche 2 » '
+            'et « Commencer la finale » les règlent tout seuls, la case <b>À l\'écran</b> du bloc Scores permet de les changer à la main.'),
+          P('La finale se joue sur une <b>chanson imposée</b> (thème « Finale ») entre les gagnants des 2 manches ; celui qui a le plus '
+            'de points commence. Le second ne chante que si l\'opérateur le décide (règle exacte attendue de la production). '
+            '« Finale » remplace « La même chanson » dans les points en jeu.')]
+    h += [tableau(['Étape', 'Bouton', 'Commande', 'Effet'], [
+        ['1. Préparer', 'Préparer la finale…', '', 'Chanson imposée, finalistes dans l\'ordre de passage (proposés d\'après les scores, « Inverser '
+         'l\'ordre » après un tirage au sort), valeur de la finale, « Garder les points des manches ». Gardé dans le fichier d\'émission.'],
+        ['2. Commencer', 'Commencer la finale', 'finale', 'Chanson imposée chargée ; 1er finaliste « En jeu » avec « Finale » à la valeur choisie ; '
+         'finalistes à l\'écran. Dérouler la chanson comme d\'habitude.'],
+        ['3. Si besoin', 'Faire chanter le 2e finaliste', 'finaleSecond', 'Après le résultat du 1er : son résultat, ses points et ses jokers sont '
+         'gardés ; la même chanson repart du début pour le 2e finaliste.'],
+        ['4. Terminer', 'Terminer la finale', 'finaleFin', 'Après un résultat : la finale est close, les résultats vont au journal.'],
+    ], [13, 24, 13, 50], premiere_gras=True)]
+    h += fig('preparer-finale', 'fenêtre « Préparer la finale » : chanson imposée, finalistes, valeur', hauteur_max=210)
+    h += [encadre('En attendant la production', 'La valeur de la finale et la case « Garder les points des manches » (décochée : à l\'écran, '
+                  'seulement les points de la finale ; les totaux de la conduite restent complets) se règlent dans « Préparer la finale… », '
+                  'sans nouvelle version, dès que la production a répondu.', 'info')]
 
     # 8. Jokers -------------------------------------------------------------
     h += [PageBreak(), h1('8. Les jokers'),
@@ -482,6 +503,8 @@ def histoire_mode_d_emploi(captures):
               ['validerTheme', 'Valider le thème désigné', 'Valider le thème'],
               ['retourChoix', 'Choix du thème : étape précédente', 'Étape précédente'],
               ['manche1 / manche2', 'Préparer la manche 1 ou 2 enregistrée (ou proposée)', 'Manche 1, Manche 2'],
+              ['finale', 'Commencer la finale (1er finaliste en jeu)', 'Commencer la finale'],
+              ['finaleSecond / finaleFin', 'Faire chanter le 2e finaliste / terminer la finale', 'Faire chanter le 2e finaliste, Terminer la finale'],
           ], [32, 40, 28], premiere_gras=True)]
     h += puces([
         'Une commande n\'agit pas pendant qu\'une fenêtre de l\'écran opérateur est ouverte (confirmation, éditeur, préférences), comme une touche du clavier.',
@@ -515,6 +538,7 @@ def histoire_mode_d_emploi(captures):
               ['Choix du thème : valider le thème', 'V'],
               ['Choix du thème : étape précédente', 'aucune (à choisir)'],
               ['Choix du thème : préparer la manche 1 / la manche 2', 'aucune (à choisir)'],
+              ['Finale : commencer, 2e finaliste, terminer', 'aucune (à choisir)'],
               ['Ouvrir un écran de sortie', 'F2'],
           ], [68, 32])]
     h += puces([
@@ -728,7 +752,7 @@ def histoire_protocole():
     h += pr.titre('8. Candidats et scores')
     h += pr.tests('F', [
         ('Candidats et scores… : 3 candidats nommés.', 'Noms repris dans « En jeu », les scores et à l\'antenne.'),
-        ('Points « La même chanson », saisir une valeur, jouer.', 'Valeur saisie comptée si la réponse est juste.'),
+        ('Points « Finale », saisir une valeur, jouer.', 'Valeur saisie comptée si la réponse est juste ; « La même chanson » n\'existe plus.'),
         ('Hors chanson : Afficher les scores (S), Afficher les noms (N).', 'Incrustation : chiffre dans chaque cadre de score, noms dans leurs cartouches ; prompteur : scores en plein écran.'),
         ('Pendant une chanson : S et N, puis ligne suivante, saisie, révélation.', 'Scores et noms restent sur l\'incrustation sans cacher les paroles ; le prompteur garde ses paroles.'),
         ('S puis N une seconde fois ; Noir pendant que les cadres sont affichés.', 'Cadres retirés ; Noir coupe aussi les cadres.'),
@@ -740,6 +764,10 @@ def histoire_protocole():
         ('Clic sur une chanson, puis Afficher le titre.', 'Chanson en surbrillance et chargée ; « En jeu » montre le candidat du tour et les points du thème ; le choix quitte l\'écran au titre.'),
         ('Touche P, puis P.', 'Encart « points » et « mots manquants » sur l\'incrustation, puis retiré.'),
         ('Importer les .txt avec « # manche: » et « # points: ». Préparer…, Manche : « Manche 2 », Enregistrer la manche ; puis bouton « Manche 2 ».', 'Fenêtre remplie avec les 4 thèmes de la manche 2, rangés par points ; enregistrée ; le bouton la prépare d\'un clic, rien à l\'écran.'),
+        ('4 candidats (Candidats et scores…). Bouton « Manche 2 », Afficher les scores et les noms.', 'À l\'écran : candidats 3 et 4 seulement ; « Au tour de » l\'un d\'eux ; case « À l\'écran » sur ces 2 candidats.'),
+        ('Préparer la finale… : chanson du thème « Finale », finalistes proposés, valeur 100. Commencer la finale.', 'Le gagnant de chaque manche, le meilleur score en premier ; chanson chargée, 1er finaliste « En jeu » à 100 points, finalistes à l\'écran.'),
+        ('Finale : jouer le 1er (mauvaise réponse), Faire chanter le 2e finaliste, jouer (bonne réponse), Terminer la finale.', 'La chanson repart du début pour le 2e, sans la proposition du 1er ; 100 points au 2e ; résultats au journal.'),
+        ('Préparer la finale avec « Garder les points des manches » décoché, commencer, afficher les scores.', 'À l\'écran : seulement les points de la finale ; totaux complets dans la conduite.'),
         ('Après la chanson : T pour retirer le choix, puis T.', 'Le thème joué est grisé et refusé ; « Au tour de » l\'autre candidat ; « Remettre en jeu » ou un clic droit le rend.'),
         ('Sur le PC de diffusion : regarder les animations du choix sur l\'incrustation et le prompteur.', 'Animations fluides ; prompteur lisible en noir et blanc.'),
     ])
@@ -803,7 +831,7 @@ def histoire_protocole():
     h += pr.tests('L', [
         ('Companion, Generic HTTP : bouton GET …/action/ligneSuivante.', 'La ligne avance, Paroles n\'étant pas au premier plan.'),
         ('Boutons etapeSuivante, bloquer, reveler, corriger.', 'Chaque étape se déclenche dans l\'ordre.'),
-        ('Boutons manche1, choixTheme, choix2, validerTheme, choix1, encart, retourChoix.', 'Choix du thème piloté depuis le Stream Deck, comme au clavier.'),
+        ('Boutons manche1, choixTheme, choix2, validerTheme, choix1, encart, retourChoix, finale, finaleSecond, finaleFin.', 'Choix du thème piloté depuis le Stream Deck, comme au clavier.'),
         ('Boutons annuler, noir, scores, noms, chansonSuivante.', 'Effets conformes au tableau du mode d\'emploi (chapitre 14).'),
         ('Commande pendant qu\'une fenêtre est ouverte (Préférences).', 'Aucune action.'),
         ('Commande sans écran opérateur pilote (hôte fermé).', 'Erreur explicite côté Companion, rien ne plante.'),
@@ -955,7 +983,7 @@ def histoire_suggestions():
               ['Installeur non signé', 'Avertissement SmartScreen à l\'installation', '« Exécuter quand même »'],
               ['Installeur pour Windows seulement', 'Pas d\'application installée sur Mac', 'Page web de secours dans Chrome ou Edge'],
               ['Ni son ni synchronisation automatique (hors périmètre du cahier des charges)', 'L\'opérateur suit le chant à l\'oreille', 'Raccourcis et Stream Deck pour un défilement réactif'],
-              ['« La même chanson » sans affrontement des candidats', 'Pas de déroulé dédié', 'Valeur de points saisie à la main (lot 9 prévu)'],
+              ['Finale : valeur, points des manches et 2e finaliste en attente de la production', 'Pas de règle automatique', 'Réglages dans « Préparer la finale… » ; 2e finaliste décidé par l\'opérateur'],
               ['Habillage : pas de vidéo, image de 1,5 Mo au plus', 'Cadre fixe, pas d\'animation', 'Choix de sobriété pour le PC de diffusion ; image PNG optimisée'],
               ['Police installée sur un seul PC', 'Texte dans la police de Paroles sur les autres postes', 'Importer le fichier de la police : il est envoyé à tous les écrans'],
               ['Pas de sortie SDI ni NDI directe', 'Incrustation key / fill dépendante d\'OBS ou vMix', 'Source navigateur transparente, sortie DeckLink par vMix ou OBS'],
@@ -969,7 +997,7 @@ def histoire_suggestions():
 
     sections = [
         ('3.1 Jeu', 'J', [
-            ('« La même chanson » : affrontement des candidats', 'Déroulé dédié à deux candidats sur la même chanson (prévu au lot 9).', 'Fidélité au jeu, moins de manipulations', 'Moyen'),
+            ('Finale : règle automatique du 2e finaliste', 'Paroles indique si le 2e doit chanter, d\'après la règle exacte de la production.', 'Moins de décisions en direct', 'Faible'),
             ('Révélation mot par mot temporisée', 'Les mots passent au vert ou au rouge un par un, cadence réglable.', 'Suspense à l\'antenne', 'Faible'),
             ('Historique par candidat', 'Chansons jouées, résultats et jokers par candidat, imprimable.', 'Suivi et montage', 'Faible'),
         ]),

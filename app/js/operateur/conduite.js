@@ -169,7 +169,7 @@
     const enJeu = P.emission.enJeu(em);
     selectCandidat.value = String(enJeu.candidat);
     selectPoints.value = enJeu.categorie;
-    // « La même chanson » et « Finale » : la valeur se saisit à la main.
+    // « Finale » : la valeur se saisit à la main.
     const categorie = P.chanson.categorie(enJeu.categorie);
     const champValeur = document.getElementById('en-jeu-valeur');
     document.getElementById('en-jeu-valeur-champ').hidden = !(categorie && categorie.points === null);
@@ -181,15 +181,22 @@
     const P = Paroles;
     const liste = document.getElementById('scores-liste');
     liste.textContent = '';
+    // Lot 9 : les 2 candidats de la manche (ceux qui vont à l'écran) sont repérés.
+    const duo = P.emission.duo(app.emission);
     P.emission.scores(app.emission).forEach((s) => {
       const el = document.createElement('span');
       el.dataset.candidat = String(s.numero);
+      if (app.emission.candidats.length > 2 && duo.indexOf(s.numero) >= 0) {
+        el.className = 'a-ecran';
+        el.title = 'Candidat de la manche : son score et son nom vont à l\'écran';
+      }
       el.append(document.createTextNode(s.nom + ' '));
       const points = document.createElement('strong');
       points.textContent = String(s.points);
       el.appendChild(points);
       liste.appendChild(el);
     });
+    afficherDuo(app);
     const bouton = document.getElementById('btn-scores');
     bouton.classList.toggle('actif', !!app.scoresAffiches);
     bouton.textContent = app.scoresAffiches ? 'Retirer les scores' : 'Afficher les scores';
@@ -208,6 +215,35 @@
     encart.title = app.encartAffiche
       ? 'L\'encart des points et des mots manquants est à l\'antenne : cliquez pour le retirer'
       : 'Afficher l\'encart des points en jeu et du nombre de mots manquants sur l\'écran d\'incrustation (touche P)';
+  }
+
+  /**
+   * Candidats à l'écran (lot 9), visible avec plus de 2 candidats : candidats
+   * 1 et 2 (manche 1), 3 et 4 (manche 2), les finalistes. Réglé tout seul par
+   * « Manche 1 », « Manche 2 » et « Commencer la finale ».
+   */
+  function afficherDuo(app) {
+    const P = Paroles;
+    const em = app.emission;
+    const champ = document.getElementById('scores-duo-champ');
+    const select = document.getElementById('scores-duo');
+    champ.hidden = em.candidats.length <= 2;
+    if (champ.hidden) return;
+    const nom = (n) => P.emission.nomCandidat(em, n);
+    const choix = [[1, 2]];
+    if (em.candidats.length >= 4) choix.push([3, 4]);
+    if (em.finale) choix.push(em.finale.finalistes.slice());
+    const actuel = P.emission.duo(em);
+    if (!choix.some((d) => d.join() === actuel.join())) choix.push(actuel);
+    select.textContent = '';
+    const vus = [];
+    choix.forEach((d) => {
+      if (vus.indexOf(d.join()) >= 0) return;
+      vus.push(d.join());
+      const finale = em.finale && d.join() === em.finale.finalistes.join();
+      select.add(new Option((finale ? 'Finalistes : ' : '') + nom(d[0]) + ' et ' + nom(d[1]), d.join()));
+    });
+    select.value = actuel.join();
   }
 
   /**
@@ -404,8 +440,13 @@
     };
     document.getElementById('en-jeu-candidat').addEventListener('change', changerEnJeu);
     document.getElementById('en-jeu-points').addEventListener('change', changerEnJeu);
-    // Valeur de « La même chanson » ou « Finale » : prise en compte à chaque frappe.
+    // Valeur de « Finale » : prise en compte à chaque frappe.
     document.getElementById('en-jeu-valeur').addEventListener('input', changerEnJeu);
+    document.getElementById('scores-duo').addEventListener('change', (e) => {
+      P.emission.definirDuo(app.emission, e.target.value.split(',').map(Number));
+      app.noter('Candidats à l\'écran', P.emission.duo(app.emission).map((n) => P.emission.nomCandidat(app.emission, n)).join(' et '));
+      app.rafraichir();
+    });
     document.getElementById('btn-scores').addEventListener('click', () => app.basculerScores());
     document.getElementById('btn-noms').addEventListener('click', () => app.basculerNoms());
     document.getElementById('btn-encart').addEventListener('click', () => app.basculerEncart());

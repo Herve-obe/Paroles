@@ -451,7 +451,7 @@
 
   /** Candidats montrés dans l'aperçu : ceux de l'émission, toujours au moins deux. */
   function candidatsApercu() {
-    const liste = Paroles.emission.scores(session.app.emission).map((c) => ({ nom: c.nom, points: c.points }));
+    const liste = Paroles.emission.scoresAEcran(session.app.emission).map((c) => ({ nom: c.nom, points: c.points }));
     while (liste.length < 2) liste.push({ nom: 'Candidat ' + (liste.length + 1), points: 0 });
     return liste;
   }

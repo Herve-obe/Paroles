@@ -118,8 +118,8 @@ if (typeof require === 'function') require('../charger-noyau.js');
 
     test('les catégories donnent les points', () => {
       egal(chanson.categorie('30').points, 30);
-      egal(chanson.categorie('meme').libelle, 'La même chanson');
-      egal(chanson.categorie('finale'), null, '« Finale » retirée au lot 5');
+      egal(chanson.categorie('finale').libelle, 'Finale', '« Finale » remplace « La même chanson » au lot 9');
+      egal(chanson.categorie('meme').code, 'finale', 'ancien code « meme » lu comme « finale »');
       egal(chanson.categorie('xx'), null);
     });
 

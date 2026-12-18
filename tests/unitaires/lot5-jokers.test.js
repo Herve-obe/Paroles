@@ -247,9 +247,9 @@ if (typeof require === 'function') require('../charger-noyau.js');
   });
 
   groupe('Points en jeu (décision du formateur, lot 5)', () => {
-    test('« Finale » n\'existe plus ; « La même chanson » reste', () => {
-      egal(P.chanson.categorie('finale'), null);
-      vrai(!!P.chanson.categorie('meme'));
+    test('lot 9 : « Finale » remplace « La même chanson », dont l\'ancien code reste lu', () => {
+      vrai(!!P.chanson.categorie('finale'));
+      egal(P.chanson.categorie('meme').code, 'finale');
     });
   });
 })();

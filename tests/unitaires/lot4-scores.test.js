@@ -60,7 +60,7 @@ if (typeof require === 'function') require('../charger-noyau.js');
       egal(totaux(em), ['Alice 20', 'Bruno 0']);
     });
 
-    test('« La même chanson » : la valeur saisie à la main', () => {
+    test('« Finale » (« La même chanson » avant le lot 9) : la valeur saisie à la main', () => {
       const em = emission();
       jouer(em, 'A', 1, 'meme', 'bonne', 25);
       jouer(em, 'B', 2, 'meme', 'bonne', '100');
@@ -76,7 +76,7 @@ if (typeof require === 'function') require('../charger-noyau.js');
       E.definirEnJeu(em, { categorie: 'meme', points: '' });
       egal(E.pointsEnJeu(em), 0);
       E.definirEnJeu(em, { categorie: '' }); // valeur inconnue : refusée, les points en jeu ne changent pas
-      egal(E.enJeu(em).categorie, 'meme');
+      egal(E.enJeu(em).categorie, 'finale'); // « meme » est lu comme « finale » (lot 9)
       E.definirEnJeu(em, { categorie: '40' });
       egal(E.pointsEnJeu(em), 40);
     });

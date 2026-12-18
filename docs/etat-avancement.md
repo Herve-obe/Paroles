@@ -2,7 +2,25 @@
 
 Journal des versions livrées, la plus récente en tête (protocole de livraison, étape 3). Chaque version est construite et testée par la CI ; elle n'est « validée » qu'une fois essayée par Hervé.
 
-## Situation actuelle : 0.8.7
+## Situation actuelle : 0.9.0
+
+Livrée le 18 décembre 2026. Lot 9 : la finale du conducteur de la production, et les 4 candidats, 2 par manche.
+
+**Ce qui change**
+
+- **Finale** : bloc « Finale » de la conduite. « Préparer la finale… » (chanson imposée, finalistes proposés d'après les scores, valeur de la finale, « Garder les points des manches »), « Commencer la finale », « Faire chanter le 2e finaliste » (décidé par l'opérateur), « Terminer la finale » ; commandes Stream Deck `finale`, `finaleSecond`, `finaleFin`. Le résultat, les points et les jokers du 1er finaliste sont gardés quand le 2e chante la même chanson.
+- **« Finale » remplace « La même chanson »** dans les points en jeu ; les anciennes émissions sont relues.
+- **4 candidats, 2 par manche** : manche 1 avec les candidats 1 et 2, manche 2 avec les candidats 3 et 4 ; à l'écran, seulement les scores et les noms des 2 candidats de la manche, puis des finalistes ; case « À l'écran » dans le bloc « Scores ».
+
+**Pourquoi** : choix d'Hervé du 18 décembre 2026 (« Préparer la finale ») : 4 candidats, valeur et points des manches réglables, 2e finaliste décidé par l'opérateur, « La même chanson » remplacée, en attendant les réponses de la production.
+
+**Ce qui reste ouvert**
+
+- Réponses de la production : valeur de la finale, points des manches gardés, mots à trouver de la finale, règle exacte du 2e finaliste, affichage des points ; jokers et 2e fausses propositions.
+- Carton « La finale » de Fred à l'écran (attend ses maquettes adaptées et sa police).
+- Qui affiche le fond étoilé et les fenêtres caméra (régie ou Paroles).
+
+## Version 0.8.7
 
 Livrée le 18 décembre 2026. Lot 8, huitième partie : manches préparées à l'avance.
 
