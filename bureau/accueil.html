@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self'; script-src 'self'">
+  <title>Paroles</title>
+  <link rel="stylesheet" href="accueil.css">
+</head>
+<body>
+  <header>
+    <h1>Paroles <span class="version" id="version"></span></h1>
+    <p class="poste" id="poste"></p>
+  </header>
+
+  <main class="choix">
+    <!-- 1. Travailler seul -->
+    <section class="carte">
+      <h2>Travailler seul</h2>
+      <p>Tout sur ce PC : écran opérateur et écrans de sortie (fenêtres à glisser sur les moniteurs).</p>
+      <button type="button" class="principal" id="btn-seul">Travailler seul</button>
+    </section>
+
+    <!-- 2. Créer une session partagée -->
+    <section class="carte">
+      <h2>Créer une session partagée</h2>
+      <p>Ce PC devient l'hôte et pilote l'émission. Les autres postes du réseau, OBS, vMix et le Stream Deck s'y relient.</p>
+      <button type="button" class="principal" id="btn-creer">Créer la session</button>
+      <p class="erreur" id="erreur-creer" hidden></p>
+    </section>
+
+    <!-- 3. Rejoindre une session -->
+    <section class="carte carte-large">
+      <h2>Rejoindre une session</h2>
+      <p>Les sessions des autres postes du réseau apparaissent ici toutes seules.</p>
+      <div class="reglages">
+        <label>Rôle de ce poste
+          <select id="role">
+            <option value="sortie1">Écran de sortie 1 (prompteur)</option>
+            <option value="sortie2">Écran de sortie 2 (incrustation)</option>
+            <option value="operateur">Écran opérateur de secours (ne pilote pas)</option>
+          </select>
+        </label>
+        <label id="champ-moniteur">Sur le moniteur <select id="moniteur"></select></label>
+      </div>
+      <ul class="sessions" id="sessions"></ul>
+      <p class="vide" id="aucune-session">Recherche des sessions sur le réseau…</p>
+      <details class="manuel">
+        <summary>Aucune session trouvée ? Taper l'adresse de l'hôte</summary>
+        <div class="reglages">
+          <label>Adresse <input type="text" id="adresse" placeholder="172.23.0.12" spellcheck="false"></label>
+          <label>Port <input type="number" id="port" value="8080" min="1" max="65535"></label>
+          <button type="button" id="btn-rejoindre-manuel">Rejoindre</button>
+        </div>
+      </details>
+      <p class="erreur" id="erreur-rejoindre" hidden></p>
+      <div class="sorties" id="sorties" hidden></div>
+    </section>
+  </main>
+
+  <footer>
+    <p>La version page web reste disponible en secours : dossier Paroles, double-clic sur <code>app/Paroles-app.html</code>.
+      Menu « Paroles » (touche Alt) : revenir à cet accueil.</p>
+  </footer>
+  <script src="accueil.js"></script>
+</body>
+</html>

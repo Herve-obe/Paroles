@@ -18,7 +18,8 @@
  * de sortie de faire défiler les lignes au lieu de les redessiner.
  *
  * De la saisie à la révélation (lot 4), les lignes du trou sont envoyées
- * ensemble (rôle 'trou'), et chaque mot porte un « etat » :
+ * ensemble (rôle 'trou') ; avec plusieurs passages (lot 8), seulement les
+ * lignes qui ont des mots cachés, et chaque mot porte un « etat » :
  *   'normal' (hors trou), 'vide' (case vide : « _ »), 'propose' (jaune,
  *   proposition validée), 'bloque' (bleu), 'juste' (vert, le bon mot),
  *   'faux' (rouge, le mot proposé), 'corrige' (vert, le bon mot à la place
@@ -29,12 +30,16 @@
  *   de sortie lui garde la place de ce mot, invisible : rien ne bouge quand
  *   la correction s'affiche (retour d'essai 0.4.2).
  *
- * Scores à l'antenne, sur demande de l'opérateur (retour d'essai 0.4.2) :
- *   { noir: bool, type: 'scores', scores: [ { nom, points } ] }
+ * Scores et noms des candidats (0.8.2) : ils ne remplacent plus les
+ * paroles. Le message de l'opérateur porte à part une « surimpression »
+ *   { candidats: [ { nom, points } ], scores: bool, noms: bool, essai: bool }
+ * L'incrustation les montre dans leurs cadres, par-dessus le reste ; le
+ * prompteur montre les scores en plein écran, mais seulement quand il n'a
+ * pas de paroles à montrer (écran vide ou titre) : voir pourEcran().
  *
  * Jokers (lot 5) : les mots révélés par « 2 mots » ont l'état 'joker'
- * (vert) pendant la saisie et le blocage. Pendant « 3 propositions », les
- * écrans montrent les 3 versions à la place du trou :
+ * (vert) pendant la saisie et le blocage. Pendant « 2 propositions », les
+ * écrans montrent les 2 versions à la place du trou :
  *   { noir: bool, type: 'propositions', versions: [ { lettre, mots: [ { texte, joker } ] } ] }
  */
 (function (racine) {
@@ -58,15 +63,16 @@
    */
   function lignesDuTrou(chanson, jeu, p) {
     const C = Paroles.chanson;
-    const trou = C.passage(chanson);
     const aTrouver = C.motsATrouver(chanson);
     const evaluation = Paroles.jeu.evaluation(jeu, chanson, p.accents);
     const revele = Paroles.jeu.estRevele(jeu);
     const numero = {}; // « ligne:position » → rang du mot à trouver
     aTrouver.forEach((m, k) => { numero[m.ligne + ':' + m.position] = k; });
 
+    // Seules les lignes qui ont des mots cachés : les lignes en clair entre
+    // deux passages (lot 8) ne s'affichent pas pendant le jeu.
     const lignes = [];
-    for (let index = trou.debut; index <= trou.fin; index += 1) {
+    C.lignesAvecTrou(chanson).forEach((index) => {
       const mots = [];
       chanson.lignes[index].mots.forEach((m, position) => {
         const k = numero[index + ':' + position];
@@ -92,7 +98,7 @@
         }
       });
       lignes.push({ index, role: 'trou', masquer: true, mots });
-    }
+    });
 
     return lignes;
   }
@@ -107,16 +113,11 @@
    * @param {string} [p.accents]       'tolerant' ou 'strict' (lot 4)
    * @param {object} [p.elements]      éléments affichés (préférences) : artisteTitre, themeTitre, candidatTitre
    * @param {string} [p.candidat]      nom du candidat en jeu (écran titre)
-   * @param {boolean} [p.afficherScores] scores à l'antenne à la place des paroles
-   * @param {Array<{nom: string, points: number}>} [p.scores]
    */
   function calculer(p) {
     const noir = !!p.noir;
     const chanson = p.chanson;
     const jeu = p.jeu;
-    if (p.afficherScores) {
-      return { noir, type: 'scores', scores: (p.scores || []).map((s) => ({ nom: s.nom, points: s.points })) };
-    }
     if (!chanson || !jeu) return { noir, type: 'vide' };
 
     if (jeu.phase === 'chargee') {
@@ -133,7 +134,7 @@
     }
     if (jeu.phase === 'intro') return { noir, type: 'vide' }; // écran sans paroles entre titre et ligne 1
 
-    // Joker « 3 propositions » : les 3 versions à la place du trou, jusqu'au choix.
+    // Joker « 2 propositions » : les 2 versions à la place du trou, jusqu'au choix.
     const trois = Paroles.jeu.jokersDe(jeu).troisPropositions;
     if (jeu.phase === 'saisie' && trois && trois.visible) {
       return { noir, type: 'propositions', versions: Paroles.jeu.versions(jeu, chanson) };
@@ -147,13 +148,29 @@
     }
 
     const nombre = p.ligneSuivante === false ? 1 : p.nbLignes || 2;
-    const trou = Paroles.chanson.passage(chanson);
     const lignes = Paroles.jeu.lignesVisibles(jeu, chanson, nombre).map((index, rang) => {
-      const masquer = !!trou && index >= trou.debut && index <= trou.fin && !Paroles.jeu.estRevele(jeu);
+      const masquer = Paroles.chanson.ligneATrou(chanson, index) && !Paroles.jeu.estRevele(jeu);
       return { index, role: rang === 0 ? 'courante' : 'suivante', masquer, mots: motsAffiches(chanson.lignes[index], masquer) };
     });
     return { noir, type: 'paroles', lignes };
   }
 
-  Paroles.affichage = { calculer };
+  /**
+   * Contenu montré par un écran selon son mode (0.8.2). Sur le prompteur,
+   * « Afficher les scores » montre les scores en plein écran (un candidat par
+   * ligne) à la place d'un écran vide ou du titre, jamais à la place des
+   * paroles : le candidat ne perd jamais sa ligne. L'incrustation garde son
+   * contenu (les scores y sont dans leurs cadres).
+   * @param {object} a   contenu calculé (calculer)
+   * @param {string} mode 'prompteur' ou 'incrustation'
+   * @param {object} [s]  surimpression { candidats, scores, noms, essai }
+   */
+  function pourEcran(a, mode, s) {
+    // Choix du thème (0.8.4) : sur le prompteur, à la place d'un écran vide.
+    if (mode === 'prompteur' && s && s.choix && a.type === 'vide') return { noir: a.noir, type: 'choix', choix: s.choix };
+    if (mode !== 'prompteur' || !s || !s.scores || !(a.type === 'vide' || a.type === 'titre')) return a;
+    return { noir: a.noir, type: 'scores', scores: (s.candidats || []).map((c) => ({ nom: c.nom, points: c.points })) };
+  }
+
+  Paroles.affichage = { calculer, pourEcran };
 })(typeof globalThis !== 'undefined' ? globalThis : window);

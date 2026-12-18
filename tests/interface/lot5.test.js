@@ -1,5 +1,5 @@
 /*
- * Tests de l'interface, lot 5 : jokers « 2 mots » et « 3 propositions »,
+ * Tests de l'interface, lot 5 : jokers « 2 mots » et « 2 propositions » (ex-« 3 propositions »),
  * compteurs par candidat, « Rejouer la chanson » ; demandes du formateur :
  * fichier à lancer « Paroles-app.html », sélection de plusieurs chansons
  * (Maj+clic, Ctrl+clic), suppression et export de plusieurs chansons.
@@ -17,7 +17,7 @@ const { chromium } = require('playwright');
 const APP = path.join(__dirname, '..', '..', 'app');
 const PAGE = 'file://' + path.join(APP, 'Paroles-app.html');
 
-/* Chansons d'essai (paroles inventées) : trou de 4 mots, deux fausses propositions. */
+/* Chansons d'essai (paroles inventées) : trou de 4 mots ; la fausse proposition 2 d'un ancien fichier est ignorée. */
 function fichier(titre, options) {
   const o = options || {};
   return {
@@ -72,7 +72,7 @@ before(async () => {
   surveiller(operateur);
   await operateur.goto(PAGE);
   await operateur.setInputFiles('#fichier-import', [fichier('Essai A'), fichier('Essai B'), fichier('Sans fausses', { sansFaux: true })]);
-  await operateur.waitForSelector('#dialogue:not([hidden])'); // avertissement : fausses propositions absentes
+  await operateur.waitForSelector('#dialogue:not([hidden])'); // avertissement : fausse proposition absente
   await operateur.click('#dialogue button:has-text("OK")');
   const [fenetre] = await Promise.all([operateur.waitForEvent('popup'), operateur.click('#btn-ouvrir-ecran')]);
   prompteur = fenetre;
@@ -91,7 +91,7 @@ describe('Fichier à lancer (demande du formateur, lot 5)', () => {
 
 describe('Joker « 2 mots » (section 7.1)', () => {
   test('à la saisie : boutons de jokers avec le nombre restant du candidat en jeu', async () => {
-    assert.equal(await jokers(), '« 2 mots » : 1 · « 3 propositions » : 1');
+    assert.equal(await jokers(), '« 2 mots » : 1 · « 2 propositions » : 1');
     await jusquALaSaisie(0);
     assert.equal((await operateur.textContent('button[data-action="jokerDeuxMots"]')).trim(), 'Joker 2 mots (1)');
     assert.equal(await operateur.isDisabled('button[data-action="jokerDeuxMots"]'), false);
@@ -124,34 +124,37 @@ describe('Joker « 2 mots » (section 7.1)', () => {
     await prompteur.waitForFunction(() => Array.from(document.querySelectorAll('.ligne-sortie .etat-joker')).map((m) => m.textContent).join(' ') === 'les été');
     assert.equal(await operateur.isDisabled('.case-mot[data-index="1"]'), true);
     assert.equal(await operateur.inputValue('.case-mot[data-index="3"]'), 'été');
-    assert.equal(await jokers(), '« 2 mots » : 0 · « 3 propositions » : 1');
+    assert.equal(await jokers(), '« 2 mots » : 0 · « 2 propositions » : 1');
     assert.equal(await operateur.isDisabled('button[data-action="jokerDeuxMots"]'), true, 'une fois par chanson');
   });
 
   test('« Annuler la dernière action » rend le joker', async () => {
     await operateur.click('#btn-annuler');
-    assert.equal(await jokers(), '« 2 mots » : 1 · « 3 propositions » : 1');
+    assert.equal(await jokers(), '« 2 mots » : 1 · « 2 propositions » : 1');
     assert.equal(await operateur.isDisabled('.case-mot[data-index="1"]'), false);
     assert.deepEqual(await operateur.$$eval('.case-mot', (c) => c.map((x) => x.value)), ['tous', '', '', ''], 'la frappe de la case 1 reste');
     await operateur.click('button[data-action="jokerDeuxMots"]');
     await operateur.click('#dialogue button:has-text("Révéler ces 2 mots")'); // mots 2 et 3
-    assert.equal(await jokers(), '« 2 mots » : 0 · « 3 propositions » : 1');
+    assert.equal(await jokers(), '« 2 mots » : 0 · « 2 propositions » : 1');
   });
 });
 
-describe('Joker « 3 propositions » (section 7.2)', () => {
-  test('les écrans montrent 3 versions A, B, C ; les mots du joker « 2 mots » y sont identiques', async () => {
+describe('Joker « 2 propositions » (section 7.2, décision du 18 décembre 2026)', () => {
+  test('les écrans montrent 2 versions A, B ; les mots du joker « 2 mots » y sont identiques', async () => {
     await operateur.click('button[data-action="jokerTroisPropositions"]');
-    await attendreTexte(prompteur, /^A .+ B .+ C .+$/);
+    assert.match(await operateur.textContent('button[data-action="jokerTroisPropositions"] >> nth=0'), /Joker 2 propositions/);
+    await attendreTexte(prompteur, /^A .+ B .+$/);
+    assert.doesNotMatch(await texteEcran(prompteur), / C /, 'pas de 3e version');
     const texte = await texteEcran(prompteur);
     assert.match(texte, /les soirs/);
-    assert.equal((texte.match(/les soirs/g) || []).length, 3, 'les 2 mots révélés dans chaque version');
-    assert.equal(await operateur.locator('#choix-versions button.version').count(), 3);
+    assert.equal((texte.match(/les soirs/g) || []).length, 2, 'les 2 mots révélés dans chaque version');
+    assert.equal(await operateur.locator('#choix-versions button.version').count(), 2);
+    assert.match(await operateur.textContent('#choix-versions'), /Joker 2 propositions/);
     assert.equal(await operateur.locator('#choix-versions .version-bonne').count(), 1, 'la bonne version repérée pour l\'opérateur');
-    assert.equal(await jokers(), '« 2 mots » : 0 · « 3 propositions » : 0');
+    assert.equal(await jokers(), '« 2 mots » : 0 · « 2 propositions » : 0');
   });
 
-  test('le choix remplit les cases (en jaune) et les 3 versions disparaissent', async () => {
+  test('le choix remplit les cases (en jaune) et les 2 versions disparaissent', async () => {
     await operateur.click('#choix-versions button.version:has(.version-bonne)');
     assert.deepEqual(await operateur.$$eval('.case-mot', (c) => c.map((x) => x.value)), ['tous', 'les', 'soirs', 'été']);
     await attendreTexte(prompteur, /^Et moi tous les soirs été/);
@@ -169,10 +172,10 @@ describe('« Rejouer la chanson » (section 10, règle 9)', () => {
   test('« Rendre les jokers » : les compteurs reviennent à leur valeur d\'avant la chanson', async () => {
     await operateur.click('button[data-action="rejouer"]');
     await operateur.waitForSelector('#dialogue:not([hidden])');
-    assert.match(await operateur.textContent('#dialogue'), /« 2 mots » et « 3 propositions »/);
+    assert.match(await operateur.textContent('#dialogue'), /« 2 mots » et « 2 propositions »/);
     await operateur.click('#dialogue button:has-text("Rendre les jokers")');
     assert.equal(await etape(), 'Étape : Chanson chargée');
-    assert.equal(await jokers(), '« 2 mots » : 1 · « 3 propositions » : 1');
+    assert.equal(await jokers(), '« 2 mots » : 1 · « 2 propositions » : 1');
     assert.doesNotMatch(await operateur.textContent('#liste-conduite li[data-id] >> nth=0'), /bonne réponse/, 'le résultat s\'efface');
   });
 
@@ -186,7 +189,7 @@ describe('« Rejouer la chanson » (section 10, règle 9)', () => {
     await operateur.click('button[data-action="reveler"]');
     await operateur.click('button[data-action="rejouer"]');
     await operateur.click('#dialogue button:has-text("Garder les jokers consommés")');
-    assert.equal(await jokers(), '« 2 mots » : 0 · « 3 propositions » : 1');
+    assert.equal(await jokers(), '« 2 mots » : 0 · « 2 propositions » : 1');
   });
 
   test('sans joker utilisé : une simple confirmation', async () => {
@@ -203,7 +206,7 @@ describe('« Rejouer la chanson » (section 10, règle 9)', () => {
 
   test('les jokers sont ceux du candidat en jeu', async () => {
     await operateur.selectOption('#en-jeu-candidat', '2');
-    assert.equal(await jokers(), '« 2 mots » : 1 · « 3 propositions » : 1');
+    assert.equal(await jokers(), '« 2 mots » : 1 · « 2 propositions » : 1');
     assert.match(await operateur.textContent('#titre-jokers'), /Candidat 2/);
     await operateur.selectOption('#en-jeu-candidat', '1');
   });
@@ -212,16 +215,16 @@ describe('« Rejouer la chanson » (section 10, règle 9)', () => {
     await jusquALaSaisie(2); // « Sans fausses »
     const bouton = 'button[data-action="jokerTroisPropositions"]';
     assert.equal(await operateur.isDisabled(bouton), true);
-    assert.match(await operateur.getAttribute(bouton, 'title'), /fausses propositions/);
+    assert.match(await operateur.getAttribute(bouton, 'title'), /il manque la fausse proposition/);
   });
 
   test('« Candidats et scores… » : jokers restants et « Réinitialiser les jokers »', async () => {
     await operateur.click('#btn-candidats');
     await operateur.waitForSelector('#dialogue:not([hidden])');
-    assert.match(await operateur.textContent('#dialogue .ligne-candidat >> nth=1'), /2 mots : 0 · 3 prop\. : 1/);
+    assert.match(await operateur.textContent('#dialogue .ligne-candidat >> nth=1'), /2 mots : 0 · 2 prop\. : 1/);
     await operateur.click('#dialogue button:has-text("Réinitialiser les jokers")');
     await operateur.click('#dialogue button:has-text("Réinitialiser")');
-    assert.equal(await jokers(), '« 2 mots » : 1 · « 3 propositions » : 1');
+    assert.equal(await jokers(), '« 2 mots » : 1 · « 2 propositions » : 1');
   });
 });
 

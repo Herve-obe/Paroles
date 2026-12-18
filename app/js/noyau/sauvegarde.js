@@ -42,26 +42,53 @@
     em.ajustements = source.ajustements && typeof source.ajustements === 'object' ? copie(source.ajustements) : {};
     em.jokersGardes = source.jokersGardes && typeof source.jokersGardes === 'object' ? copie(source.jokersGardes) : {};
     if (source.enJeu) E.definirEnJeu(em, source.enJeu);
+    if (Paroles.choixTheme && Array.isArray(source.manches)) {
+      em.manches = em.manches.map((m, i) => Paroles.choixTheme.normaliserManche(source.manches[i]));
+    }
+    // Lot 9 : candidats de la manche à l'écran, finale préparée.
+    if (Array.isArray(source.duo)) E.definirDuo(em, source.duo);
+    if (Paroles.finale) em.finale = Paroles.finale.normaliser(source.finale, em);
     return em;
   }
 
   /* ----- Fichier d'émission ----- */
 
-  /** Texte du fichier d'émission (.json). */
-  function versFichier(emission, preferences, version, date) {
-    return JSON.stringify({
+  /**
+   * Texte du fichier d'émission (.json).
+   * @param {object} [images] images de l'habillage (lot 8) : { empreinte: « data:… » } ;
+   *   elles voyagent avec l'émission, pour l'ouvrir sur un autre poste.
+   */
+  function versFichier(emission, preferences, version, date, images) {
+    const donnees = {
       schema: SCHEMA,
       application: APPLICATION,
       version: version || '',
       enregistre: (date || new Date()).toISOString(),
       emission,
       preferences
-    }, null, 2);
+    };
+    if (images && Object.keys(images).length) donnees.images = images;
+    return JSON.stringify(donnees, null, 2);
+  }
+
+  /**
+   * Images et polices importées de l'habillage lues dans un fichier : seules les images dont
+   * l'empreinte correspond à leur contenu sont gardées (fichier abîmé ou
+   * modifié à la main : l'image est ignorée, le cadre revient à sa couleur).
+   */
+  function lireImages(source) {
+    const images = {};
+    if (!source || typeof source !== 'object' || !Paroles.habillage) return images;
+    Object.keys(source).forEach((cle) => {
+      const d = source[cle];
+      if (typeof d === 'string' && /^data:(image\/(png|webp|jpeg)|font\/(ttf|otf|woff2?));base64,/.test(d) && Paroles.habillage.empreinte(d) === cle) images[cle] = d;
+    });
+    return images;
   }
 
   /**
    * Relit un fichier d'émission.
-   * @returns {{ok: boolean, emission?: object, preferences?: (object|null), erreurs: string[]}}
+   * @returns {{ok: boolean, emission?: object, preferences?: (object|null), images?: object, erreurs: string[]}}
    *   preferences vaut null si le fichier n'en contient pas.
    */
   function lireFichier(texte) {
@@ -81,6 +108,7 @@
       ok: true,
       emission: normaliserEmission(donnees.emission),
       preferences: donnees.preferences ? Paroles.preferences.normaliser(donnees.preferences) : null,
+      images: lireImages(donnees.images),
       erreurs: []
     };
   }
@@ -122,6 +150,7 @@
       focus: Number.isInteger(etat.focus) ? etat.focus : null, // case où l'on tapait
       noir: !!etat.noir,
       filtreTheme: etat.filtreTheme || '',
+      choix: etat.choix || null, // choix du thème préparé ou à l'écran (0.8.4)
       empreinteEnregistree: etat.empreinteEnregistree || null
     });
   }
@@ -145,6 +174,7 @@
       focus: courante && Number.isInteger(d.focus) ? d.focus : null,
       noir: !!d.noir,
       filtreTheme: typeof d.filtreTheme === 'string' ? d.filtreTheme : '',
+      choix: Paroles.choixTheme ? Paroles.choixTheme.normaliser(d.choix) : null,
       empreinteEnregistree: d.empreinteEnregistree || null
     };
   }

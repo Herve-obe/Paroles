@@ -8,7 +8,7 @@
  * moment de jouer (retour d'essai 0.4.1). Il n'y a plus de mode
  * ORCHESTRE / PLAYBACK.
  *   {
- *     id, titre, artiste, theme (sert à classer la conduite), note, faux1, faux2,
+ *     id, titre, artiste, annee (texte, 0.8.4), theme (sert à classer la conduite), note, faux1, faux2 (ancienne, ignorée depuis 0.9.1),
  *     lignes: [ { mots: [ { texte: 'toi,', aTrouver: true }, ... ] }, ... ]
  *   }
  * Chaque « mot » garde sa ponctuation collée (« toi, ») pour l'affichage
@@ -21,15 +21,17 @@
 
   const Paroles = (racine.Paroles = racine.Paroles || {});
 
-  /* Points en jeu (choisis au moment de jouer) : 10 à 50, La même chanson (valeur saisie).
-     « Finale » est retirée (décision du formateur, lot 5). */
+  /* Points en jeu (choisis au moment de jouer) : 10 à 50, Finale (valeur saisie).
+     Lot 9 (décision du 18 décembre 2026) : la finale du conducteur de la
+     production remplace « La même chanson » ; l'ancien code « meme » est lu
+     comme « finale ». */
   const CATEGORIES = [
     { code: '10', libelle: '10 points', points: 10 },
     { code: '20', libelle: '20 points', points: 20 },
     { code: '30', libelle: '30 points', points: 30 },
     { code: '40', libelle: '40 points', points: 40 },
     { code: '50', libelle: '50 points', points: 50 },
-    { code: 'meme', libelle: 'La même chanson', points: null }
+    { code: 'finale', libelle: 'Finale', points: null }
   ];
 
   const CANDIDAT_MAX = 4;
@@ -44,7 +46,8 @@
 
   /** Renvoie la catégorie correspondant à un code, ou null. */
   function categorie(code) {
-    return CATEGORIES.find((c) => c.code === code) || null;
+    const cle = code === 'meme' ? 'finale' : code; // « La même chanson » (avant le lot 9)
+    return CATEGORIES.find((c) => c.code === cle) || null;
   }
 
   /** Texte sans risque : null et undefined deviennent une chaîne vide. */
@@ -56,13 +59,28 @@
    * Crée une chanson complète à partir de champs (les absents prennent
    * leur valeur par défaut).
    */
+  /** Manche d'une chanson : '1' à '9', sinon '' (0.8.7). */
+  function lireManche(v) {
+    const t = texte(v);
+    return /^[1-9]$/.test(t) ? t : '';
+  }
+
+  /** Points d'une chanson (ceux de son thème) : '10', '20', '30', '40' ou '50', sinon '' (0.8.7). */
+  function lirePointsChanson(v) {
+    const t = texte(v);
+    return ['10', '20', '30', '40', '50'].indexOf(t) >= 0 ? t : '';
+  }
+
   function creer(champs) {
     const c = champs || {};
     return {
       id: c.id || nouvelId(),
       titre: texte(c.titre),
       artiste: texte(c.artiste),
+      annee: texte(c.annee),
       theme: texte(c.theme),
+      manche: lireManche(c.manche),     // manche de la production, '1' ou '2' (0.8.7) ; '' si aucune
+      points: lirePointsChanson(c.points), // points de son thème, '10' à '50' (0.8.7) ; '' si aucun
       note: texte(c.note),
       faux1: texte(c.faux1),
       faux2: texte(c.faux2),
@@ -169,16 +187,14 @@
 
   /**
    * Analyse des lignes de paroles numérotées : les lignes vides sont
-   * ignorées, et on vérifie qu'il n'y a qu'un seul passage à trou.
+   * ignorées. Plusieurs passages à trou séparés par des lignes en clair sont
+   * permis (décision du 14 décembre 2026, lot 8) : ils forment un seul jeu.
    * @param {Array<{texte: string, numero: number}>} lignesNumerotees
    * @returns {{lignes: Array, erreurs: Array<{ligne: number, message: string}>}}
    */
   function analyserParoles(lignesNumerotees) {
     const lignes = [];
     const erreurs = [];
-    let indexDernierTrou = -1;
-    let numeroDernierTrou = null;
-    let passageEnErreur = false;
 
     lignesNumerotees.forEach((brute) => {
       const contenu = String(brute.texte).trim();
@@ -189,22 +205,7 @@
         erreurs.push({ ligne: brute.numero, message: analyse.erreur });
         return;
       }
-
-      const index = lignes.length;
       lignes.push({ mots: analyse.mots });
-
-      if (analyse.mots.some((m) => m.aTrouver)) {
-        if (indexDernierTrou >= 0 && indexDernierTrou !== index - 1 && !passageEnErreur) {
-          erreurs.push({
-            ligne: brute.numero,
-            message: 'deuxième passage à trou : il est séparé du précédent (ligne ' + numeroDernierTrou +
-              ') par une ligne sans mot à trouver, or il n\'y a qu\'un seul passage à trou par chanson'
-          });
-          passageEnErreur = true;
-        }
-        indexDernierTrou = index;
-        numeroDernierTrou = brute.numero;
-      }
     });
 
     return { lignes, erreurs };
@@ -321,10 +322,35 @@
     return indices;
   }
 
-  /** Première et dernière ligne du passage à trou (index à partir de 0), ou null. */
+  /**
+   * Première et dernière ligne qui contiennent des mots à trouver (index à
+   * partir de 0), ou null. Avec plusieurs passages, des lignes en clair
+   * peuvent se trouver entre les deux.
+   */
   function passage(chanson) {
     const indices = lignesAvecTrou(chanson);
     return indices.length ? { debut: indices[0], fin: indices[indices.length - 1] } : null;
+  }
+
+  /**
+   * Les passages à trou de la chanson (lot 8) : chaque groupe de lignes à
+   * trou qui se suivent, dans l'ordre. Tous forment un seul jeu.
+   * @returns {Array<{debut: number, fin: number}>}
+   */
+  function passages(chanson) {
+    const groupes = [];
+    lignesAvecTrou(chanson).forEach((i) => {
+      const dernier = groupes[groupes.length - 1];
+      if (dernier && dernier.fin === i - 1) dernier.fin = i;
+      else groupes.push({ debut: i, fin: i });
+    });
+    return groupes;
+  }
+
+  /** Vrai si la ligne (index à partir de 0) contient au moins un mot à trouver. */
+  function ligneATrou(chanson, index) {
+    const ligne = chanson.lignes[index];
+    return !!ligne && ligne.mots.some((m) => m.aTrouver && Paroles.mots.estMot(m.texte));
   }
 
   /**
@@ -347,12 +373,14 @@
     return { valide: true, vide: false, nbMots, message: '' };
   }
 
-  /** Le joker « 3 propositions » demande deux fausses propositions correctes. */
+  /**
+   * Le joker « 2 propositions » (ex-« 3 propositions », décision du 18 décembre
+   * 2026) demande une fausse proposition correcte (« # faux1: »). La fausse
+   * proposition 2 des anciens fichiers est gardée mais ne sert plus.
+   */
   function troisPropositionsDisponible(chanson) {
     const nb = motsATrouver(chanson).length;
-    return nb > 0 &&
-      verifierFausseProposition(chanson.faux1, nb).valide &&
-      verifierFausseProposition(chanson.faux2, nb).valide;
+    return nb > 0 && verifierFausseProposition(chanson.faux1, nb).valide;
   }
 
   /** Vrai si la chanson n'a aucun mot à trouver (signalée « sans trou » dans la conduite). */
@@ -382,20 +410,10 @@
       // pour être complétée plus tard ; la conduite la signale « sans trou ».
       avertissements.push('Aucun mot à trouver : la chanson n\'a pas de passage à trou pour le jeu. Marquez les mots à trouver avec « Modifier ».');
     } else {
-      const indices = lignesAvecTrou(chanson);
-      if (indices[indices.length - 1] - indices[0] !== indices.length - 1) {
-        erreurs.push('Il y a deux passages à trou séparés : un seul passage par chanson.');
-      }
-
-      const indisponible = ' : le joker « 3 propositions » sera indisponible pour cette chanson.';
       const v1 = verifierFausseProposition(chanson.faux1, nb);
-      const v2 = verifierFausseProposition(chanson.faux2, nb);
-      if (v1.vide && v2.vide) {
-        avertissements.push('Fausses propositions absentes' + indisponible);
-      } else {
-        [v1, v2].forEach((v, i) => {
-          if (!v.valide) avertissements.push('Fausse proposition ' + (i + 1) + ' ' + (v.vide ? 'absente' : ': ' + v.message) + indisponible);
-        });
+      if (!v1.valide) {
+        avertissements.push('Fausse proposition ' + (v1.vide ? 'absente' : ': ' + v1.message) +
+          ' : le joker « 2 propositions » sera indisponible pour cette chanson.');
       }
 
       if (nb <= 2) {
@@ -410,6 +428,8 @@
     CANDIDAT_MAX,
     categorie,
     creer,
+    lireManche,
+    lirePointsChanson,
     analyserLigne,
     analyserParoles,
     analyserTexte,
@@ -418,6 +438,9 @@
     texteParoles,
     motsATrouver,
     passage,
+    passages,
+    lignesAvecTrou,
+    ligneATrou,
     sansTrou,
     verifierFausseProposition,
     troisPropositionsDisponible,

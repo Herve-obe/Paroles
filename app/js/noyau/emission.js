@@ -10,10 +10,17 @@
  *     chansons: [ ... ],         la conduite, dans l'ordre
  *     enJeu: { candidat, categorie, points },  candidat et points choisis pour la
  *                                chanson à jouer (points : valeur saisie à la main
- *                                pour « La même chanson » et « Finale »)
+ *                                pour « Finale »)
+ *     duo: [a, b]                les 2 candidats de la manche, ceux dont les scores
+ *                                et les noms vont à l'écran (lot 9) : manche 1 :
+ *                                candidats 1 et 2, manche 2 : 3 et 4, finale : les
+ *                                finalistes
+ *     finale: null | { ... }     la finale préparée (module « finale », lot 9)
  *     suivi: { idChanson: { etat: 'a_venir' | 'en_cours' | 'jouee', resultat: null,
  *              candidat, categorie, points (notés quand le résultat est révélé) } },
  *     ajustements: { numeroCandidat: points ajoutés ou retirés à la main },
+ *     manches: [manche 1, manche 2]  manches préparées à l'avance (0.8.7) :
+ *              { themes: [{ theme, points, chansons: [id, id] }] × 4, premier } ou null
  *     jokersGardes: { numeroCandidat: { deuxMots, troisPropositions } }  jokers
  *                   consommés sur des chansons rejouées avec « Garder les jokers »
  *   }
@@ -50,7 +57,10 @@
       chansons: [],
       suivi: {},
       ajustements: {},
-      jokersGardes: {}
+      jokersGardes: {},
+      manches: [null, null], // manches préparées à l'avance (0.8.7) : { themes, premier } ou null
+      duo: [1, 2],           // candidats de la manche, à l'écran (lot 9)
+      finale: null           // finale préparée (lot 9)
     };
   }
 
@@ -132,7 +142,8 @@
   function enJeu(em) {
     const e = Object.assign({ candidat: 1, categorie: CATEGORIE_DEFAUT, points: 0 }, em.enJeu || {});
     // Toujours des points en jeu (retour d'essai 0.4.3 : plus de « Non précisés »).
-    if (!Paroles.chanson.categorie(e.categorie)) e.categorie = CATEGORIE_DEFAUT;
+    const c = Paroles.chanson.categorie(e.categorie);
+    e.categorie = c ? c.code : CATEGORIE_DEFAUT; // « meme » (avant le lot 9) devient « finale »
     return e;
   }
 
@@ -140,14 +151,14 @@
     const actuel = enJeu(em);
     em.enJeu = {
       candidat: valeurs.candidat !== undefined ? Number(valeurs.candidat) || 1 : actuel.candidat,
-      categorie: valeurs.categorie !== undefined && Paroles.chanson.categorie(valeurs.categorie) ? valeurs.categorie : actuel.categorie,
+      categorie: valeurs.categorie !== undefined && Paroles.chanson.categorie(valeurs.categorie) ? Paroles.chanson.categorie(valeurs.categorie).code : actuel.categorie,
       points: valeurs.points !== undefined ? nombrePositif(valeurs.points) : actuel.points
     };
   }
 
   /**
    * Points de la chanson à jouer : ceux de la catégorie (10 à 50), ou la
-   * valeur saisie à la main pour « La même chanson » et « Finale » (vide : 0).
+   * valeur saisie à la main pour « Finale » (vide : 0).
    * Il y a toujours des points en jeu : « Non précisés » n'existe plus
    * (retour d'essai 0.4.3), pour ne jamais jouer pour 0 point par oubli.
    */
@@ -182,10 +193,13 @@
   /**
    * Scores de toute l'émission, un par candidat, dans l'ordre des candidats :
    * somme des points des chansons jouées avec une bonne réponse, plus
-   * l'ajustement à la main.
+   * l'ajustement à la main. En finale (lot 9), la chanson imposée est chantée
+   * par les deux finalistes : le passage du premier, gardé dans la finale,
+   * compte aussi.
    * @returns {Array<{numero: number, nom: string, points: number}>}
    */
   function scores(em) {
+    const passages = em.finale && Array.isArray(em.finale.passages) ? em.finale.passages : [];
     return em.candidats.map((nom, i) => {
       const numero = i + 1;
       let total = ajustement(em, numero);
@@ -193,8 +207,56 @@
         const s = em.suivi[c.id];
         if (s && s.etat === 'jouee' && s.resultat === 'bonne' && s.candidat === numero) total += nombrePositif(s.points);
       });
+      passages.forEach((p) => { if (p && p.resultat === 'bonne' && p.candidat === numero) total += nombrePositif(p.points); });
       return { numero, nom, points: total };
     });
+  }
+
+  /* ----- Candidats de la manche, à l'écran (lot 9) ----- */
+
+  /**
+   * Les 2 candidats de la manche (ceux dont les scores et les noms vont à
+   * l'écran, à gauche puis à droite). Duo absent ou non valable : candidats
+   * 1 et 2 (un seul candidat : lui seul).
+   */
+  function duo(em) {
+    const n = em.candidats.length;
+    const d = (Array.isArray(em.duo) ? em.duo : []).map(Number).filter((x) => Number.isInteger(x) && x >= 1 && x <= n);
+    if (d.length === 2 && d[0] !== d[1]) return d;
+    return n >= 2 ? [1, 2] : [1];
+  }
+
+  function definirDuo(em, liste) {
+    em.duo = Array.isArray(liste) ? liste.slice(0, 2).map(Number) : null;
+    em.duo = duo(em);
+  }
+
+  /** Candidats d'une manche : manche 2 avec les candidats 3 et 4 quand il y en a 4 (conducteur de la production). */
+  function duoDeManche(em, n) {
+    if (Number(n) === 2 && em.candidats.length >= 4) return [3, 4];
+    return em.candidats.length >= 2 ? [1, 2] : [1];
+  }
+
+  /** Numéro du 1er (rang 1) ou du 2e (rang 2) candidat de la manche à l'écran. */
+  function candidatDuRang(em, rang) {
+    const d = duo(em);
+    return d[rang - 1] || d[0];
+  }
+
+  /**
+   * Scores à l'écran : les 2 candidats de la manche, à gauche puis à droite.
+   * En finale, « Garder les points des manches » décoché : seulement les
+   * points de la finale.
+   */
+  function scoresAEcran(em) {
+    const tous = scores(em);
+    const F = Paroles.finale;
+    const finaleSeule = !!(F && F.enCours(em) && !em.finale.garderPoints);
+    return duo(em).map((numero) => ({
+      numero,
+      nom: tous[numero - 1].nom,
+      points: finaleSeule ? F.pointsDeFinale(em, numero) : tous[numero - 1].points
+    }));
   }
 
   /**
@@ -210,6 +272,11 @@
     });
     em.ajustements = {};
     em.jokersGardes = {};
+    // Finale (lot 9) : elle reste préparée, sans passage.
+    if (em.finale) {
+      em.finale.etape = 'prete';
+      em.finale.passages = [];
+    }
   }
 
   /* ----- Jokers par candidat (lot 5, sections 7.3 et 10) ----- */
@@ -286,6 +353,7 @@
     const liste = (noms || []).slice(0, 4).map((nom, i) => String(nom || '').trim() || 'Candidat ' + (i + 1));
     em.candidats = liste.length ? liste : ['Candidat 1'];
     if (enJeu(em).candidat > em.candidats.length) definirEnJeu(em, { candidat: 1 });
+    em.duo = duo(em);
   }
 
   /** Remplace une chanson modifiée dans l'éditeur, au même endroit, en gardant son état. */
@@ -413,6 +481,11 @@
     ajustement,
     definirAjustement,
     scores,
+    duo,
+    definirDuo,
+    duoDeManche,
+    candidatDuRang,
+    scoresAEcran,
     remettreAZero,
     noterJokers,
     jokersUtilises,

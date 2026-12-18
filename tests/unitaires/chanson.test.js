@@ -45,27 +45,32 @@ if (typeof require === 'function') require('../charger-noyau.js');
       vrai(v.vide);
     });
 
-    test('une chanson dont une fausse proposition est refusée n\'a pas le joker « 3 propositions »', () => {
-      const c = creer('Moi [tous les soirs]', { faux1: 'tous les matins', faux2: 'deux mots' });
+    test('une chanson dont la fausse proposition 1 est refusée n\'a pas le joker « 2 propositions »', () => {
+      const c = creer('Moi [tous les soirs]', { faux1: 'deux mots' });
       faux(chanson.troisPropositionsDisponible(c));
     });
 
-    test('avec ses deux fausses propositions correctes, le joker est disponible', () => {
-      const c = creer('Moi [tous les soirs]', { faux1: 'tous les matins', faux2: 'toutes ces nuits' });
-      vrai(chanson.troisPropositionsDisponible(c));
+    test('avec sa fausse proposition 1 correcte, le joker est disponible (décision du 18 décembre 2026)', () => {
+      vrai(chanson.troisPropositionsDisponible(creer('Moi [tous les soirs]', { faux1: 'tous les matins' })));
+      vrai(chanson.troisPropositionsDisponible(creer('Moi [tous les soirs]', { faux1: 'tous les matins', faux2: 'deux mots' })), 'la fausse proposition 2 est ignorée');
     });
 
     test('à l\'enregistrement, une fausse proposition refusée donne un avertissement, pas une erreur', () => {
-      const c = creer('Moi [tous les soirs]', { faux1: 'tous les matins', faux2: 'deux mots' });
+      const c = creer('Moi [tous les soirs]', { faux1: 'deux mots' });
       const v = chanson.valider(c);
       egal(v.erreurs, []);
-      vrai(v.avertissements.some((a) => a.indexOf('Fausse proposition 2') >= 0 && a.indexOf('3 mots attendus') >= 0), JSON.stringify(v.avertissements));
+      vrai(v.avertissements.some((a) => a.indexOf('Fausse proposition') >= 0 && a.indexOf('3 mots attendus') >= 0 && a.indexOf('2 propositions') >= 0), JSON.stringify(v.avertissements));
     });
 
-    test('à l\'enregistrement, des fausses propositions absentes donnent un avertissement', () => {
+    test('à l\'enregistrement, une fausse proposition absente donne un avertissement', () => {
       const v = chanson.valider(creer('Moi [tous les soirs]'));
       egal(v.erreurs, []);
-      vrai(v.avertissements.some((a) => a.indexOf('3 propositions') >= 0));
+      vrai(v.avertissements.some((a) => a.indexOf('2 propositions') >= 0), JSON.stringify(v.avertissements));
+    });
+
+    test('plus aucun avertissement sur la fausse proposition 2', () => {
+      egal(chanson.valider(creer('Moi [tous les soirs]', { faux1: 'tous les matins' })).avertissements, []);
+      egal(chanson.valider(creer('Moi [tous les soirs]', { faux1: 'tous les matins', faux2: 'deux mots' })).avertissements, []);
     });
   });
 
@@ -81,10 +86,9 @@ if (typeof require === 'function') require('../charger-noyau.js');
       vrai(v.avertissements.some((e) => e.toLowerCase().indexOf('aucun mot') >= 0));
     });
 
-    test('deux passages à trou séparés : erreur dans l\'analyse du texte', () => {
+    test('deux passages à trou séparés : acceptés depuis le lot 8 (décision du 14 décembre 2026)', () => {
       const analyse = chanson.analyserTexte('une [première]\nnormale\nune [autre]');
-      egal(analyse.erreurs.length, 1);
-      egal(analyse.erreurs[0].ligne, 3);
+      egal(analyse.erreurs, []);
     });
 
     test('chanson complète et correcte : ni erreur ni avertissement', () => {
@@ -119,8 +123,8 @@ if (typeof require === 'function') require('../charger-noyau.js');
 
     test('les catégories donnent les points', () => {
       egal(chanson.categorie('30').points, 30);
-      egal(chanson.categorie('meme').libelle, 'La même chanson');
-      egal(chanson.categorie('finale'), null, '« Finale » retirée au lot 5');
+      egal(chanson.categorie('finale').libelle, 'Finale', '« Finale » remplace « La même chanson » au lot 9');
+      egal(chanson.categorie('meme').code, 'finale', 'ancien code « meme » lu comme « finale »');
       egal(chanson.categorie('xx'), null);
     });
 

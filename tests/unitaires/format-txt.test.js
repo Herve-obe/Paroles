@@ -199,9 +199,6 @@ if (typeof require === 'function') require('../charger-noyau.js');
       refuse(['# titre: A', 'la [ ? ] suite'], 2, 'vide');
     });
 
-    test('deux passages à trou séparés par une ligne sans crochet (décision 2)', () => {
-      refuse(['# titre: A', 'une [première] ligne', 'une ligne normale', 'une [autre] ligne'], 4, 'passage');
-    });
 
     test('ligne d\'information sans « : »', () => {
       refuse(['# titre Le café', 'la [suite]'], 1, ':');
@@ -262,6 +259,26 @@ if (typeof require === 'function') require('../charger-noyau.js');
     test('un fichier ANSI (Windows-1252) est converti', () => {
       const octets = new Uint8Array([0xE9, 0x74, 0xE9, 0x20, 0x9C]); // « été œ » en Windows-1252
       egal(txt.decoder(octets), { texte: 'été œ', encodage: 'windows-1252' });
+    });
+
+    test('un fichier Mac (Mac Roman, fins de ligne CR) est converti', () => {
+      // « été » puis « à ça » en Mac Roman, comme deux fichiers du dossier de la prod
+      const octets = new Uint8Array([0x8E, 0x74, 0x8E, 0x0D, 0x88, 0x20, 0x8D, 0x61]);
+      egal(txt.decoder(octets), { texte: 'été\rà ça', encodage: 'macintosh' });
+    });
+
+    test('un fichier ANSI sans accent de Mac reste en Windows-1252', () => {
+      // « déjà là » en Windows-1252 : ne doit pas être pris pour du Mac Roman
+      const octets = new Uint8Array([0x64, 0xE9, 0x6A, 0xE0, 0x20, 0x6C, 0xE0]);
+      egal(txt.decoder(octets), { texte: 'déjà là', encodage: 'windows-1252' });
+    });
+
+    test('lireOctets ajoute un avertissement quand le fichier était en Mac Roman', () => {
+      const octets = new Uint8Array(Array.from('# titre: Ete\rla [suite] ', (c) => c.charCodeAt(0)).concat([0x8E]));
+      const r = txt.lireOctets(octets, 'mac.txt');
+      vrai(r.ok);
+      egal(r.chanson.lignes.length, 1);
+      vrai(r.avertissements.some((a) => /Mac/.test(a.texte)), JSON.stringify(r.avertissements));
     });
 
     test('le BOM UTF-8 est retiré', () => {

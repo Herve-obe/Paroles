@@ -4,7 +4,8 @@
  *
  * Format (UTF-8, éditable dans le Bloc-notes) :
  *   # titre: Titre de la chanson        (obligatoire)
- *   # artiste: ...   # theme: ...   # note: ...   # faux1: ...   # faux2: ...
+ *   # artiste: ...   # annee: ...   # theme: ...   # note: ...   # faux1: ...   (# faux2: ... des anciens fichiers : lue, gardée, ignorée depuis 0.9.1)
+ *   # manche: 1   # points: 20      (facultatifs, 0.8.7 : manches préparées à l'avance)
  *
  *   Une ligne de paroles par ligne affichée
  *   Et je chante [ces mots à trouver]
@@ -76,11 +77,20 @@
           champs.titre = valeur;
           break;
         case 'artiste':
+        case 'annee':
         case 'theme':
         case 'note':
         case 'faux1':
         case 'faux2':
           champs[cle] = valeur;
+          break;
+        case 'manche':
+          if (chanson.lireManche(valeur)) champs.manche = valeur;
+          else if (valeur) ajouter(avertissements, numero, 'manche « ' + valeur + ' » ignorée (attendu : 1 ou 2)');
+          break;
+        case 'points':
+          if (chanson.lirePointsChanson(valeur)) champs.points = valeur;
+          else if (valeur) ajouter(avertissements, numero, 'points « ' + valeur + ' » ignorés (attendu : 10, 20, 30, 40 ou 50)');
           break;
         default:
           if (ANCIENNES_CLES.indexOf(cle) >= 0) break; // ancienne information : ignorée sans message
@@ -127,10 +137,13 @@
     const facultatif = (cle, valeur) => { if (surUneLigne(valeur)) lignes.push('# ' + cle + ': ' + surUneLigne(valeur)); };
 
     facultatif('artiste', chanson.artiste);
+    facultatif('annee', chanson.annee);
     facultatif('theme', chanson.theme);
     facultatif('note', chanson.note);
     facultatif('faux1', chanson.faux1);
     facultatif('faux2', chanson.faux2);
+    facultatif('manche', chanson.manche);
+    facultatif('points', chanson.points);
     lignes.push('');
     chanson.lignes.forEach((ligne) => lignes.push(Paroles.chanson.ecrireLigne(ligne.mots)));
 
@@ -139,7 +152,8 @@
 
   /**
    * Transforme les octets d'un fichier en texte : UTF-8 (avec ou sans BOM),
-   * UTF-16 (avec BOM), sinon ANSI Windows-1252 (ancien Bloc-notes).
+   * UTF-16 (avec BOM), sinon ANSI Windows-1252 (ancien Bloc-notes) ou
+   * Mac Roman (ancien Mac), au plus vraisemblable.
    * @param {Uint8Array|ArrayBuffer} octets
    * @returns {{texte: string, encodage: string}}
    */
@@ -153,8 +167,22 @@
     try {
       return { texte: new TextDecoder('utf-8', { fatal: true }).decode(o), encodage: 'utf-8' };
     } catch (e) {
-      return { texte: new TextDecoder('windows-1252').decode(o), encodage: 'windows-1252' };
+      /* Pas de l'UTF-8 : Windows-1252 (ancien Bloc-notes) ou Mac Roman (ancien
+         Mac, TextEdit). Les deux lectures sont comparées : on garde celle qui
+         donne le plus de lettres accentuées du français (« é » en Mac Roman se
+         lit « Ž » en Windows-1252, et inversement « é » se lit « È »). */
+      const ansi = new TextDecoder('windows-1252').decode(o);
+      let mac = null;
+      try { mac = new TextDecoder('macintosh').decode(o); } catch (e2) { mac = null; }
+      if (mac !== null && scoreFrancais(mac) > scoreFrancais(ansi)) return { texte: mac, encodage: 'macintosh' };
+      return { texte: ansi, encodage: 'windows-1252' };
     }
+  }
+
+  /** Nombre de lettres accentuées courantes en français (et de signes « ’ … » ). */
+  function scoreFrancais(texte) {
+    const m = texte.match(/[àâäçéèêëîïôöùûüÿœæÀÂÇÉÈÊÎÔÙÛŒ’…«»]/g);
+    return m ? m.length : 0;
   }
 
   /**
@@ -164,8 +192,10 @@
   function lireOctets(octets, nomFichier) {
     const decode = decoder(octets);
     const resultat = lire(decode.texte, nomFichier);
-    if (decode.encodage === 'windows-1252') {
-      const message = 'fichier enregistré en ANSI (Windows-1252), converti automatiquement ; pensez à le réenregistrer en UTF-8';
+    if (decode.encodage === 'windows-1252' || decode.encodage === 'macintosh') {
+      const message = decode.encodage === 'macintosh'
+        ? 'fichier enregistré en Mac Roman (ancien format Mac), converti automatiquement ; pensez à le réenregistrer en UTF-8'
+        : 'fichier enregistré en ANSI (Windows-1252), converti automatiquement ; pensez à le réenregistrer en UTF-8';
       resultat.avertissements.unshift({ ligne: null, message, texte: Paroles.chanson.formaterMessage(nomFichier || '', null, message) });
     }
     return resultat;

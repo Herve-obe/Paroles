@@ -97,9 +97,9 @@ describe('Lot 2 : une chanson tapée dans l\'éditeur se déroule à l\'écran',
     await page.fill('input[name="faux1"]', 'tous les matins');
     assert.match(await page.textContent('[data-etat="faux1"]'), /Refusée : 6 mots attendus, 3 saisis/);
     await page.fill('input[name="faux1"]', 'tous les matins la petite chanson');
-    await page.fill('input[name="faux2"]', 'toutes les nuits une vieille chanson');
     assert.match(await page.textContent('[data-etat="faux1"]'), /Correcte/);
-    assert.match(await page.textContent('[data-etat="faux2"]'), /Correcte/);
+    assert.match(await page.textContent('#libelle-faux1'), /^Fausse proposition \(6 mots attendus\)$/);
+    assert.equal(await page.locator('#editeur input[name="faux2"]:visible').count(), 0, 'plus de fausse proposition 2 (0.9.1)');
 
     // Aperçu : les mots à trouver deviennent des « _ ».
     await page.click('button[data-action="apercu"]');
@@ -269,7 +269,7 @@ describe('Lot 2 : conduite, import et export', () => {
     await page.click(ligne(3));
     await page.click('#btn-modifier');
     assert.match(await page.inputValue('textarea[name="paroles"]'), /\[tous les soirs d'été\]/);
-    assert.equal(await page.inputValue('input[name="faux2"]'), 'toutes les nuits d\'automne que le petit navire');
+    assert.equal(await page.inputValue('input[name="faux1"]'), 'tous les matins d\'hiver que le premier bateau');
     assert.equal(await page.locator('#editeur input[name="mode"]').count(), 0, 'plus de mode ORCHESTRE / PLAYBACK');
     await page.keyboard.press('Escape'); // pas de modification : fermeture directe
     assert.equal(await page.isHidden('#editeur'), true);
@@ -346,7 +346,7 @@ describe('Lot 2 : contrôles de l\'éditeur', () => {
   test('sans fausses propositions : avertissement, puis enregistrement possible', async () => {
     await page.fill('textarea[name="paroles"]', 'une ligne\nla [suite du trou]');
     await page.click('button[data-action="enregistrer"]');
-    assert.match(await page.textContent('#dialogue'), /Fausses propositions absentes/);
+    assert.match(await page.textContent('#dialogue'), /Fausse proposition absente : le joker « 2 propositions »/);
     await page.click('#dialogue button:has-text("Enregistrer")');
     assert.equal(await page.locator('#liste-conduite li[data-id]').count(), 1);
   });

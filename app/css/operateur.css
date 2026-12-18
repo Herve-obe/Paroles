@@ -224,6 +224,7 @@ body.operateur { display: flex; flex-direction: column; height: 100vh; overflow:
 .champ > span { font-size: 13px; color: var(--texte-2); }
 .champ .obligatoire { color: var(--antenne); }
 .champ-radio { display: flex; gap: 14px; padding-top: 2px; }
+.champ-double { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .champ-radio label { display: flex; align-items: center; gap: 6px; }
 .champ textarea { resize: vertical; min-height: 56px; }
 .etat-champ { font-size: 13px; min-height: 18px; }
@@ -284,8 +285,33 @@ body.operateur { display: flex; flex-direction: column; height: 100vh; overflow:
 .scores .en-jeu-titre { font-weight: 700; color: var(--antenne); text-transform: uppercase; font-size: 12px; letter-spacing: .05em; }
 .scores-liste { display: flex; flex-wrap: wrap; gap: 4px 12px; color: var(--texte); }
 .scores-liste strong { color: var(--antenne); }
+.scores-liste .a-ecran { text-decoration: underline; text-decoration-color: var(--antenne); text-underline-offset: 3px; }
+.scores label select { margin-left: 4px; }
+.finale-resultats { margin: 0; color: var(--texte); }
 .scores button { padding: 4px 8px; font-size: 13px; margin-left: auto; }
 .scores button.actif { background: var(--antenne); border-color: var(--antenne); color: #1b1405; }
+/* Choix du thème (0.8.4) : boutons des étapes, dans la conduite */
+.choix-theme { display: flex; flex-direction: column; gap: 6px; padding: 8px 14px; border-bottom: 1px solid var(--bord); font-size: 13px; color: var(--texte-2); }
+.choix-theme .en-jeu-titre { font-weight: 700; color: var(--antenne); text-transform: uppercase; font-size: 12px; letter-spacing: .05em; }
+.choix-theme-ligne { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; }
+.choix-theme button { padding: 4px 8px; font-size: 13px; }
+.choix-theme button.actif { background: var(--antenne); border-color: var(--antenne); color: #1b1405; }
+#choix-theme-boutons { display: flex; flex-direction: column; gap: 6px; }
+#choix-theme-boutons p { margin: 0; }
+/* Fenêtre « Préparer le choix du thème » */
+.boite-dialogue:has(.preparer-choix) { width: min(900px, 100%); }
+.preparer-choix-grille { display: grid; grid-template-columns: auto 1fr auto 1fr 1fr; align-items: center; gap: 8px; margin-top: 10px; }
+.preparer-choix-premier { display: flex; align-items: center; gap: 8px; margin-top: 8px; }
+.preparer-choix-avertissements { color: var(--avertissement); margin: 4px 0 0; }
+.choix-theme .choix-tour { margin: 0; color: var(--texte); font-weight: 600; }
+.choix-theme button.joue { opacity: .55; text-decoration: line-through; }
+.choix-theme button.discret-bouton { padding: 2px 6px; font-size: 12px; }
+.preparer-choix-grille select { min-width: 0; padding: 5px 6px; font-size: 13px; }
+.preparer-choix-erreurs { color: var(--danger); min-height: 1.2em; margin: 8px 0 0; }
+/* Préparer la finale (lot 9) : libellé à gauche, réglage à droite */
+.preparer-choix-grille.preparer-finale-grille { grid-template-columns: max-content minmax(0, 1fr); }
+.preparer-finale-grille input[type="number"] { width: 120px; }
+.preparer-finale-grille button { justify-self: start; }
 .badge-scores { font-size: 13px; font-weight: 700; padding: 3px 10px; border-radius: 6px; background: var(--antenne); color: #1b1405; white-space: nowrap; align-self: center; }
 /* Dialogue « Candidats et scores » : nom, score, ajustement */
 .liste-candidats .ligne-candidat { display: grid; grid-template-columns: 90px 1fr 60px 80px 150px; align-items: center; gap: 8px; color: var(--texte); }
@@ -299,7 +325,7 @@ body.operateur { display: flex; flex-direction: column; height: 100vh; overflow:
 /* ---------- Lot 5 : jokers, sélection de plusieurs chansons ---------- */
 /* Case révélée par le joker « 2 mots » : le bon mot, en vert, verrouillé */
 .case-mot.joker, .case-mot.joker:disabled { color: var(--juste); border-color: var(--juste); opacity: 1; }
-/* Joker « 3 propositions » : un bouton par version, à cliquer selon le choix du candidat */
+/* Joker « 2 propositions » : un bouton par version, à cliquer selon le choix du candidat */
 .choix-versions { display: grid; gap: 6px; margin-bottom: 10px; }
 .choix-versions[hidden] { display: none; }
 .choix-versions-titre { margin: 0; font-size: 13px; color: var(--texte-2); }
@@ -355,3 +381,38 @@ body.operateur { display: flex; flex-direction: column; height: 100vh; overflow:
 .boite-dialogue:has(.contenu-journal) { width: min(820px, 100%); }
 .liste-conduite li.liste-vide::before { content: none; } /* pas de numéro devant le message « Aucune chanson » */
 .outils-raccourcis { display: flex; justify-content: flex-start; }
+
+/* ---------- Lot 7 : mode serveur local ---------- */
+.mode-serveur { margin-left: 8px; font-size: 12px; font-weight: 700; padding: 2px 8px; border-radius: 99px; border: 1px solid var(--ok); color: var(--ok); text-decoration: none; }
+.mode-serveur:hover { background: var(--panneau-2); }
+.mode-serveur[hidden] { display: none; }
+/* Un autre écran opérateur pilote : la page est recouverte (au-dessus de tout, sauf des confirmations) */
+.voile-pilote { z-index: 15; background: rgba(5, 8, 10, .9); }
+
+/* Onglet « Habillage » des préférences (lot 8, 0.8.2) : aperçu à gauche (il reste
+   visible quand on fait défiler), réglages de l'élément choisi à droite. */
+.boite-preferences:has(.pref-habillage) { width: min(1480px, 100%); height: min(980px, 100%); }
+.pref-habillage { grid-template-columns: minmax(0, 3fr) minmax(340px, 2fr); align-items: start; gap: 18px; max-width: none; }
+.hab-gauche { position: sticky; top: 0; z-index: 1; display: grid; gap: 8px; padding-bottom: 6px; background: var(--panneau); }
+.hab-droite { display: grid; gap: 10px; min-width: 0; }
+.hab-droite .pref-ligne { grid-template-columns: minmax(150px, 210px) minmax(0, 1fr); }
+.pref-habillage .apercu-habillage { max-width: none; max-height: none; cursor: default; }
+.apercu-habillage:focus-visible { outline: 2px solid var(--selection); outline-offset: 2px; }
+/* Dans l'aperçu, on peut cliquer et faire glisser le bandeau, les scores et les noms. */
+.apercu-habillage .elements-habillage { pointer-events: none; }
+.apercu-habillage [data-hab] { pointer-events: auto; cursor: move; touch-action: none; }
+.apercu-habillage .hab-selection { outline: 6px dashed #ffd60a; outline-offset: 6px; }
+.hab-coordonnees { margin: 0; font-variant-numeric: tabular-nums; }
+.hab-outils { display: grid; gap: 6px; }
+.hab-outils-ligne { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; color: var(--texte); }
+.hab-outils .pref-aide { margin: 0; }
+.hab-elements, .hab-cibles { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
+.hab-elements button.actif, .hab-cibles button.actif { background: var(--selection-fond); border-color: var(--selection); color: var(--texte); font-weight: 700; }
+.hab-cibles .pref-libelle { margin-right: 6px; color: var(--texte); }
+.hab-pave { display: flex; gap: 4px; }
+.hab-pave button { min-width: 40px; padding: 4px 8px; }
+.pref-image-etat { margin: 0 0 6px; color: var(--texte); }
+@media (max-width: 1100px) {
+  .pref-habillage { grid-template-columns: minmax(0, 1fr); }
+  .hab-gauche { position: static; }
+}

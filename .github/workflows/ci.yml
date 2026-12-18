@@ -1,7 +1,17 @@
-# Intégration continue de « Paroles » (protocole de livraison, étape 7).
-# À chaque envoi sur GitHub : tests des règles, tests de l'interface dans
-# Chromium, puis mise à disposition du dossier de l'application à
-# télécharger (artefact « Paroles-app-test », conservé 30 jours).
+# Intégration continue et publication de « Paroles » (protocole de livraison, étapes 7 et 8).
+# À chaque envoi sur GitHub :
+#   - check (Ubuntu) : tests des règles, du serveur local, de l'interface
+#     dans Chromium et de l'application de bureau (Electron, écran virtuel) ;
+#     captures d'écran et documents PDF du pack (mode d'emploi, protocole de
+#     test, suggestions) ; dossier de la page web de secours ;
+#   - installeur (Windows) : fabrication de l'installeur Paroles-Setup-X.Y.Z.exe,
+#     installation silencieuse pour vérifier qu'il s'installe ;
+#   - publication (branche principale et branches claude/*) : release GitHub
+#     « vX.Y.Z », marquée « latest », avec trois fichiers à liens fixes :
+#       …/releases/latest/download/Paroles-Setup.exe
+#       …/releases/latest/download/Paroles-Pack.zip
+#       …/releases/latest/download/Paroles-Secours-page-web.zip
+# Les artefacts de la CI sont aussi conservés 30 jours.
 name: CI
 
 on:
@@ -13,7 +23,7 @@ jobs:
   check:
     name: check
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 30
     steps:
       - name: Récupération du dépôt
         uses: actions/checkout@v6
@@ -26,6 +36,9 @@ jobs:
       - name: Tests des règles (npm test)
         run: npm test
 
+      - name: Tests du serveur local (npm run test:serveur)
+        run: npm run test:serveur
+
       - name: Installation de Playwright et de Chromium (tests seulement)
         run: |
           npm install --no-save playwright@1.63.0
@@ -34,14 +47,139 @@ jobs:
       - name: Tests de l'interface (npm run test:interface)
         run: npm run test:interface
 
-      - name: Préparation du dossier à télécharger
+      - name: Application de bureau (Electron) pour les tests
+        run: npm --prefix bureau ci
+
+      - name: Tests de l'application de bureau (npm run test:bureau, écran virtuel)
+        run: xvfb-run -a npm run test:bureau
+
+      - name: Captures d'écran du mode d'emploi
+        run: node docs/pack/captures.js docs/pack/captures
+
+      - name: Python 3.12 (documents PDF)
+        uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+
+      - name: Documents PDF du pack (mode d'emploi, protocole de test, suggestions)
+        run: |
+          python -m pip install reportlab==5.0.1
+          python docs/pack/construire_docs.py docs/pack/sortie docs/pack/captures
+
+      - name: Documents à télécharger
+        uses: actions/upload-artifact@v6
+        with:
+          name: Paroles-docs
+          path: docs/pack/sortie/*.pdf
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Préparation du dossier de la page web de secours
         run: |
           mkdir -p livraison/Paroles
-          cp -r app LISEZMOI.md livraison/Paroles/
+          cp -r app serveur LISEZMOI.md Lancer-Paroles-serveur.cmd livraison/Paroles/
 
-      - name: Dossier de l'application à télécharger
+      - name: Dossier de l'application à télécharger (page web de secours)
         uses: actions/upload-artifact@v6
         with:
           name: Paroles-app-test
           path: livraison
           retention-days: 30
+
+  installeur:
+    name: installeur Windows
+    runs-on: windows-latest
+    needs: check
+    timeout-minutes: 25
+    steps:
+      - name: Récupération du dépôt
+        uses: actions/checkout@v6
+
+      - name: Node.js 22
+        uses: actions/setup-node@v6
+        with:
+          node-version: '22'
+
+      - name: Outils de l'application de bureau (Electron, electron-builder)
+        run: npm --prefix bureau ci
+
+      - name: Fabrication de l'installeur (Paroles-Setup-X.Y.Z.exe)
+        run: npm --prefix bureau run installeur
+
+      - name: Installation silencieuse (vérifie que l'installeur s'installe)
+        shell: pwsh
+        run: |
+          $installeur = Get-ChildItem bureau/dist/Paroles-Setup-*.exe | Select-Object -First 1
+          Write-Host "Installeur : $($installeur.Name) ($([math]::Round($installeur.Length / 1MB)) Mio)"
+          Start-Process -FilePath $installeur.FullName -ArgumentList '/S' -Wait
+          $dossier = Join-Path $env:LOCALAPPDATA 'Programs\Paroles'
+          foreach ($f in @('Paroles.exe', 'resources\app\Paroles-app.html', 'resources\serveur\paroles-serveur.js')) {
+            if (-not (Test-Path (Join-Path $dossier $f))) { throw "Absent après installation : $f" }
+            Write-Host "Installé : $f"
+          }
+
+      - name: Installeur à télécharger
+        uses: actions/upload-artifact@v6
+        with:
+          name: Paroles-Setup-Windows
+          path: bureau/dist/Paroles-Setup-*.exe
+          if-no-files-found: error
+          retention-days: 30
+
+  publication:
+    name: publication (release latest)
+    runs-on: ubuntu-latest
+    needs: [check, installeur]
+    if: github.event_name == 'push' && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/heads/claude/'))
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    steps:
+      - name: Récupération du dépôt
+        uses: actions/checkout@v6
+
+      - name: Récupération des documents, de l'installeur et de la page web
+        uses: actions/download-artifact@v6
+        with:
+          path: artefacts
+
+      - name: Assemblage du pack (Paroles-Pack.zip) et des fichiers à liens fixes
+        run: |
+          V=$(node -p "require('./package.json').version")
+          echo "VERSION=$V" >> "$GITHUB_ENV"
+          D="pack/Paroles-$V"
+          mkdir -p "$D" publication
+          cp artefacts/Paroles-docs/*.pdf "$D/"
+          cp "artefacts/Paroles-Setup-Windows/Paroles-Setup-$V.exe" "$D/"
+          (cd pack && zip -r -q ../publication/Paroles-Pack.zip "Paroles-$V")
+          cp "artefacts/Paroles-Setup-Windows/Paroles-Setup-$V.exe" publication/Paroles-Setup.exe
+          (cd artefacts/Paroles-app-test && zip -r -q ../../publication/Paroles-Secours-page-web.zip Paroles)
+          unzip -l publication/Paroles-Pack.zip
+          ls -l publication
+
+      - name: Notes de version (section « Situation actuelle » de l'état d'avancement)
+        run: |
+          {
+            echo "Paroles $VERSION, construite et testée par la CI (commit ${GITHUB_SHA::7})."
+            echo
+            echo "- Installeur : https://github.com/${GITHUB_REPOSITORY}/releases/latest/download/Paroles-Setup.exe"
+            echo "- Pack (installeur, mode d'emploi, protocole de test, suggestions) : https://github.com/${GITHUB_REPOSITORY}/releases/latest/download/Paroles-Pack.zip"
+            echo "- Page web de secours : https://github.com/${GITHUB_REPOSITORY}/releases/latest/download/Paroles-Secours-page-web.zip"
+            echo
+            awk '/^## Situation actuelle/{f=1; next} /^## /{if(f) exit} f' docs/etat-avancement.md
+          } > notes.md
+          cat notes.md
+
+      - name: Release GitHub vX.Y.Z, marquée « latest »
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          T="v$VERSION"
+          if gh release view "$T" > /dev/null 2>&1; then
+            echo "La release $T existe : fichiers remplacés."
+            gh release upload "$T" publication/* --clobber
+            gh release edit "$T" --notes-file notes.md --latest
+          else
+            gh release create "$T" publication/* --target "$GITHUB_SHA" --title "Paroles $VERSION" --notes-file notes.md --latest
+          fi
+          gh release view "$T" --json url,assets --jq '.url, (.assets[] | .name + " " + (.size|tostring))'

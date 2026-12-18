@@ -20,6 +20,7 @@
     session: Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
     seq: 0,
     message: null,
+    imagesEnvoyees: new Set(), // empreintes déjà envoyées aux écrans (lot 8)
     fenetres: { 1: null, 2: null },                 // fenêtres ouvertes par cet écran opérateur
     presence: { 1: { vu: 0, plein: false }, 2: { vu: 0, plein: false } }
   };
@@ -35,10 +36,23 @@
     return [etat.fenetres[1], etat.fenetres[2]];
   }
 
+  /** Encart affiché : points en jeu et nombre de mots à trouver de la chanson chargée, ou null. */
+  function encartEnJeu(app, chanson) {
+    if (!app.encartAffiche) return null;
+    return {
+      points: Paroles.emission.pointsEnJeu(app.emission),
+      mots: chanson ? Paroles.chanson.motsATrouver(chanson).length : 0
+    };
+  }
+
   /** Message « etat » envoyé aux écrans de sortie. */
   function construireMessage(app) {
     const chanson = app.chansonCourante();
     const prefs = app.preferences;
+    // Essai en direct des réglages de l'onglet « Habillage » (0.8.2) : les
+    // écrans montrent l'habillage en cours de réglage, scores et noms visibles.
+    const essai = app.essai;
+    const habillage = essai ? essai.habillage : prefs.habillage;
     return {
       type: 'etat',
       session: etat.session,
@@ -55,34 +69,66 @@
         candidat: Paroles.emission.nomCandidat(app.emission, Paroles.emission.enJeu(app.emission).candidat),
         noir: app.noir,
         accents: prefs.accents,
-        // Scores à l'antenne, sur demande de l'opérateur (retour d'essai 0.4.2).
-        afficherScores: app.scoresAffiches,
-        scores: Paroles.emission.scores(app.emission),
         textesStatut: prefs.textesStatut
       }),
+      // Scores et noms des candidats, sur demande de l'opérateur (0.8.2).
+      surimpression: {
+        // Lot 9 : seulement les 2 candidats de la manche (puis les finalistes).
+        candidats: Paroles.emission.scoresAEcran(app.emission).map((s) => ({ nom: s.nom, points: s.points })),
+        scores: !!app.scoresAffiches,
+        noms: !!app.nomsAffiches,
+        essai: !!essai,
+        // Choix du thème (0.8.4) ; pendant le réglage des éléments « Thèmes »
+        // et « Chansons » de l'onglet Habillage, un exemple à la place.
+        choix: essai && essai.choix ? essai.choix : Paroles.choixTheme.pourEcran(app.choix, app.emission),
+        // Encart « points + mots manquants » (0.8.5) : sur demande, ou exemple pendant l'essai.
+        encart: essai ? (essai.encart || null) : encartEnJeu(app, chanson)
+      },
+      // Grille de placement, seulement pendant l'essai en direct.
+      aides: { grille: essai && habillage.grille && habillage.grille.visible ? habillage.grille.pas : 0 },
       preferences: {
         ecrans: prefs.ecrans,
         nbLignes: prefs.nbLignes,
         fondIncrustation: prefs.fondIncrustation,
-        fondBandeau: prefs.fondBandeau,
+        fondBandeau: essai ? essai.fondBandeau : prefs.fondBandeau,
         fonduTitre: prefs.fonduTitre,
         defilement: prefs.defilement,
         couleurs: prefs.couleurs,   // couleurs du jeu (préférences, lot 6)
-        taille: prefs.taille        // taille du texte : automatique ou fixe
+        taille: prefs.taille,       // taille du texte : automatique ou fixe
+        habillage                   // bandeau, scores et noms de l'incrustation (lot 8) : les images n'y sont qu'en empreinte
       }
     };
   }
 
   /** Envoie l'affichage en cours aux écrans et met à jour les aperçus. */
   function diffuser(app) {
+    // Mode serveur : seul l'écran opérateur qui pilote envoie quelque chose (lot 7).
+    if (app.pilote !== true) return;
     // Le menu du fond d'incrustation suit les préférences (modifiables aussi dans « Préférences »).
     const choixFond = document.getElementById('choix-fond');
     if (choixFond.value !== app.preferences.codeFond) choixFond.value = app.preferences.codeFond;
+    envoyerImages(app);
     etat.message = construireMessage(app);
     etat.liaison.envoyer(etat.message, fenetres());
     // Copie dans la mémoire du navigateur : un écran rechargé l'affiche aussitôt.
     try { localStorage.setItem(CLE_SAUVEGARDE, JSON.stringify(etat.message)); } catch (e) { /* mémoire pleine ou bloquée */ }
     dessinerApercus();
+  }
+
+  /**
+   * Images de l'habillage (lot 8) : chacune part une seule fois, avant le
+   * premier affichage qui s'en sert ; un écran qui arrive les reçoit toutes.
+   */
+  function envoyerImages(app) {
+    if (!Paroles.images) return;
+    const cles = Paroles.images.utilisees(app.preferences, true).concat(app.essai ? Paroles.images.utilisees(app.essai, true) : []);
+    cles.forEach((cle) => {
+      if (etat.imagesEnvoyees.has(cle)) return;
+      const donnees = Paroles.images.obtenir(cle);
+      if (!donnees) return;
+      etat.liaison.envoyer({ type: 'image', empreinte: cle, donnees }, fenetres());
+      etat.imagesEnvoyees.add(cle);
+    });
   }
 
   /** Aperçus en temps réel de chaque écran de sortie, à droite de l'écran opérateur. */
@@ -99,6 +145,13 @@
   }
 
   /** Voyants du bandeau : un par écran de sortie ; un clic ouvre ou ferme cet écran. */
+  /** Mode serveur : un écran opérateur qui ne pilotait pas prend la main (lot 7). */
+  function prendreLaMain() {
+    return fetch('pilote/prendre?client=' + encodeURIComponent(etat.liaison.client), { method: 'POST' })
+      .then((r) => r.ok)
+      .catch(() => false);
+  }
+
   function majVoyants() {
     const app = etat.app;
     const zone = document.getElementById('voyants');
@@ -179,20 +232,32 @@
     if (message.type === 'bonjour' || message.type === 'presence') {
       etat.presence[numero] = { vu: Date.now(), plein: !!message.pleinEcran };
       // Un écran qui arrive reçoit tout de suite l'affichage en cours.
-      if (message.type === 'bonjour' && etat.app) diffuser(etat.app);
+      if (message.type === 'bonjour' && etat.app) {
+        etat.imagesEnvoyees.clear(); // il n'a pas encore les images de l'habillage
+        diffuser(etat.app);
+      }
       majVoyants();
     } else if (message.type === 'au-revoir') {
       etat.presence[numero] = { vu: 1, plein: false }; // vu très ancien : fermé
       etat.fenetres[numero] = null;
       majVoyants();
     } else if (message.type === 'touche') {
-      Paroles.raccourcis.toucheDistante(message);
+      if (etat.app.pilote === true) Paroles.raccourcis.toucheDistante(message);
+    } else if (message.type === 'action') {
+      // Commande d'un Stream Deck reçue par le serveur (GET /action/<nom>) : même
+      // effet que la touche du raccourci, avec les mêmes garde-fous.
+      if (etat.app.pilote === true) Paroles.raccourcis.actionDistante(message.action);
+    } else if (message.type === 'pilote') {
+      etat.app.definirPilote(!!message.pilote, message.adressePilote);
     }
   }
 
   function installer(app) {
     etat.app = app;
-    etat.liaison = Paroles.liaison.creer(recevoir);
+    etat.liaison = Paroles.liaison.creer(recevoir, { role: 'operateur' });
+    // Mode serveur : on attend que le serveur dise si cet écran pilote (lot 7).
+    app.modeServeur = etat.liaison.modeServeur;
+    app.pilote = etat.liaison.modeServeur ? null : true;
     document.getElementById('btn-ouvrir-ecran').addEventListener('click', () => ouvrir());
     document.getElementById('voyants').addEventListener('click', (e) => {
       const voyant = e.target.closest('[data-ecran]');
@@ -222,5 +287,5 @@
     majVoyants();
   }
 
-  Paroles.sorties = { installer, diffuser, ouvrir, fermer, estOuvert };
+  Paroles.sorties = { installer, diffuser, ouvrir, fermer, estOuvert, prendreLaMain };
 })(typeof globalThis !== 'undefined' ? globalThis : window);

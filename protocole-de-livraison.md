@@ -4,6 +4,23 @@ Ce document décrit la marche à suivre, toujours la même, pour toute session C
 
 Principe : une modification n'est « livrée » que lorsque la CI est verte sur le commit poussé et qu'Hervé a reçu le lien de l'installeur. Elle n'est « validée » que lorsqu'Hervé l'a essayée.
 
+## Règle commune à tous les projets d'Hervé : pack de livraison et liens « latest » (décision du 10 décembre 2026)
+
+Modèle : le pack de SynthéGen (`https://github.com/herve-obe/synthe_generator/releases/latest/download/SyntheGen-Pack.zip`). Pour tout projet en cours ou futur, chaque livraison fournit :
+
+1. **Une release GitHub** `vX.Y.Z` marquée « latest », publiée par la CI une fois tous les jobs verts, avec des noms de fichiers fixes pour que les liens ne changent jamais :
+   - l'installeur : `https://github.com/<propriétaire>/<dépôt>/releases/latest/download/<Produit>-Setup.exe` ;
+   - le pack : `https://github.com/<propriétaire>/<dépôt>/releases/latest/download/<Produit>-Pack.zip`.
+2. **Le pack** `<Produit>-Pack.zip`, qui contient un dossier `<Produit>-X.Y.Z` avec quatre fichiers :
+   - `<Produit>-Setup-X.Y.Z.exe` : l'installeur ;
+   - `<Produit>-X.Y.Z_Mode_d_emploi.pdf` : couverture, sommaire, présentation et vocabulaire, installation, chaque fonction avec captures d'écran, dépannage, annexe de rappels techniques ;
+   - `<Produit>-X.Y.Z_Protocole_de_test.pdf` : **remplissable** (cases OK / NOK, remarques) ; mode opératoire et gravité des anomalies, configuration testée, matériel à préparer, tests numérotés par section (A1, A2…), points de vigilance, répétition générale, synthèse et décision, fiches d'anomalie ;
+   - `<Produit>-X.Y.Z_Suggestions_ameliorations.pdf` : **remplissable** ; mode d'emploi du document, limites connues, pistes d'amélioration par thème (effort, priorité 1 à 3), fiches de suggestion, retour d'expérience.
+3. **La même mise en page** pour les trois PDF : A4, couverture à bandeau bleu marine (#1F3A5F) et filet rouge (#C4161C), police Liberation Sans, en-tête « Produit X.Y.Z » et pied « Page n / N », tableaux à en-tête bleu marine, encadrés de couleur. Les documents sont fabriqués par la CI depuis le dépôt (ReportLab), à partir de captures prises sur le vrai logiciel ; ils sont mis à jour à chaque changement visible.
+4. **Dans le message de remise**, à chaque fois : le lien « latest » de l'installeur et le lien « latest » du pack, après avoir vérifié que la release de la version annoncée est bien publiée.
+
+Pour Paroles : `docs/pack/` (captures et fabrication des PDF), job `publication` du workflow `CI`.
+
 ## Repères fixes
 
 | Élément | Valeur |

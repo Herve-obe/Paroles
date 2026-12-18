@@ -2,7 +2,265 @@
 
 Journal des versions livrées, la plus récente en tête (protocole de livraison, étape 3). Chaque version est construite et testée par la CI ; elle n'est « validée » qu'une fois essayée par Hervé.
 
-## Situation actuelle : 0.6.3
+## Situation actuelle : 0.9.1
+
+Livrée le 18 décembre 2026. Lot 9, suite : joker « 2 propositions », après la réponse écrite de la production.
+
+**Ce qui change**
+
+- **Joker « 2 propositions »** (ex-« 3 propositions ») : les écrans montrent 2 versions, A et B, la vraie et la fausse proposition du fichier (`faux1`) ; un bouton par version pour l'opérateur, la bonne repérée.
+- **Une seule fausse proposition** : l'éditeur n'a plus qu'un champ « Fausse proposition » ; la ligne `faux2` des anciens fichiers est gardée mais ignorée, et l'import ne signale plus « fausse proposition 2 absente ».
+- Les émissions et préférences enregistrées restent lisibles (nom interne du joker inchangé).
+
+**Pourquoi** : réponse de la production du 18 décembre 2026 (« une fausse proposition par joker ») et choix d'Hervé : « 2 propositions ». Les chansons de la production ont été remises au format Paroles avec les nouveaux points (hors dépôt).
+
+**Ce qui reste ouvert**
+
+- Nouvelle finale de la production (jusqu'au bout de « Amour plastique », un mot = un point, le plus loin gagne, compteurs à zéro) et chansons de finale sans mots à trouver : choix d'Hervé, attendre le règlement complet de la production.
+- Nombre de jokers par candidat : sans réponse de la production.
+- 4 chansons à faire corriger par la production (nombre de mots du joker) et 3 à faire confirmer.
+- Carton « La finale » de Fred ; qui affiche le fond étoilé et les fenêtres caméra.
+
+## Version 0.9.0
+
+Livrée le 18 décembre 2026. Lot 9 : la finale du conducteur de la production, et les 4 candidats, 2 par manche.
+
+**Ce qui change**
+
+- **Finale** : bloc « Finale » de la conduite. « Préparer la finale… » (chanson imposée, finalistes proposés d'après les scores, valeur de la finale, « Garder les points des manches »), « Commencer la finale », « Faire chanter le 2e finaliste » (décidé par l'opérateur), « Terminer la finale » ; commandes Stream Deck `finale`, `finaleSecond`, `finaleFin`. Le résultat, les points et les jokers du 1er finaliste sont gardés quand le 2e chante la même chanson.
+- **« Finale » remplace « La même chanson »** dans les points en jeu ; les anciennes émissions sont relues.
+- **4 candidats, 2 par manche** : manche 1 avec les candidats 1 et 2, manche 2 avec les candidats 3 et 4 ; à l'écran, seulement les scores et les noms des 2 candidats de la manche, puis des finalistes ; case « À l'écran » dans le bloc « Scores ».
+
+**Pourquoi** : choix d'Hervé du 18 décembre 2026 (« Préparer la finale ») : 4 candidats, valeur et points des manches réglables, 2e finaliste décidé par l'opérateur, « La même chanson » remplacée, en attendant les réponses de la production.
+
+**Ce qui reste ouvert**
+
+- Réponses de la production : valeur de la finale, points des manches gardés, mots à trouver de la finale, règle exacte du 2e finaliste, affichage des points ; jokers et 2e fausses propositions.
+- Carton « La finale » de Fred à l'écran (attend ses maquettes adaptées et sa police).
+- Qui affiche le fond étoilé et les fenêtres caméra (régie ou Paroles).
+
+## Version 0.8.7
+
+Livrée le 18 décembre 2026. Lot 8, huitième partie : manches préparées à l'avance.
+
+**Ce qui change**
+
+- **Manches préparées à l'avance** : dans « Préparer… », la case « Manche » remplit la fenêtre avec la manche 1 ou 2, proposée d'après les chansons (thèmes rangés par points) ; « Enregistrer la manche » la garde dans le fichier d'émission. Le jour du tournage, les boutons **« Manche 1 »** et **« Manche 2 »** du bloc « Choix du thème » la préparent d'un clic (commandes Stream Deck `manche1` et `manche2`).
+- Chansons : cases **« Manche »** et **« Points »** dans l'éditeur, lignes `# manche:` et `# points:` dans les `.txt` (facultatives).
+- Hors dépôt : les 18 chansons de la production régénérées avec ces deux lignes.
+- Cahier des charges : décisions du jour sur les images de Fred (4e cartouche plus haut : oubli ; thème choisi de la même taille que les autres ; Fred aligne caméras, noms et scores sur tous ses écrans et fournit le bandeau des paroles et l'encart).
+
+**Pourquoi** : choix d'Hervé du 18 décembre 2026 parmi les pistes « en attendant » les réponses de la production : moins de manipulations le jour du tournage.
+
+**Ce qui reste ouvert**
+
+- Réponses de la production (jokers et 2e fausses propositions, mots exacts, finale).
+- Maquettes adaptées de Fred et sa police ; positions définitives de l'habillage.
+- Lot 9 : la finale du conducteur.
+
+## Version 0.8.6
+
+Livrée le 17 décembre 2026. Lot 8, septième partie : thème joué remis en jeu par un clic droit.
+
+**Ce qui change**
+
+- Choix du thème : un **clic droit** sur un thème joué, dans le panneau « Choix du thème », le remet en jeu (par exemple pour refaire une prise), en plus du bouton « Remettre en jeu ». Pendant un choix en cours, il est refusé avec un message.
+- Le thème joué reste **grisé** à l'écran (décision d'Hervé, la question est retirée du mail à la production).
+- Hors dépôt : mail à la production mis à jour, avec la liste précise de ce qu'il faut pour chaque chanson (mots à trouver, 2e fausse proposition, finale).
+
+**Pourquoi** : réponse d'Hervé du 17 décembre 2026 : « on le grise et si besoin, on peut le réactiver avec un clic droit, si on veut refaire la prise ».
+
+**Ce qui reste ouvert**
+
+- Réponses de la production (jokers et 2e fausses propositions, mots exacts, finale).
+- Images de Fred reçues le 17 décembre 2026 (fond, cadres des thèmes, des chansons, des joueurs, des scores, finale), police attendue le 18 : à intégrer à l'habillage.
+- Lot 9 : la finale du conducteur.
+
+## Version 0.8.5
+
+Livrée le 17 décembre 2026. Lot 8, sixième partie : adaptation au dossier de la production (conducteur, points par thème, chansons).
+
+**Ce qui change**
+
+- Choix du thème : **manche à 4 thèmes**, chacun avec ses points (20, 30, 40, 50 proposés), choisis **à tour de rôle** par les 2 candidats (« Choisit en premier » dans « Préparer… », « Au tour de … » dans le panneau). Un thème joué (choix retiré par « Afficher le titre » ou « Commencer » après le choix de la chanson) ne peut plus être désigné et reste à l'écran **grisé** ; « Remettre en jeu » corrige une erreur ; « Manche terminée » après les 4 thèmes. Touche 4 et commande Stream Deck `choix4`.
+- Au choix de la chanson, « En jeu » prend **les points du thème et le candidat du tour**.
+- Nombre de mots à trouver selon les points (table de la production : 3, 5, 6, 8) : avertissement dans « Préparer… » et au choix de la chanson, sans bloquer.
+- **Encart « points + mots manquants »** demandé par la production : bouton « Afficher l'encart », touche P, commande `encart` ; nouvel élément « Encart points et mots » de l'onglet « Habillage ».
+- Import `.txt` : les fichiers en **Mac Roman** (ancien Mac, fins de ligne CR) sont convertis, avec un avertissement (deux fichiers de la production l'étaient).
+- Les préférences d'habillage de la 0.8.4 sont reprises (la place « Thème choisi » est gardée, la 4e place de thème ajoutée).
+- Hors dépôt (paroles protégées) : les 18 chansons de la production converties au format `.txt` de Paroles, et le mail de questions à la production (ligne « JOKER », jokers, mots à trouver, finale).
+
+**Pourquoi** : décisions d'Hervé du 17 décembre 2026 : le dossier de la production est prioritaire, « Paroles doit correspondre à leur dossier » ; le choix des thèmes se fait dans Paroles avec l'habillage réglable ; l'encart est affiché par Paroles ; la finale du conducteur remplace « La même chanson » (lot 9).
+
+**Ce qui reste ouvert**
+
+- Réponses de la production : sens de la ligne « JOKER » (une seule fausse proposition par passage dans leurs fichiers), jokers du jeu, mots exacts à trouver (plusieurs chansons ont deux passages), finale (valeur, points gardés, affichage), thème joué grisé ou retiré.
+- Réponse de Fred sur ses fichiers (police, cartouches) ; positions des éléments selon les cartons.
+- Lot 9 : la finale du conducteur.
+- À vérifier sur le PC de diffusion : fluidité des animations, lisibilité des cartouches et de l'encart sur les vrais cartons.
+- Essais d'endurance : plus tard (décision du 16 décembre 2026).
+
+## Version 0.8.4
+
+Livrée le 17 décembre 2026. Lot 8, cinquième partie : choix du thème et de la chanson à l'écran.
+
+**Ce qui change**
+
+- Conduite, bloc « Choix du thème » : « Préparer… » (3 thèmes, 2 chansons par thème, vérifiés en direct), « Envoyer à l'écran » (T), boutons des 3 thèmes (1, 2, 3), « Valider le thème » (V), boutons des 2 chansons (1, 2 : la chanson choisie est chargée dans le jeu), « Étape précédente ».
+- Incrustation : les 3 thèmes apparaissent un par un ; le thème désigné en surbrillance, les autres atténués ; à la validation, le thème clignote, monte en haut, et les 2 chansons arrivent dessous (titre ; artiste et année en plus petit). « Afficher le titre » ou « Commencer » retire le choix. Animations légères (opacité et déplacement).
+- Prompteur : le même choix en texte noir et blanc, quand l'écran est vide.
+- Année de chaque chanson : case « Année » de l'éditeur, clé `annee` du `.txt`.
+- Onglet « Habillage » : éléments « Thèmes » (3 places et « Thème choisi ») et « Chansons » (2 places), réglables et déplaçables comme les scores ; « Même police pour tous les éléments ».
+- Stream Deck : commandes `choixTheme`, `choix1`, `choix2`, `choix3`, `validerTheme`, `retourChoix` ; serveur local : 16 fichiers d'habillage gardés.
+- Le choix est repris après un rechargement accidentel.
+
+**Pourquoi** : recommandation validée par Hervé le 16 décembre 2026 (« je valide ta recommandation ») et décision « on développe pour le Stream Deck ».
+
+**Ce qui reste ouvert**
+
+- Lot 8, suite, après réception de la charte de Fred : ses fichiers (police, cadres) et les positions communes aux cartons.
+- À vérifier sur le PC de diffusion : fluidité des animations du choix, lisibilité des cartouches sur les vrais cartons.
+- Lot 9 : « La même chanson » (déroulé proposé par Hervé le 16 décembre 2026, quelques points à confirmer).
+- Essais d'endurance : plus tard (décision du 16 décembre 2026).
+
+## Version 0.8.3
+
+Livrée le 16 décembre 2026. Lot 8, quatrième partie : police de l'incrustation au choix, avec import de fichiers de police.
+
+**Ce qui change**
+
+- Onglet « Habillage », groupe « Texte » : police du bandeau des paroles, des scores et des noms : celle de Paroles (par défaut), une police importée (TTF, OTF, WOFF, WOFF2, 2 Mo au plus, 8 au plus) ou une police installée sur le PC ; cases « Gras » et « Italique » ; « Importer une police… », « Retirer cette police », « Même police pour les 3 éléments ».
+- Les polices importées sont gardées comme les images (base du navigateur, fichier d'émission) et envoyées une seule fois aux écrans de sortie ; le texte trop long est réduit avec la nouvelle police dès qu'elle est chargée.
+- Serveur local : 12 fichiers d'habillage gardés (au lieu de 8) pour les écrans qui arrivent.
+- Le prompteur ne change pas.
+
+**Pourquoi** : demande d'Hervé du 16 décembre 2026 : en attendant la réponse de Fred, pouvoir changer la police et importer des fichiers de police, « comme dans Office ou la suite Adobe ».
+
+**Ce qui reste ouvert**
+
+- Lot 8, suite, après réception de la charte de Fred : ses fichiers (police, cadres), cartouches des thèmes et des chansons, choix des thèmes à l'écran.
+- À vérifier sur le PC de diffusion : rendu de la police importée sur les deux écrans, bouton « Lister les polices de ce PC » dans l'application installée.
+- Lot 9 : « La même chanson ».
+
+## Version 0.8.2
+
+Livrée le 14 décembre 2026. Lot 8, troisième partie : scores et noms des candidats dans leurs propres cadres, réglables et déplaçables.
+
+**Ce qui change**
+
+- Écran d'incrustation : un cadre de score et un cartouche de nom par candidat (2 candidats pour l'instant), par-dessus le reste, sans cacher les paroles.
+- Boutons « Afficher les scores » (S) et « Afficher les noms » (N), indépendants ; ils restent à l'antenne jusqu'à ce qu'on les retire. Commande `noms` ajoutée pour le Stream Deck.
+- Prompteur : les scores ne remplacent plus qu'un écran vide ou le titre, jamais les paroles ; pas de noms.
+- Onglet « Habillage » refait : bandeau des paroles, scores, noms ; style au choix (aucun, couleur de fond et contour, image avec transparence) ; position X et Y, largeur, hauteur ; chaque candidat seul ou les deux ensemble ; aperçu où l'on clique et fait glisser les éléments, flèches du clavier ; grille aimantée ; carton de référence sous l'aperçu (jamais diffusé) ; essai en direct sur les écrans de sortie.
+
+**Pourquoi** : précision d'Hervé du 14 décembre 2026 : Paroles doit s'adapter à la charte de Fred (on ne lui demande que sa charte et ses fichiers avec couche alpha), avec des éléments déplaçables en voyant le rendu, « un peu comme dans DaVinci Resolve ».
+
+**Ce qui reste ouvert**
+
+- Lot 8, suite, après réception de la charte de Fred : police des étudiants, cartouches des thèmes et des chansons, choix des thèmes à l'écran.
+- À vérifier sur le PC de diffusion : fluidité avec les images des étudiants, placement sur les vrais cartons (protocole de test).
+- Lot 9 : « La même chanson ».
+
+**Depuis la livraison** (15 décembre 2026, sans changement de l'application) : lot 7 validé par Hervé ; suppression, avec son accord, de trois captures d'essai commitées par erreur au lot 5 (`joker2.png`, `joker3.png`, `apres-joker2.png`).
+
+## Version 0.8.1
+
+Livrée le 14 décembre 2026. Lot 8, deuxième partie : habillage de l'incrustation par couches, avec un cadre d'essai.
+
+**Ce qui change**
+
+- Écran d'incrustation en couches : fond, image du cadre (ou couleur unie), bord (aucun, filet, halo, les deux), texte. Le prompteur ne change pas.
+- Préférences, nouvel onglet « Habillage » : choisir une image, « Cadre d'essai », retirer l'image ; ajustement (étirer, ajuster, bords préservés) ; bord et arrondi ; position et marge du texte ; aperçu en direct.
+- Sobriété pour le PC de diffusion : pas de vidéo, image de 1,5 Mo et 1920 × 1080 px au plus, halo de 40 px au plus ; image décodée une fois par écran, envoyée une fois aux écrans de sortie ; le serveur la garde pour les écrans qui arrivent.
+- Les images sont gardées sur le PC (base du navigateur) et dans le fichier d'émission.
+
+**Pourquoi** : proposition d'Hervé du 14 décembre 2026 (cadre fourni en fichier par l'équipe graphique, posé sous le texte), avec la consigne de privilégier fluidité et stabilité sur un PC modeste.
+
+**Ce qui reste ouvert**
+
+- Lot 8, suite, après réception de la charte de Fred : police des étudiants, cadres des scores, des thèmes et des chansons, choix des thèmes à l'écran.
+- À vérifier sur le PC de diffusion : fluidité avec l'image des étudiants (protocole de test).
+- Lot 7 : essai en régie avec le protocole de test PDF. Lot 9 : « La même chanson ».
+
+## Version 0.8.0
+
+Livrée le 14 décembre 2026. Lot 8 (retours des étudiants après l'essai de la 0.7.2), première partie : plusieurs passages à trou dans une chanson.
+
+**Ce qui change**
+
+- Une chanson peut avoir plusieurs passages à trou, même s'ils ne se suivent pas : une ligne en clair entre deux lignes à crochets n'est plus une erreur.
+- Tous les mots cachés forment un seul jeu (choix « a » d'Hervé) : une saisie, un blocage, une révélation, tout ou rien ; jokers et fausses propositions sur l'ensemble.
+- Pendant le jeu, les écrans de sortie ne montrent que les lignes qui ont des mots cachés. Pendant le défilement, une ligne en clair entre deux passages s'affiche normalement (étape « Défilement »).
+- Écran opérateur : un cadre par passage, « Passage à trou 1 sur 2 »… ; l'éditeur indique le nombre de passages.
+
+**Pourquoi** : retours des étudiants transmis par Hervé le 14 décembre 2026 (décision du même jour, cahier des charges section 16).
+
+**Ce qui reste ouvert**
+
+- Lot 8, suite : habillage de l'incrustation aux couleurs des cartons, scores dans les cadres violets, choix des 3 thèmes puis des 2 chansons à l'écran. En attente de la charte graphique précise demandée à Fred (police et fichier, couleurs exactes, positions communes à tous les cartons).
+- Lot 7 : essai en régie avec le protocole de test PDF (installation sur deux postes, pare-feu, session partagée, source vMix ou OBS transparente, Companion).
+- Lot 9 : « La même chanson ». Essais Stream Deck à la fin.
+
+## Version 0.7.2
+
+Livrée le 10 décembre 2026. Lot 7 : pack de livraison et liens « latest », sur le modèle de SynthéGen (demande d'Hervé du 10 décembre 2026).
+
+**Ce qui change**
+
+- Pack de livraison, comme celui de SynthéGen : `Paroles-Pack.zip` contient le dossier `Paroles-X.Y.Z` avec l'installeur `Paroles-Setup-X.Y.Z.exe`, le mode d'emploi PDF (25 pages, captures d'écran), le protocole de test PDF à remplir (cases OK / NOK, remarques, synthèse, fiches d'anomalie) et le document de suggestions PDF à remplir (priorités, fiches, retour d'expérience).
+- Publication automatique par la CI à chaque version : release GitHub `vX.Y.Z` marquée « latest », avec des liens fixes : `…/releases/latest/download/Paroles-Setup.exe`, `…/Paroles-Pack.zip`, `…/Paroles-Secours-page-web.zip`.
+- Les documents sont fabriqués depuis le dépôt (`docs/pack/`, `npm run docs`) : captures prises sur la vraie application avec les chansons d'exemple, version reprise de `package.json`.
+- L'installeur s'appelle désormais `Paroles-Setup-X.Y.Z.exe` (artefact `Paroles-Setup-Windows`).
+- L'application elle-même ne change pas.
+
+**Pourquoi** : demande d'Hervé du 10 décembre 2026 (mêmes documents que SynthéGen, liens « latest » à chaque livraison).
+
+**Ce qui reste ouvert**
+
+- Essai en régie avec le protocole de test PDF : installation sur deux postes, pare-feu, session partagée, source vMix ou OBS transparente, Companion ; carte probablement DeckLink Duo 2 ; format vidéo du MVS-3000A à relever ; PC hôte à choisir.
+- Lot 8 : « La même chanson ». Essais Stream Deck à la fin.
+
+## Version 0.7.1
+
+Livrée le 5 décembre 2026. Lot 7 : application à installer, sessions partagées entre postes.
+
+**Ce qui change**
+
+- Application de bureau (Electron) installée par un seul fichier, le même sur tous les postes : `Paroles-setup-0.7.1.exe` (artefact `Paroles-setup-Windows` de la CI). Pas de Node.js à installer, pas de droits d'administrateur.
+- Accueil à trois choix : travailler seul ; créer une session partagée (ce PC devient l'hôte, lance le serveur de la 0.7.0 et pilote) ; rejoindre une session.
+- Les postes se reconnaissent sur le réseau : l'hôte annonce sa session (diffusion UDP, port 41234) ; les autres postes la voient apparaître sous le nom du PC hôte et la rejoignent comme écran de sortie 1, écran de sortie 2 (plein écran sur le moniteur choisi) ou écran opérateur de secours. Adresse tapée à la main si besoin.
+- La page web et le lanceur `Lancer-Paroles-serveur.cmd` restent livrés, en secours.
+- CI : tests de l'application de bureau (deux instances réelles qui se trouvent et se synchronisent), fabrication de l'installeur sur Windows et installation silencieuse vérifiée.
+
+**Pourquoi** : décision d'Hervé du 5 décembre 2026 (« Electron et page web gardée en secours »), à la place du `Paroles-serveur.exe` refusé.
+
+**Ce qui reste ouvert**
+
+- Essai de la 0.7.1 en régie : installation sur deux postes, pare-feu en « Réseaux privés », session trouvée, sorties synchronisées, source vMix ou OBS transparente, Companion ; carte probablement DeckLink Duo 2 ; format vidéo du MVS-3000A à relever ; PC hôte à choisir.
+- Lot 8 : « La même chanson ». Essais Stream Deck à la fin.
+
+## Version 0.7.0
+
+Livrée le 5 décembre 2026. Lot 7 : mode serveur local.
+
+**Ce qui change**
+
+- Serveur local (dossier `serveur`, un script Node.js sans dépendance), lancé par `Lancer-Paroles-serveur.cmd` : il sert l'application sur le réseau de la régie, affiche les liens, ouvre l'écran opérateur, et propose la page `/aide-serveur`.
+- Écrans de sortie sur d'autres postes, synchronisés (affichage, voyants, touches relayées).
+- Sources navigateur OBS ou vMix à fond vraiment transparent (`&fond=transparent`), pour la découpe key et fill par la DeckLink.
+- Commandes du Stream Deck par Companion : `GET /action/<nom>` (11 actions).
+- Un seul pilote : un second écran opérateur est recouvert d'un message ; « Prendre la main » avec confirmation ; le pilote qui recharge garde la main.
+- Le mode autonome (double-clic sur `app/Paroles-app.html`) ne change pas.
+
+**Pourquoi** : lot 7, demande du formateur en technique vidéo (décision du 30 novembre 2026).
+
+**Ce qui reste ouvert**
+
+- `Paroles-serveur.exe` en un seul fichier : fabrication refusée par les garde-fous de l'outil de développement (copie de Node.js modifiée) ; solution à choisir par Hervé. En attendant : `Lancer-Paroles-serveur.cmd` avec Node.js (node.exe à côté, ou installé).
+- Essai de la 0.7.0 en régie : deux postes, source vMix ou OBS transparente, Companion ; carte probablement DeckLink Duo 2 ; format vidéo du MVS-3000A à relever ; PC hôte à choisir ; réseau déclaré « Privé » dans Windows.
+- Lot 8 : « La même chanson ». Essais Stream Deck à la fin.
+
+## Version 0.6.3 (lot 6 validé le 5 décembre 2026)
 
 Livrée le 5 décembre 2026. Correctif du lot 6 après l'essai complet de la 0.6.2.
 

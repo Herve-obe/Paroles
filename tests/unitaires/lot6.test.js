@@ -212,7 +212,7 @@ if (typeof require === 'function') require('../charger-noyau.js');
       egal(evts(['commencer', 'ligneSuivante'], 'ligneSuivante'), []);
       egal(evts(['commencer', 'ligneSuivante'], 'saisir'), ['Saisie de la proposition']);
       egal(evts(['commencer', 'ligneSuivante', 'saisir'], { type: 'jokerDeuxMots', mots: [], candidat: 1 }), ['Joker « 2 mots » : tous les']);
-      egal(evts(['commencer', 'ligneSuivante', 'saisir'], { type: 'jokerTroisPropositions', ordre: [1, 0, 2], candidat: 1 }), ['Joker « 3 propositions »']);
+      egal(evts(['commencer', 'ligneSuivante', 'saisir'], { type: 'jokerTroisPropositions', ordre: [1, 0], candidat: 1 }), ['Joker « 2 propositions »']);
       egal(evts(['commencer', 'ligneSuivante', 'saisir'], { type: 'bloquer', mots: ['tous', 'les', 'soirs', 'ete'] }), ['Proposition bloquée : tous les soirs ete']);
       egal(evts(['commencer', 'ligneSuivante', 'saisir', { type: 'bloquer', mots: ['tous', 'les', 'soirs', 'ete'] }], 'reveler'), ['Résultat révélé : bonne réponse (20 points)']);
       egal(evts(['commencer', 'ligneSuivante', 'saisir', { type: 'bloquer', mots: ['x', '', '', ''] }], 'reveler'), ['Résultat révélé : mauvaise réponse']);

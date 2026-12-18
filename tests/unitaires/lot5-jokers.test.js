@@ -1,5 +1,5 @@
 /*
- * Tests du lot 5 : jokers « 2 mots » et « 3 propositions », compteurs par
+ * Tests du lot 5 : jokers « 2 mots » et « 2 propositions » (ex-« 3 propositions »), compteurs par
  * candidat, « Rejouer la chanson » (sections 7 et 10 ; règles de test 6, 7, 9).
  */
 if (typeof require === 'function') require('../charger-noyau.js');
@@ -89,44 +89,67 @@ if (typeof require === 'function') require('../charger-noyau.js');
     });
   });
 
-  groupe('Joker « 3 propositions » (section 7.2, règle 7)', () => {
-    test('3 versions dont la bonne, dans l\'ordre tiré, repérées A, B, C', () => {
-      const e = etat(SAISIE.concat([troisProps([2, 0, 1])]));
+  groupe('Joker « 2 propositions » (section 7.2, règle 7, décision du 18 décembre 2026)', () => {
+    test('2 versions, la bonne et la fausse proposition 1, dans l\'ordre tiré, repérées A, B', () => {
+      const e = etat(SAISIE.concat([troisProps([1, 0])]));
       egal(J.versions(e, C).map((v) => v.lettre + ' : ' + v.mots.map((m) => m.texte).join(' ')), [
-        'A : toutes ces nuits encore',
-        'B : tous les soirs été',
-        'C : tous les matins d\'hiver'
+        'A : tous les matins d\'hiver',
+        'B : tous les soirs été'
       ]);
     });
 
+    test('la fausse proposition 2 d\'un ancien fichier est ignorée', () => {
+      egal(J.versions(etat(SAISIE.concat([troisProps([0, 1])])), C).length, 2);
+    });
+
     test('l\'ordre reste fixe une fois tiré', () => {
-      const e = etat(SAISIE.concat([troisProps([1, 2, 0]), { type: 'validerProposition', mots: ['a', '', '', ''] }]));
-      egal(e.jokers.troisPropositions.ordre, [1, 2, 0]);
+      const e = etat(SAISIE.concat([troisProps([1, 0]), { type: 'validerProposition', mots: ['a', '', '', ''] }]));
+      egal(e.jokers.troisPropositions.ordre, [1, 0]);
     });
 
-    test('un ordre invalide est remplacé par l\'ordre A = bonne, B = faux 1, C = faux 2', () => {
-      egal(etat(SAISIE.concat([troisProps([0, 0, 1])])).jokers.troisPropositions.ordre, [0, 1, 2]);
+    test('un ordre invalide (ou l\'ordre à 3 d\'une ancienne version) est remplacé par A = bonne, B = fausse', () => {
+      egal(etat(SAISIE.concat([troisProps([0, 0])])).jokers.troisPropositions.ordre, [0, 1]);
+      egal(etat(SAISIE.concat([troisProps([2, 0, 1])])).jokers.troisPropositions.ordre, [0, 1]);
     });
 
-    test('tirage : une permutation de 0, 1, 2', () => {
-      for (let i = 0; i < 20; i += 1) egal(J.tirerOrdre().slice().sort(), [0, 1, 2]);
+    test('un ancien état enregistré avec 3 versions n\'en montre que 2', () => {
+      const e = etat(SAISIE);
+      e.jokers = Object.assign({}, e.jokers, { troisPropositions: { candidat: 1, ordre: [2, 1, 0], visible: true } });
+      egal(J.versions(e, C).map((v) => v.lettre + ' : ' + v.mots.map((m) => m.texte).join(' ')), [
+        'A : tous les matins d\'hiver',
+        'B : tous les soirs été'
+      ]);
     });
 
-    test('les écrans montrent les 3 versions à la place du trou', () => {
-      const a = P.affichage.calculer({ chanson: C, jeu: etat(SAISIE.concat([troisProps([0, 1, 2])])), nbLignes: 2, noir: false });
+    test('tirage : 0, 1 ou 1, 0, et les deux sortent', () => {
+      const vus = {};
+      for (let i = 0; i < 40; i += 1) {
+        const o = J.tirerOrdre();
+        egal(o.slice().sort(), [0, 1]);
+        vus[o.join()] = true;
+      }
+      egal(Object.keys(vus).sort(), ['0,1', '1,0']);
+    });
+
+    test('les écrans montrent les 2 versions à la place du trou', () => {
+      const a = P.affichage.calculer({ chanson: C, jeu: etat(SAISIE.concat([troisProps([0, 1])])), nbLignes: 2, noir: false });
       egal(a.type, 'propositions');
-      egal(a.versions.map((v) => v.lettre), ['A', 'B', 'C']);
+      egal(a.versions.map((v) => v.lettre), ['A', 'B']);
     });
 
     test('le choix remplit les cases (en jaune) et les versions disparaissent', () => {
-      const e = etat(SAISIE.concat([troisProps([2, 0, 1]), { type: 'choisirVersion', version: 1 }]));
+      const e = etat(SAISIE.concat([troisProps([1, 0]), { type: 'choisirVersion', version: 1 }]));
       egal(e.proposition, ['tous', 'les', 'soirs', 'été']);
       faux(e.jokers.troisPropositions.visible);
       egal(P.affichage.calculer({ chanson: C, jeu: e, nbLignes: 2, noir: false }).type, 'paroles');
     });
 
-    test('après « 2 mots », les mots révélés sont identiques dans les 3 versions et ne changent pas au choix', () => {
-      const e = etat(SAISIE.concat([deuxMots(['', '', '', '']), troisProps([1, 2, 0])]));
+    test('pas de version C', () => {
+      faux(J.possible(etat(SAISIE.concat([troisProps([0, 1])])), C, { type: 'choisirVersion', version: 2 }));
+    });
+
+    test('après « 2 mots », les mots révélés sont identiques dans les 2 versions et ne changent pas au choix', () => {
+      const e = etat(SAISIE.concat([deuxMots(['', '', '', '']), troisProps([1, 0])]));
       J.versions(e, C).forEach((v) => {
         egal(v.mots[0], { texte: 'tous', joker: true });
         egal(v.mots[1], { texte: 'les', joker: true });
@@ -135,20 +158,25 @@ if (typeof require === 'function') require('../charger-noyau.js');
       egal(choisi.proposition, ['tous', 'les', 'matins', 'd\'hiver']);
     });
 
-    test('valider ou bloquer retire aussi les 3 versions de l\'écran', () => {
-      faux(etat(SAISIE.concat([troisProps([0, 1, 2]), { type: 'validerProposition', mots: ['a', '', '', ''] }])).jokers.troisPropositions.visible);
-      faux(etat(SAISIE.concat([troisProps([0, 1, 2]), { type: 'bloquer', mots: ['a', '', '', ''] }])).jokers.troisPropositions.visible);
+    test('valider ou bloquer retire aussi les 2 versions de l\'écran', () => {
+      faux(etat(SAISIE.concat([troisProps([0, 1]), { type: 'validerProposition', mots: ['a', '', '', ''] }])).jokers.troisPropositions.visible);
+      faux(etat(SAISIE.concat([troisProps([0, 1]), { type: 'bloquer', mots: ['a', '', '', ''] }])).jokers.troisPropositions.visible);
     });
 
-    test('indisponible sans les deux fausses propositions correctes', () => {
-      const sans = chanson({ faux2: '' });
+    test('disponible avec la seule fausse proposition 1', () => {
+      const seule = chanson({ faux2: '' });
+      vrai(J.possible(etat(SAISIE, seule), seule, troisProps()));
+    });
+
+    test('indisponible sans fausse proposition 1 correcte', () => {
+      const sans = chanson({ faux1: '' });
       faux(J.possible(etat(SAISIE, sans), sans, troisProps()));
       const mauvaisNombre = chanson({ faux1: 'trop court' });
       faux(J.possible(etat(SAISIE, mauvaisNombre), mauvaisNombre, troisProps()));
     });
 
     test('une seule fois par chanson ; les deux jokers sur la même chanson sont permis (décision 10)', () => {
-      const e = etat(SAISIE.concat([troisProps([0, 1, 2])]));
+      const e = etat(SAISIE.concat([troisProps([0, 1])]));
       faux(J.possible(e, C, troisProps()));
       vrai(J.possible(e, C, deuxMots([])));
     });
@@ -247,9 +275,9 @@ if (typeof require === 'function') require('../charger-noyau.js');
   });
 
   groupe('Points en jeu (décision du formateur, lot 5)', () => {
-    test('« Finale » n\'existe plus ; « La même chanson » reste', () => {
-      egal(P.chanson.categorie('finale'), null);
-      vrai(!!P.chanson.categorie('meme'));
+    test('lot 9 : « Finale » remplace « La même chanson », dont l\'ancien code reste lu', () => {
+      vrai(!!P.chanson.categorie('finale'));
+      egal(P.chanson.categorie('meme').code, 'finale');
     });
   });
 })();

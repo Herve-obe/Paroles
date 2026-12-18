@@ -24,14 +24,15 @@
     badgeJeu.className = 'badge-en-jeu';
     badgeJeu.textContent = 'En jeu : ' + [P.emission.nomCandidat(app.emission, enJeu.candidat), pointsEnJeu && pointsEnJeu.libelle].filter(Boolean).join(' · ') +
       (pointsEnJeu && pointsEnJeu.points === null ? ' (' + P.emission.pointsEnJeu(app.emission) + ' points)' : '');
-    // Rappel quand les scores remplacent les paroles à l'antenne.
+    // Rappel quand les scores ou les noms des candidats sont à l'antenne.
     const badges = [badgeJeu];
-    if (app.scoresAffiches) {
-      const badgeScores = document.createElement('span');
-      badgeScores.className = 'badge-scores';
-      badgeScores.textContent = 'Scores à l\'antenne';
-      badges.unshift(badgeScores);
-    }
+    [[app.encartAffiche, 'Encart à l\'antenne'], [app.nomsAffiches, 'Noms à l\'antenne'], [app.scoresAffiches, 'Scores à l\'antenne']].forEach(([actif, texte]) => {
+      if (!actif) return;
+      const badge = document.createElement('span');
+      badge.className = 'badge-scores';
+      badge.textContent = texte;
+      badges.unshift(badge);
+    });
 
     if (!chanson) {
       const h2 = document.createElement('h2');
@@ -85,20 +86,23 @@
       zone.appendChild(intro);
     }
 
-    // Lignes, avec le passage à trou dans un cadre.
+    // Lignes, avec chaque passage à trou dans un cadre (plusieurs passages
+    // possibles depuis le lot 8 : « Passage à trou 1 sur 2 »…).
     const trou = P.chanson.passage(chanson);
+    const groupes = P.chanson.passages(chanson);
     const suivante = P.jeu.ligneSuivanteIndex(app.jeu, chanson);
     let cadre = null;
     let elementAntenne = null;
 
     chanson.lignes.forEach((ligne, i) => {
-      const dansTrou = trou && i >= trou.debut && i <= trou.fin;
-      if (dansTrou && i === trou.debut) {
+      const rang = groupes.findIndex((g) => i >= g.debut && i <= g.fin);
+      const dansTrou = rang >= 0;
+      if (dansTrou && i === groupes[rang].debut) {
         cadre = document.createElement('div');
         cadre.className = 'cadre-trou';
         const t = document.createElement('div');
         t.className = 'cadre-trou-titre';
-        t.textContent = 'Passage à trou';
+        t.textContent = groupes.length > 1 ? 'Passage à trou ' + (rang + 1) + ' sur ' + groupes.length : 'Passage à trou';
         cadre.appendChild(t);
         zone.appendChild(cadre);
       }

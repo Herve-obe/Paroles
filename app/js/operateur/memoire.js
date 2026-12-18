@@ -51,6 +51,7 @@
   /** Instantané de l'écran opérateur, rangé dans le navigateur. */
   function sauvegarder(app) {
     if (app.repriseEnAttente) return; // ne pas écraser la sauvegarde tant que l'opérateur n'a pas répondu
+    if (app.pilote !== true) return;  // mode serveur : seul l'écran qui pilote sauvegarde (lot 7)
     const P = Paroles;
     const enSaisie = app.jeu && app.jeu.phase === 'saisie';
     const actif = document.activeElement;
@@ -64,6 +65,7 @@
       focus,
       noir: app.noir,
       filtreTheme: app.filtreTheme,
+      choix: app.choix,
       empreinteEnregistree: app.empreinteEnregistree
     });
     if (!ecrire(CLES.sauvegarde, texte) && !alerteStockage) {
@@ -115,6 +117,7 @@
       app.historique.remplacer(r.historique);
       app.noir = r.noir;
       app.filtreTheme = r.filtreTheme;
+      app.choix = r.choix;
       app.empreinteEnregistree = r.empreinteEnregistree;
       app.selection = r.courante;
       app.rafraichir();
@@ -243,6 +246,9 @@
     app.filtreTheme = '';
     app.noir = false;
     app.scoresAffiches = false;
+    app.nomsAffiches = false;
+    app.encartAffiche = false;
+    app.choix = null;
     app.empreinteEnregistree = null;
     app.noter('Nouvelle émission');
     app.rafraichir();
@@ -254,7 +260,8 @@
   /** « Enregistrer l'émission » : un fichier .json (à appeler depuis un clic). */
   async function enregistrerEmission(app) {
     const P = Paroles;
-    const texte = P.sauvegarde.versFichier(app.emission, app.preferences, P.VERSION);
+    // Les images de l'habillage voyagent avec l'émission (lot 8).
+    const texte = P.sauvegarde.versFichier(app.emission, app.preferences, P.VERSION, null, P.images.pourFichier(app.preferences));
     const r = await P.fichiers.enregistrerFichier(P.sauvegarde.nomFichier(app.emission.nom), texte, 'Émission Paroles', '.json', 'application/json');
     if (!r.ok) return;
     app.empreinteEnregistree = P.sauvegarde.empreinte(app.emission);
@@ -296,6 +303,12 @@
     app.filtreTheme = '';
     app.noir = false;
     app.scoresAffiches = false;
+    app.nomsAffiches = false;
+    app.encartAffiche = false;
+    app.choix = null;
+    if (lu.images) {
+      for (const donnees of Object.values(lu.images)) await P.images.ajouter(donnees);
+    }
     if (lu.preferences) app.appliquerPreferences(lu.preferences);
     app.empreinteEnregistree = P.sauvegarde.empreinte(app.emission);
     app.noter('Émission ouverte', fichier.name);

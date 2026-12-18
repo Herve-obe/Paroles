@@ -26,9 +26,14 @@
         <div class="editeur-champs">
           <label class="champ"><span>Titre <span class="obligatoire">*</span></span><input name="titre" maxlength="200"></label>
           <label class="champ"><span>Artiste</span><input name="artiste" maxlength="200"></label>
+          <label class="champ"><span>Année</span><input name="annee" maxlength="20" placeholder="par exemple : 1985 (montrée au choix du thème)"></label>
           <label class="champ"><span>Thème</span><input name="theme" maxlength="200" placeholder="par exemple : Années 80"></label>
-          <label class="champ"><span id="libelle-faux1">Fausse proposition 1</span><input name="faux1"><span class="etat-champ" data-etat="faux1"></span></label>
-          <label class="champ"><span id="libelle-faux2">Fausse proposition 2</span><input name="faux2"><span class="etat-champ" data-etat="faux2"></span></label>
+          <div class="champ-double">
+            <label class="champ"><span>Manche</span><select name="manche" title="Manche du conducteur (manches préparées à l'avance)"><option value="">aucune</option><option value="1">Manche 1</option><option value="2">Manche 2</option></select></label>
+            <label class="champ"><span>Points</span><select name="points" title="Points du thème de cette chanson"><option value="">aucun</option><option value="10">10 points</option><option value="20">20 points</option><option value="30">30 points</option><option value="40">40 points</option><option value="50">50 points</option></select></label>
+          </div>
+          <label class="champ"><span id="libelle-faux1">Fausse proposition</span><input name="faux1"><span class="etat-champ" data-etat="faux1"></span></label>
+          <input type="hidden" name="faux2"><!-- ancienne fausse proposition 2, gardée sans être utilisée (0.9.1) -->
           <label class="champ"><span>Note libre</span><textarea name="note" rows="3"></textarea></label>
         </div>
         <div class="editeur-paroles">
@@ -71,7 +76,7 @@
     // Valeurs de départ. Le candidat et les points ne sont pas dans l'éditeur :
     // ils se choisissent au moment de jouer (« En jeu », dans la conduite).
     const c = chanson || P.chanson.creer({});
-    ['titre', 'artiste', 'theme', 'faux1', 'faux2', 'note'].forEach((nom) => { champ(nom).value = c[nom]; });
+    ['titre', 'artiste', 'annee', 'theme', 'manche', 'points', 'faux1', 'faux2', 'note'].forEach((nom) => { champ(nom).value = c[nom] || ''; });
     champ('paroles').value = chanson ? P.chanson.texteParoles(chanson) : '';
 
     session = { app, origine: chanson, modifie: false, voile, champ, q };
@@ -107,7 +112,10 @@
       id: session.origine ? session.origine.id : undefined,
       titre: champ('titre').value,
       artiste: champ('artiste').value,
+      annee: champ('annee').value,
       theme: champ('theme').value,
+      manche: champ('manche').value,
+      points: champ('points').value,
       note: champ('note').value,
       faux1: champ('faux1').value,
       faux2: champ('faux2').value,
@@ -154,24 +162,24 @@
       liste.textContent = mots.map((m) => m.mot).join(' ');
       infos.appendChild(liste);
       infos.appendChild(document.createTextNode(')'));
-      const valid = P.chanson.valider(chanson);
-      if (valid.erreurs.some((e) => e.indexOf('deux passages') >= 0)) {
-        infos.appendChild(P.dialogues.liste(['Il y a deux passages à trou séparés : un seul passage par chanson.'], 'erreur-texte'));
+      const nbPassages = P.chanson.passages(chanson).length;
+      if (nbPassages > 1) {
+        infos.appendChild(document.createTextNode(', en ' + nbPassages + ' passages : une seule proposition pour l\'ensemble'));
       }
     } else {
       infos.textContent = 'Aucun mot à trouver pour l\'instant.';
     }
 
     // Fausses propositions : nombre de mots attendu et contrôle (règle 8).
-    ['faux1', 'faux2'].forEach((nom, i) => {
-      q('#libelle-' + nom).textContent = 'Fausse proposition ' + (i + 1) + (nb ? ' (' + nb + ' mot' + (nb > 1 ? 's' : '') + ' attendu' + (nb > 1 ? 's' : '') + ')' : '');
+    ['faux1'].forEach((nom) => {
+      q('#libelle-' + nom).textContent = 'Fausse proposition' + (nb ? ' (' + nb + ' mot' + (nb > 1 ? 's' : '') + ' attendu' + (nb > 1 ? 's' : '') + ')' : '');
       const etat = q('[data-etat="' + nom + '"]');
       const v = P.chanson.verifierFausseProposition(champ(nom).value, nb);
       etat.className = 'etat-champ';
       if (!nb) {
         etat.textContent = 'Marquez d\'abord les mots à trouver.';
       } else if (v.vide) {
-        etat.textContent = 'Facultative : sans elle, le joker « 3 propositions » est indisponible.';
+        etat.textContent = 'Facultative : sans elle, le joker « 2 propositions » est indisponible.';
       } else if (!v.valide) {
         etat.classList.add('ko');
         etat.textContent = 'Refusée : ' + v.message + '.';

@@ -32,7 +32,13 @@
     empreinteEnregistree: null, // empreinte de l'émission au dernier « Enregistrer » ou « Ouvrir »
     repriseEnAttente: false,    // la question « Reprendre ? » est posée : pas de sauvegarde automatique
     noir: false,         // bouton « Noir » enfoncé
-    scoresAffiches: false, // scores à l'antenne à la place des paroles (bouton « Afficher les scores »)
+    modeServeur: false,  // page ouverte depuis Paroles-serveur (lot 7)
+    pilote: true,        // cet écran opérateur pilote (mode serveur : un seul pilote)
+    scoresAffiches: false, // scores à l'antenne (bouton « Afficher les scores », touche S)
+    nomsAffiches: false,   // noms des candidats à l'antenne (bouton « Afficher les noms », touche N ; 0.8.2)
+    encartAffiche: false,  // encart « points + mots manquants » (bouton « Afficher l'encart », touche P ; 0.8.5)
+    essai: null,           // préférences en cours de réglage, montrées en direct (onglet « Habillage », 0.8.2)
+    choix: null,           // choix du thème préparé (module choixTheme, 0.8.4) ; null : rien de préparé
 
     /** La chanson chargée, ou null. */
     chansonCourante() {
@@ -76,9 +82,14 @@
       if (!P.jeu.estRevele(app.jeu) && P.jeu.estRevele(nouvelEtat)) P.emission.noterJeu(app.emission, chanson.id);
       app.historique.memoriser(app.jeu);
       app.jeu = nouvelEtat;
-      // Une action de jeu ramène les paroles à l'antenne : les scores ne
-      // peuvent pas rester affichés par oubli pendant une chanson.
-      app.scoresAffiches = false;
+      // « Afficher le titre » ou « Commencer » retire le choix du thème de l'écran (0.8.4).
+      if ((action.type === 'afficherTitre' || action.type === 'commencer') && app.choix && app.choix.etape !== 'pret') {
+        app.choix = P.choixTheme.appliquer(app.choix, { type: 'retirer' });
+        app.noter('Choix du thème retiré de l\'écran');
+      }
+      // Depuis la 0.8.2, les scores ne cachent plus les paroles (cadres à part
+      // dans l'incrustation ; sur le prompteur, jamais à la place d'une ligne) :
+      // ils restent à l'antenne jusqu'à ce que l'opérateur les retire.
       app.rafraichir();
       // Après « Saisir la proposition », le curseur est dans la première case ;
       // après « Bloquer », il quitte les cases (les raccourcis R et Maj+R redeviennent actifs).
@@ -113,12 +124,43 @@
       P.raccourcis.definirTable(app.preferences.raccourcis);
       P.memoire.enregistrerPreferences(app.preferences);
       app.rafraichir();
+      // Les images de l'habillage qui ne servent plus sont oubliées (lot 8).
+      if (app.imagesChargees) P.images.nettoyer(app.preferences);
     },
 
     /** L'émission a-t-elle changé depuis le dernier enregistrement dans un fichier ? */
     aEnregistrer() {
       if (!app.emission.chansons.length) return false;
       return P.sauvegarde.empreinte(app.emission) !== app.empreinteEnregistree;
+    },
+
+    /**
+     * Mode serveur (lot 7) : le serveur dit si cet écran pilote. Un écran qui
+     * ne pilote pas est recouvert d'un message et n'envoie rien aux écrans.
+     */
+    definirPilote(pilote, adressePilote) {
+      const avant = app.pilote;
+      app.pilote = pilote;
+      document.getElementById('non-pilote').hidden = pilote;
+      document.getElementById('non-pilote-texte').textContent = 'L\'écran opérateur ' +
+        (adressePilote ? 'du poste ' + adressePilote + ' ' : '') + 'pilote déjà cette émission.';
+      if (pilote && avant !== true) {
+        app.noter('Écran opérateur pilote');
+        app.rafraichir(); // les écrans de sortie reçoivent aussitôt l'affichage de ce pilote
+      }
+    },
+
+    /** « Prendre la main » (mode serveur), après confirmation. */
+    async prendreLaMain() {
+      const ok = await P.dialogues.confirmer(
+        'Prendre la main ?',
+        'Cet écran opérateur pilotera l\'émission et l\'autre ne pourra plus rien envoyer aux écrans. ' +
+          'À n\'utiliser que si l\'autre écran est fermé ou son PC en panne.',
+        'Prendre la main',
+        'danger'
+      );
+      if (!ok) return;
+      if (!(await P.sorties.prendreLaMain())) P.dialogues.informer('Impossible de prendre la main', 'Le serveur ne répond pas : vérifiez que Paroles-serveur est lancé, puis rechargez la page.');
     },
 
     /** Jokers restants du candidat en jeu (section 7.3). */
@@ -186,7 +228,7 @@
       const chanson = app.chansonCourante();
       if (!chanson || !app.jeu) return;
       const jokers = P.jeu.jokersDe(app.jeu);
-      const utilises = [jokers.deuxMots && '« 2 mots »', jokers.troisPropositions && '« 3 propositions »'].filter(Boolean);
+      const utilises = [jokers.deuxMots && '« 2 mots »', jokers.troisPropositions && '« 2 propositions »'].filter(Boolean);
       let choix = 'rendre';
       if (utilises.length) {
         const defaut = app.preferences.rejouerJokers === 'garder' ? 'garder' : 'rendre';
@@ -215,7 +257,6 @@
       P.emission.definirResultat(app.emission, chanson.id, null);
       app.jeu = P.jeu.creer();
       app.historique.vider();
-      app.scoresAffiches = false;
       app.rafraichir();
       P.dialogues.notifier('Chanson remise au début' + (utilises.length ? (choix === 'garder' ? ' : jokers gardés comme consommés.' : ' : jokers rendus.') : '.'));
     },
@@ -299,7 +340,6 @@
       }
       app.courante = id;
       app.selection = id;
-      app.scoresAffiches = false;
       app.jeu = P.jeu.creer();
       app.historique.vider();
       if (P.emission.etat(app.emission, id) !== 'jouee') P.emission.definirEtat(app.emission, id, 'en_cours');
@@ -350,11 +390,166 @@
       app.rafraichir();
     },
 
-    /** « Afficher les scores » : les scores remplacent les paroles à l'antenne ; un second appui les retire. */
+    /** « Afficher les scores » : cadres des scores à l'antenne ; un second appui les retire. */
     basculerScores() {
       app.scoresAffiches = !app.scoresAffiches;
       app.noter(app.scoresAffiches ? 'Scores à l\'antenne' : 'Scores retirés de l\'antenne');
       app.rafraichir();
+    },
+
+    /** « Afficher les noms » (0.8.2) : noms des candidats à l'antenne ; un second appui les retire. */
+    basculerNoms() {
+      app.nomsAffiches = !app.nomsAffiches;
+      app.noter(app.nomsAffiches ? 'Noms des candidats à l\'antenne' : 'Noms des candidats retirés de l\'antenne');
+      app.rafraichir();
+    },
+
+    /** « Afficher l'encart » (0.8.5) : points en jeu et mots manquants à l'antenne ; un second appui le retire. */
+    basculerEncart() {
+      app.encartAffiche = !app.encartAffiche;
+      app.noter(app.encartAffiche ? 'Encart points et mots à l\'antenne' : 'Encart retiré de l\'antenne');
+      app.rafraichir();
+    },
+
+    /**
+     * Étape du choix du thème (0.8.4) : bouton, raccourci ou Stream Deck.
+     * « Choisir » charge aussi la chanson dans le jeu ; si l'opérateur refuse
+     * d'arrêter la chanson en cours, rien ne change.
+     */
+    async actionChoix(action) {
+      const C = P.choixTheme;
+      if (!app.choix) {
+        P.dialogues.notifier('Préparez d\'abord le choix du thème (« Préparer… » dans la conduite).', 'erreur');
+        return false;
+      }
+      if (!C.possible(app.choix, action)) return false;
+      const nouveau = C.appliquer(app.choix, action);
+      if (action.type === 'choisir') {
+        const id = C.chansonChoisie(nouveau);
+        if (!P.emission.trouver(app.emission, id)) {
+          P.dialogues.notifier('Cette chanson n\'est plus dans la conduite.', 'erreur');
+          return false;
+        }
+        await app.chargerChanson(id);
+        if (app.courante !== id) return false; // changement de chanson refusé
+        // En jeu (0.8.5) : points du thème et candidat dont c'est le tour.
+        const points = C.pointsDuTheme(nouveau);
+        const candidat = P.emission.candidatDuRang(app.emission, C.candidatDuTour(nouveau)); // lot 9 : candidats de la manche
+        P.emission.definirEnJeu(app.emission, Object.assign(
+          points ? { categorie: String(points) } : {},
+          candidat <= app.emission.candidats.length ? { candidat } : {}
+        ));
+        const attendus = points ? C.MOTS_PAR_POINTS[points] : null;
+        const chanson = app.chansonCourante();
+        const n = chanson ? P.chanson.motsATrouver(chanson).length : 0;
+        if (attendus && n !== attendus) {
+          P.dialogues.notifier('« ' + chanson.titre + ' » a ' + n + ' mot' + (n > 1 ? 's' : '') + ' à trouver ; la production en demande ' + attendus + ' à ' + points + ' points.');
+        }
+      }
+      const ancien = app.choix;
+      app.choix = nouveau;
+      const t = nouveau.designe !== null ? nouveau.themes[nouveau.designe].nom : '';
+      const notes = {
+        envoyer: ['Choix du thème à l\'écran', nouveau.themes.map((x) => x.nom).join(', ')],
+        retirer: ['Choix du thème retiré de l\'écran', nouveau.joues.length > ancien.joues.length ? 'thème joué : ' + ancien.themes[ancien.designe].nom : ''],
+        rendre: ['Thème remis en jeu', nouveau.themes[action.theme] ? nouveau.themes[action.theme].nom : ''],
+        designer: ['Thème désigné', t],
+        valider: ['Thème validé', t],
+        choisir: ['Chanson choisie', t],
+        retour: ['Choix du thème : étape précédente', '']
+      };
+      app.noter(notes[action.type][0], notes[action.type][1]);
+      app.rafraichir();
+      return true;
+    },
+
+    /**
+     * « Commencer la finale » (lot 9) : charge la chanson imposée, met le 1er
+     * finaliste en jeu (catégorie « Finale » à la valeur choisie) et les
+     * finalistes à l'écran. Si l'opérateur refuse d'arrêter la chanson en
+     * cours, rien ne change.
+     */
+    async finaleCommencer() {
+      const F = P.finale;
+      const f = app.emission.finale;
+      if (!f) {
+        P.dialogues.notifier('Préparez d\'abord la finale (« Préparer la finale… »).', 'erreur');
+        return false;
+      }
+      if (!P.emission.trouver(app.emission, f.chanson)) {
+        P.dialogues.notifier('La chanson imposée n\'est plus dans la conduite : préparez la finale à nouveau.', 'erreur');
+        return false;
+      }
+      if (F.enCours(app.emission)) {
+        const ok = await P.dialogues.confirmer('Recommencer la finale ?',
+          'La finale a déjà commencé. La recommencer efface ses résultats (1er et 2e finalistes).', 'Recommencer la finale', 'danger');
+        if (!ok) return false;
+      }
+      if (app.courante === f.chanson) {
+        if (app.chansonEnCours()) {
+          const ok = await P.dialogues.confirmer('Commencer la finale ?',
+            'La chanson imposée est en cours : elle va repartir du début pour le 1er finaliste.', 'Commencer la finale');
+          if (!ok) return false;
+        }
+      } else {
+        await app.chargerChanson(f.chanson);
+        if (app.courante !== f.chanson) return false; // changement de chanson refusé
+      }
+      const premier = F.commencer(app.emission);
+      P.emission.definirEtat(app.emission, f.chanson, 'en_cours');
+      app.jeu = P.jeu.creer();
+      app.historique.vider();
+      if (app.choix && app.choix.etape !== 'pret') app.choix = P.choixTheme.appliquer(app.choix, { type: 'retirer' });
+      const nom = P.emission.nomCandidat(app.emission, premier);
+      app.noter('Finale commencée', nom + ' chante en premier ; finale : ' + f.valeur + ' points');
+      app.rafraichir();
+      P.dialogues.notifier('Finale : ' + nom + ' chante en premier. La chanson imposée est chargée.');
+      return true;
+    },
+
+    /** « Faire chanter le 2e finaliste » (lot 9) : la même chanson repart du début pour lui. */
+    finaleSecond() {
+      const F = P.finale;
+      if (!F.peutPasserAuSecond(app.emission)) {
+        P.dialogues.notifier('Le 2e finaliste chante après le résultat du 1er (finale commencée, résultat révélé).', 'erreur');
+        return false;
+      }
+      const id = app.emission.finale.chanson;
+      const premier = P.emission.attribution(app.emission, id);
+      const second = F.passerAuSecond(app.emission);
+      if (app.courante !== id) {
+        app.courante = id;
+        app.selection = id;
+      }
+      P.emission.definirEtat(app.emission, id, 'en_cours');
+      app.jeu = P.jeu.creer();
+      app.historique.vider();
+      const nom = P.emission.nomCandidat(app.emission, second);
+      app.noter('Finale : 2e finaliste', nom + (premier ? ' ; résultat du 1er gardé' : ''));
+      app.rafraichir();
+      P.dialogues.notifier('Finale : au tour de ' + nom + '. La chanson repart du début, sans la proposition du 1er finaliste.');
+      return true;
+    },
+
+    /** « Terminer la finale » (lot 9) : après un résultat. */
+    finaleTerminer() {
+      const F = P.finale;
+      if (!F.terminer(app.emission)) {
+        P.dialogues.notifier('La finale se termine après un résultat révélé.', 'erreur');
+        return false;
+      }
+      const texte = F.resultats(app.emission).map((r) => P.emission.nomCandidat(app.emission, r.candidat) + ' : ' +
+        (r.resultat === 'bonne' ? 'bonne réponse' : 'mauvaise réponse')).join(' ; ');
+      app.noter('Finale terminée', texte);
+      app.rafraichir();
+      P.dialogues.notifier('Finale terminée. ' + texte + '.');
+      return true;
+    },
+
+    /** « Envoyer à l'écran » / « Retirer de l'écran » (touche T). */
+    basculerChoix() {
+      if (!app.choix) return app.actionChoix({ type: 'envoyer' });
+      return app.actionChoix({ type: app.choix.etape === 'pret' ? 'envoyer' : 'retirer' });
     },
 
     /** Raccourcis clavier : même effet que les boutons. */
@@ -395,6 +590,43 @@
         case 'scores':
           app.basculerScores();
           break;
+        case 'noms':
+          app.basculerNoms();
+          break;
+        case 'encart':
+          app.basculerEncart();
+          break;
+        case 'choixTheme':
+          app.basculerChoix();
+          break;
+        case 'choix1':
+        case 'choix2':
+        case 'choix3':
+        case 'choix4': {
+          const a = P.choixTheme.actionDuNumero(app.choix, Number(action.slice(-1)));
+          if (a) app.actionChoix(a);
+          else if (!app.choix) app.actionChoix({ type: 'envoyer' }); // message « Préparez d'abord… »
+          break;
+        }
+        case 'validerTheme':
+          app.actionChoix({ type: 'valider' });
+          break;
+        case 'retourChoix':
+          app.actionChoix({ type: 'retour' });
+          break;
+        case 'manche1':
+        case 'manche2':
+          P.choixThemeUI.chargerManche(app, action === 'manche1' ? 1 : 2);
+          break;
+        case 'finale':
+          app.finaleCommencer();
+          break;
+        case 'finaleSecond':
+          app.finaleSecond();
+          break;
+        case 'finaleFin':
+          app.finaleTerminer();
+          break;
         case 'ouvrirEcran':
           P.sorties.ouvrir();
           break;
@@ -433,6 +665,8 @@
       boutonNoir.classList.toggle('actif', app.noir);
       boutonNoir.title = app.noir ? 'Écrans de sortie au noir : cliquez pour réafficher' : 'Vider tous les écrans de sortie';
       P.conduite.afficherScores(app);
+      P.choixThemeUI.afficher(app);
+      P.finaleUI.afficher(app);
       app.afficherJokers();
       P.sorties.diffuser(app);
       P.memoire.sauvegarder(app); // sauvegarde automatique à chaque action (section 12)
@@ -443,7 +677,7 @@
       const r = app.jokersRestants();
       const candidat = P.emission.nomCandidat(app.emission, P.emission.enJeu(app.emission).candidat);
       document.getElementById('titre-jokers').textContent = 'Jokers de ' + candidat;
-      document.getElementById('jokers-restants').textContent = '« 2 mots » : ' + r.deuxMots + ' · « 3 propositions » : ' + r.troisPropositions;
+      document.getElementById('jokers-restants').textContent = '« 2 mots » : ' + r.deuxMots + ' · « 2 propositions » : ' + r.troisPropositions;
     }
   };
 
@@ -452,15 +686,21 @@
   P.fichiers.installer(app);
   P.pilotage.installer(app);
   P.proposition.installer(app);
+  P.choixThemeUI.installer(app);
+  P.finaleUI.installer(app);
   P.sorties.installer(app);
   P.raccourcis.installer({
     executer: app.executer,
-    estBloque: () => P.dialogues.estOuvert() || P.editeur.estOuvert() || P.preferencesUI.estOuvert(),
-    // Dialogue, éditeur puis préférences sont prioritaires sur les raccourcis du jeu.
-    avant: (e) => P.dialogues.gererClavier(e) || P.editeur.gererClavier(e) || P.preferencesUI.gererClavier(e)
+    estBloque: () => P.dialogues.estOuvert() || P.editeur.estOuvert() || P.preferencesUI.estOuvert() || app.pilote !== true,
+    // Dialogue, éditeur puis préférences sont prioritaires sur les raccourcis du jeu ;
+    // un écran qui ne pilote pas (mode serveur) n'agit sur rien.
+    avant: (e) => P.dialogues.gererClavier(e) || P.editeur.gererClavier(e) || P.preferencesUI.gererClavier(e) || app.pilote !== true
   });
   P.raccourcis.definirTable(app.preferences.raccourcis);
   P.memoire.installer(app);
+  // Mode serveur (lot 7) : repère dans le bandeau, et « Prendre la main ».
+  document.getElementById('mode-serveur').hidden = !app.modeServeur;
+  document.getElementById('btn-prendre-main').addEventListener('click', () => app.prendreLaMain());
 
   // Numéro de version, à vérifier avant tout essai (protocole de livraison).
   document.getElementById('version').textContent = 'version ' + P.VERSION;
@@ -473,4 +713,10 @@
   const reprise = P.memoire.preparerReprise(app);
   app.rafraichir();
   P.memoire.proposerReprise(app, reprise);
+  // Images de l'habillage (lot 8) : lues dans la base du navigateur, puis
+  // envoyées aux écrans de sortie avec l'affichage en cours.
+  P.images.charger().then(() => {
+    app.imagesChargees = true;
+    app.rafraichir();
+  });
 })(typeof globalThis !== 'undefined' ? globalThis : window);
